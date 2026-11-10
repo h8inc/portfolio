@@ -13,8 +13,9 @@ const DemoSecurity = lazy(() => import('./case-studies/blockstream/demos/DemoSec
 const DemoSell = lazy(() => import('./case-studies/blockstream/demos/DemoSell'));
 const DemoReceive = lazy(() => import('./case-studies/blockstream/demos/DemoReceive'));
 const DemoAdminEvolution = lazy(() => import('./case-studies/tide-admin/DemoAdminEvolution'));
+const DemoBitcoin = lazy(() => import('./pages/Bitcoin'));
 
-const DEMO_PATHS = ['/demo/upsell', '/demo/security', '/demo/sell', '/demo/receive', '/demo/admin-evolution'];
+const DEMO_PATHS = ['/demo/upsell', '/demo/security', '/demo/sell', '/demo/receive', '/demo/admin-evolution', '/demo/bitcoin'];
 const OVERLAY_PATHS = ['/tide', '/about', '/extended', '/blockstream', '/growth'];
 
 function App() {
@@ -76,6 +77,7 @@ function App() {
           <Route path="/demo/sell" element={<DemoSell />} />
           <Route path="/demo/receive" element={<DemoReceive />} />
           <Route path="/demo/admin-evolution" element={<DemoAdminEvolution />} />
+          <Route path="/demo/bitcoin" element={<DemoBitcoin />} />
         </Routes>
       </Suspense>
     );

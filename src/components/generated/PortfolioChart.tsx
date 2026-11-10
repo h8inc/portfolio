@@ -6,6 +6,10 @@ type PortfolioChartProps = {
   selectedPeriod?: Period;
   onPeriodChange?: (period: Period) => void;
   onHoverValue?: (value: number | null) => void;
+  /** Real data. When given, replaces the generated demo series. */
+  series?: Array<{ value: number; date: Date }>;
+  /** Tooltip label for a point. Defaults to the date. */
+  formatTooltip?: (point: { value: number; date: Date }) => string;
 };
 
 // Generate much more data points for granular daily data
@@ -81,7 +85,9 @@ export const PortfolioChart = ({
   variant = 'web',
   selectedPeriod: externalSelectedPeriod,
   onPeriodChange,
-  onHoverValue
+  onHoverValue,
+  series,
+  formatTooltip
 }: PortfolioChartProps) => {
   const [internalSelectedPeriod, setInternalSelectedPeriod] = useState<Period>('3M');
   const selectedPeriod = externalSelectedPeriod ?? internalSelectedPeriod;
@@ -104,7 +110,11 @@ export const PortfolioChart = ({
   const revealedClipRef = useRef<SVGRectElement | null>(null);
   const unrevealedClipRef = useRef<SVGRectElement | null>(null);
   const endDotRef = useRef<SVGCircleElement | null>(null);
-  const data = useMemo(() => getDataForPeriod(selectedPeriod), [selectedPeriod]);
+  const data = useMemo(
+    () => (series && series.length > 1 ? series.map((p, index) => ({ index, value: p.value, date: p.date })) : getDataForPeriod(selectedPeriod)),
+    [selectedPeriod, series]
+  );
+  const tooltipText = (i: number) => (formatTooltip ? formatTooltip(data[i]) : formatDate(data[i].date));
   const periods: Period[] = ['1W', '1M', '3M', '6M', '1Y', 'ALL'];
   const isMobile = variant === 'mobile';
   useEffect(() => {
@@ -500,7 +510,7 @@ export const PortfolioChart = ({
               top: `${tooltipPos.y}px`,
               transform: 'translateX(-50%)'
             }}>
-                  <span>{formatDate(data[hoveredIndex].date)}</span>
+                  <span>{tooltipText(hoveredIndex)}</span>
                 </div>}
             </div>
           </div>
@@ -550,7 +560,7 @@ export const PortfolioChart = ({
             top: `${tooltipPos.y}px`,
             transform: 'translateX(-50%)'
           }}>
-                <span>{formatDate(data[hoveredIndex].date)}</span>
+                <span>{tooltipText(hoveredIndex)}</span>
               </div>}
           </div>
         </div>

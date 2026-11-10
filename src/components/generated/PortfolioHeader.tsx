@@ -13,6 +13,12 @@ type PortfolioHeaderProps = {
    * @default 40
    */
   backgroundOpacity?: number;
+  /** Small caps label above the value. */
+  label?: string;
+  /** Replaces the default info popover text. */
+  info?: React.ReactNode;
+  /** Shown instead of the "last {period}" caption, e.g. a live indicator. */
+  caption?: React.ReactNode;
 };
 const formatNumber = (num: number) => {
   return new Intl.NumberFormat('en-US', {
@@ -35,7 +41,10 @@ export const PortfolioHeader = ({
   change = -6500,
   changePercentage = -3.52,
   period = '3M',
-  backgroundOpacity = 40
+  backgroundOpacity = 40,
+  label = 'Portfolio value',
+  info,
+  caption
 }: PortfolioHeaderProps) => {
   const isPositive = change >= 0;
 
@@ -50,7 +59,7 @@ export const PortfolioHeader = ({
       <div className="max-w-7xl mx-auto flex items-start justify-between gap-4">
         <div className="flex flex-col gap-1 flex-1 min-w-0">
           <p className="text-slate-500 text-xs font-medium uppercase tracking-wide">
-            Portfolio value
+            {label}
           </p>
           <div className="flex items-baseline gap-2 flex-wrap">
             <h1 className="text-2xl sm:text-3xl font-light tracking-tight">
@@ -64,9 +73,11 @@ export const PortfolioHeader = ({
             <span className={`text-sm font-medium ${isPositive ? 'text-emerald-600' : 'text-rose-600'}`}>
               {formatChange(change)} {currency} ({changePercentage.toFixed(2)}%)
             </span>
-            <span className="text-slate-400 text-xs">
-              last {period}
-            </span>
+            {caption ?? (
+              <span className="text-slate-400 text-xs">
+                last {period}
+              </span>
+            )}
           </div>
         </div>
         <InfoHint
@@ -76,10 +87,12 @@ export const PortfolioHeader = ({
             </button>
           }
           content={
-            <>
-              ✨ A production-ready component built in D3.js and Vite.js, inspired by Kraken's portfolio tracker.
-              Shows total holdings and performance over time — a smooth, responsive interaction that made this style iconic across the industry.
-            </>
+            info ?? (
+              <>
+                ✨ A production-ready component built in D3.js and Vite.js, inspired by Kraken's portfolio tracker.
+                Shows total holdings and performance over time — a smooth, responsive interaction that made this style iconic across the industry.
+              </>
+            )
           }
           side="bottom"
           align="end"
