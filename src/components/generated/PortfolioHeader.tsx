@@ -19,6 +19,8 @@ type PortfolioHeaderProps = {
   info?: React.ReactNode;
   /** Shown instead of the "last {period}" caption, e.g. a live indicator. */
   caption?: React.ReactNode;
+  /** Extra controls placed after the info button, in the top-right corner. */
+  actions?: React.ReactNode;
 };
 const formatNumber = (num: number) => {
   return new Intl.NumberFormat('en-US', {
@@ -44,7 +46,8 @@ export const PortfolioHeader = ({
   backgroundOpacity = 40,
   label = 'Portfolio value',
   info,
-  caption
+  caption,
+  actions
 }: PortfolioHeaderProps) => {
   const isPositive = change >= 0;
 
@@ -80,6 +83,7 @@ export const PortfolioHeader = ({
             )}
           </div>
         </div>
+        <div className="flex shrink-0 items-center gap-2">
         <InfoHint
           trigger={
             <button className="bg-black/5 hover:bg-black/10 transition-all duration-200 rounded-xl p-2.5 shrink-0 mt-1" aria-label="About this chart">
@@ -98,6 +102,8 @@ export const PortfolioHeader = ({
           align="end"
           sideOffset={8}
         />
+        {actions}
+        </div>
       </div>
     </header>;
 };

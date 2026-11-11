@@ -323,6 +323,17 @@ export function BitcoinLive({ defaultOpen = false }: { defaultOpen?: boolean }) 
                   backend.
                 </>
               }
+              actions={
+                <motion.button
+                  layoutId="btc-toggle"
+                  onClick={() => setOpen(false)}
+                  className="mt-1 grid h-9 w-9 place-items-center rounded-full bg-black/5 text-slate-500 transition-colors hover:bg-[#130F25] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B35]"
+                  aria-label="Collapse to price pill"
+                  whileTap={{ scale: 0.9 }}
+                >
+                  <Minimize2 size={15} />
+                </motion.button>
+              }
             />
             <div className="relative min-h-0 w-full" style={{ height: 220 }}>
               {series ? (
@@ -341,13 +352,7 @@ export function BitcoinLive({ defaultOpen = false }: { defaultOpen?: boolean }) 
               )}
             </div>
             <div className="flex items-center justify-between border-t border-black/5 px-[30px] py-3 text-[11px] text-slate-400">
-              <button
-                onClick={() => setOpen(false)}
-                className="-ml-2 inline-flex items-center gap-1.5 rounded-full px-2 py-1 font-medium text-slate-500 transition-colors hover:bg-black/5 hover:text-[#130F25]"
-                aria-label="Collapse to price pill"
-              >
-                <Minimize2 size={12} /> Collapse
-              </button>
+              <span>BTC / EUR</span>
               <span>
                 {updatedAt
                   ? `Updated ${updatedAt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`
@@ -396,9 +401,12 @@ export function BitcoinLive({ defaultOpen = false }: { defaultOpen?: boolean }) 
                 </span>
               </span>
             )}
-            <span className="ml-1 grid h-7 w-7 place-items-center rounded-full bg-black/5 text-slate-500 transition-colors group-hover:bg-[#130F25] group-hover:text-white">
+            <motion.span
+              layoutId="btc-toggle"
+              className="ml-1 grid h-7 w-7 place-items-center rounded-full bg-black/5 text-slate-500 transition-colors group-hover:bg-[#130F25] group-hover:text-white"
+            >
               <Maximize2 size={13} />
-            </span>
+            </motion.span>
           </motion.button>
         )}
       </motion.div>
