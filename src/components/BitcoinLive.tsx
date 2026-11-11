@@ -403,11 +403,8 @@ export function BitcoinLive({ defaultOpen = false }: { defaultOpen?: boolean }) 
           >
             <BitcoinPill />
             <span className="flex flex-col leading-none">
-              <span className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wide text-slate-500">
-                <LiveDot /> BTC / EUR
-              </span>
               <span
-                className="mt-1 text-lg font-light tracking-tight sm:text-xl"
+                className="text-lg font-light tracking-tight sm:text-xl"
                 style={{ color: tickColor, transition: 'color 300ms' }}
               >
                 {latest != null ? (
