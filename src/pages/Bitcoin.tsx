@@ -12,10 +12,10 @@ export default function Bitcoin() {
           Bitcoin, right now
         </h1>
         <p className="mt-3 text-base text-gray-600 sm:text-lg" style={{ fontFamily: 'Aeonik' }}>
-          The same portfolio chart from the playground, wired to a public price API. Hover the line, switch the range, and watch the last point tick.
+          A live price pill that opens into the full playground chart. Tap it, scrub the line, switch the range, and watch the price roll on every tick.
         </p>
       </div>
-      <div className="mt-10 flex justify-center">
+      <div className="mt-10 flex min-h-[460px] items-start justify-center">
         <BitcoinLive />
       </div>
     </main>
