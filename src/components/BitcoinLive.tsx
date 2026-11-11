@@ -179,45 +179,6 @@ function useTickDirection(value: number | null) {
   return dir;
 }
 
-function Sparkline({ points, up }: { points: Point[]; up: boolean }) {
-  const d = useMemo(() => {
-    if (points.length < 2) return '';
-    const vals = points.map(p => p.value);
-    const min = Math.min(...vals);
-    const max = Math.max(...vals);
-    const w = 56;
-    const h = 20;
-    return vals
-      .map(
-        (v, i) =>
-          `${i === 0 ? 'M' : 'L'}${((i / (vals.length - 1)) * w).toFixed(1)} ${(h - ((v - min) / (max - min || 1)) * h).toFixed(1)}`
-      )
-      .join(' ');
-  }, [points]);
-  const color = up ? '#059669' : '#e11d48';
-  return (
-    <svg
-      width="56"
-      height="20"
-      viewBox="0 0 56 20"
-      className="shrink-0 overflow-visible"
-      aria-hidden="true"
-    >
-      <motion.path
-        d={d}
-        fill="none"
-        stroke={color}
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        initial={{ pathLength: 0 }}
-        animate={{ pathLength: 1 }}
-        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-      />
-    </svg>
-  );
-}
-
 function LiveDot() {
   return (
     <span className="relative flex h-2 w-2 shrink-0">
@@ -286,11 +247,7 @@ export function BitcoinLive({ defaultOpen = false }: { defaultOpen?: boolean }) 
     if (!week || latest == null) return null;
     const cutoff = Date.now() - DAY * 1000;
     const base = week.find(p => p.date.getTime() >= cutoff) ?? week[0];
-    const pts = week.filter(p => p.date.getTime() >= cutoff);
-    return {
-      pct: ((latest - base.value) / base.value) * 100,
-      points: [...pts, { value: latest, date: new Date() }],
-    };
+    return { pct: ((latest - base.value) / base.value) * 100 };
   }, [week, latest]);
 
   // Card series: selected period plus the live tick as the final point.
@@ -406,19 +363,13 @@ export function BitcoinLive({ defaultOpen = false }: { defaultOpen?: boolean }) 
                 )}
               </span>
             </span>
-            <span className="flex w-[64px] shrink-0 flex-col items-end gap-1">
+            <span className="flex w-[68px] shrink-0 justify-end">
               {day ? (
-                <>
-                  <Sparkline points={day.points} up={up} />
-                  <span className={`whitespace-nowrap text-[11px] font-semibold tabular-nums ${up ? 'text-emerald-600' : 'text-rose-600'}`}>
-                    {up ? '▲' : '▼'} {Math.abs(day.pct).toFixed(2)}%
-                  </span>
-                </>
+                <span className={`whitespace-nowrap text-[13px] font-semibold tabular-nums ${up ? 'text-emerald-600' : 'text-rose-600'}`}>
+                  {up ? '▲' : '▼'} {Math.abs(day.pct).toFixed(2)}%
+                </span>
               ) : (
-                <>
-                  <span className="h-5 w-14 animate-pulse rounded bg-black/5" />
-                  <span className="h-3 w-10 animate-pulse rounded bg-black/5" />
-                </>
+                <span className="h-4 w-14 animate-pulse rounded bg-black/5" />
               )}
             </span>
             <motion.span
