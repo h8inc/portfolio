@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { MotionConfig, motion, useSpring, useTransform } from 'framer-motion';
+import { MotionConfig, motion, useMotionValueEvent, useSpring } from 'framer-motion';
 import { Maximize2, Minimize2 } from 'lucide-react';
 import { PortfolioHeader } from './generated/PortfolioHeader';
 import { PortfolioChart } from './generated/PortfolioChart';
@@ -82,9 +82,6 @@ const fmtTooltip = (p: Point) => {
   return `${date} ${time} · €${price}`;
 };
 
-const fmtPrice = (v: number) =>
-  new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
-
 /* ------------------------------------------------------------------ */
 /* Data                                                                */
 /* ------------------------------------------------------------------ */
@@ -135,14 +132,36 @@ function useBitcoinData() {
 /* Small pieces                                                        */
 /* ------------------------------------------------------------------ */
 
-/** A number that springs to its new value instead of jumping. */
-function RollingPrice({ value, className }: { value: number; className?: string }) {
+const fmtWhole = (v: number) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(v));
+
+/** Slot widths in em. Every character gets a fixed slot, so the price never changes width as it rolls. */
+const SLOT = { digit: 0.6, sep: 0.28, cur: 0.66 };
+/** Room for "€888,888": six figures plus one separator. */
+const PRICE_WIDTH = SLOT.cur + 6 * SLOT.digit + SLOT.sep;
+
+/**
+ * A whole-euro price that springs to each new value. Characters sit in fixed slots inside a
+ * container sized for six figures, so neither the price nor the pill around it changes width.
+ */
+function RollingPrice({ value }: { value: number }) {
   const spring = useSpring(value, { stiffness: 90, damping: 20, mass: 0.6 });
+  const [text, setText] = useState(() => fmtWhole(value));
   useEffect(() => {
     spring.set(value);
   }, [spring, value]);
-  const text = useTransform(spring, v => fmtPrice(v));
-  return <motion.span className={`tabular-nums ${className ?? ''}`}>{text}</motion.span>;
+  useMotionValueEvent(spring, 'change', (v) => setText(fmtWhole(v)));
+  return (
+    <span className="inline-flex whitespace-nowrap" style={{ width: `${PRICE_WIDTH}em` }} aria-label={`€${fmtWhole(value)}`}>
+      <span aria-hidden="true" className="inline-block" style={{ width: `${SLOT.cur}em` }}>
+        €
+      </span>
+      {text.split('').map((ch, i) => (
+        <span aria-hidden="true" key={i} className="inline-block text-center" style={{ width: `${ch === ',' ? SLOT.sep : SLOT.digit}em` }}>
+          {ch}
+        </span>
+      ))}
+    </span>
+  );
 }
 
 /** Flashes 'up' or 'down' for a moment whenever the value changes. */
@@ -223,6 +242,18 @@ const SPRING = { type: 'spring' as const, stiffness: 320, damping: 32, mass: 0.9
 export function BitcoinLive({ defaultOpen = false }: { defaultOpen?: boolean }) {
   const { history, spot, updatedAt, error, ensure } = useBitcoinData();
   const [open, setOpen] = useState(defaultOpen);
+  /** True once the morph has finished; the card shadow only appears then. */
+  const [settled, setSettled] = useState(defaultOpen);
+  /** Drop the shadow in the same render that starts the morph, so it never rides the animation. */
+  const settleTimer = useRef<number | undefined>(undefined);
+  const toggle = useCallback((next: boolean) => {
+    window.clearTimeout(settleTimer.current);
+    setSettled(false);
+    setOpen(next);
+    // The morph springs for ~350ms; bring the card shadow in once it has landed.
+    if (next) settleTimer.current = window.setTimeout(() => setSettled(true), 420);
+  }, []);
+  useEffect(() => () => window.clearTimeout(settleTimer.current), []);
   const [period, setPeriod] = useState<Period>('3M');
   const [hovered, setHovered] = useState<number | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -236,9 +267,9 @@ export function BitcoinLive({ defaultOpen = false }: { defaultOpen?: boolean }) 
   // Escape and outside click collapse the card.
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && toggle(false);
     const onDown = (e: PointerEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) toggle(false);
     };
     window.addEventListener('keydown', onKey);
     window.addEventListener('pointerdown', onDown);
@@ -246,7 +277,7 @@ export function BitcoinLive({ defaultOpen = false }: { defaultOpen?: boolean }) 
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('pointerdown', onDown);
     };
-  }, [open]);
+  }, [open, toggle]);
 
   const week = history['1W'];
   const latest = spot ?? week?.[week.length - 1]?.value ?? null;
@@ -287,11 +318,8 @@ export function BitcoinLive({ defaultOpen = false }: { defaultOpen?: boolean }) 
         className={`relative overflow-hidden border-[3px] border-black bg-[rgb(247,244,244)] text-[#130F25] sm:border-[4px] ${open ? 'w-full max-w-md' : 'w-auto'}`}
         style={{
           borderRadius: open ? 30 : 999,
-          boxShadow: open ? '0 25px 50px -12px rgba(0,0,0,0.25)' : '4px 4px 0 0 #000',
-        }}
-        initial={false}
-        animate={{
-          boxShadow: open ? '0 25px 50px -12px rgba(0,0,0,0.25)' : '4px 4px 0 0 rgba(0,0,0,1)',
+          boxShadow: open && settled ? '0 25px 50px -12px rgba(0,0,0,0.25)' : 'none',
+          transition: 'box-shadow 250ms ease-out',
         }}
       >
         {open ? (
@@ -326,7 +354,7 @@ export function BitcoinLive({ defaultOpen = false }: { defaultOpen?: boolean }) 
               actions={
                 <motion.button
                   layoutId="btc-toggle"
-                  onClick={() => setOpen(false)}
+                  onClick={() => toggle(false)}
                   className="mt-1 grid h-9 w-9 place-items-center rounded-full bg-black/5 text-slate-500 transition-colors hover:bg-[#130F25] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B35]"
                   aria-label="Collapse to price pill"
                   whileTap={{ scale: 0.9 }}
@@ -364,9 +392,9 @@ export function BitcoinLive({ defaultOpen = false }: { defaultOpen?: boolean }) 
           <motion.button
             key="pill"
             layout="position"
-            onClick={() => setOpen(true)}
+            onClick={() => toggle(true)}
             className="group flex items-center gap-3 py-2 pl-3 pr-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B35]"
-            aria-label={`Bitcoin ${latest != null ? `€${fmtPrice(latest)}` : 'price'}, expand chart`}
+            aria-label={`Bitcoin ${latest != null ? `€${fmtWhole(latest)}` : 'price'}, expand chart`}
             aria-expanded={false}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1, transition: { delay: 0.1, duration: 0.2 } }}
@@ -383,24 +411,29 @@ export function BitcoinLive({ defaultOpen = false }: { defaultOpen?: boolean }) 
                 style={{ color: tickColor, transition: 'color 300ms' }}
               >
                 {latest != null ? (
-                  <>
-                    €<RollingPrice value={latest} />
-                  </>
+                  <RollingPrice value={latest} />
                 ) : (
-                  <span className="text-slate-400">€ —</span>
+                  <span className="inline-block text-slate-400" style={{ width: `${PRICE_WIDTH}em` }}>
+                    € —
+                  </span>
                 )}
               </span>
             </span>
-            {day && (
-              <span className="flex flex-col items-end gap-1">
-                <Sparkline points={day.points} up={up} />
-                <span
-                  className={`text-[11px] font-semibold tabular-nums ${up ? 'text-emerald-600' : 'text-rose-600'}`}
-                >
-                  {up ? '▲' : '▼'} {Math.abs(day.pct).toFixed(2)}%
-                </span>
-              </span>
-            )}
+            <span className="flex w-[64px] shrink-0 flex-col items-end gap-1">
+              {day ? (
+                <>
+                  <Sparkline points={day.points} up={up} />
+                  <span className={`whitespace-nowrap text-[11px] font-semibold tabular-nums ${up ? 'text-emerald-600' : 'text-rose-600'}`}>
+                    {up ? '▲' : '▼'} {Math.abs(day.pct).toFixed(2)}%
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="h-5 w-14 animate-pulse rounded bg-black/5" />
+                  <span className="h-3 w-10 animate-pulse rounded bg-black/5" />
+                </>
+              )}
+            </span>
             <motion.span
               layoutId="btc-toggle"
               className="ml-1 grid h-7 w-7 place-items-center rounded-full bg-black/5 text-slate-500 transition-colors group-hover:bg-[#130F25] group-hover:text-white"
