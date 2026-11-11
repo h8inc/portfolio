@@ -90,7 +90,6 @@ const fmtTooltip = (p: Point) => {
 function useBitcoinData() {
   const [history, setHistory] = useState<Partial<Record<Period, Point[]>>>({});
   const [spot, setSpot] = useState<number | null>(null);
-  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
   const [error, setError] = useState<string | null>(null);
   const inflight = useRef(new Set<Period>());
 
@@ -115,7 +114,6 @@ function useBitcoinData() {
         const r = await fetch(SPOT_URL);
         const json = (await r.json()) as { data: { amount: string } };
         setSpot(parseFloat(json.data.amount));
-        setUpdatedAt(new Date());
       } catch {
         /* keep the last known price */
       }
@@ -125,7 +123,7 @@ function useBitcoinData() {
     return () => window.clearTimeout(timer);
   }, []);
 
-  return { history, spot, updatedAt, error, ensure };
+  return { history, spot, error, ensure };
 }
 
 /* ------------------------------------------------------------------ */
@@ -240,7 +238,7 @@ const SPRING = { type: 'spring' as const, stiffness: 320, damping: 32, mass: 0.9
  * chart card; collapse with the button, Escape, or a click outside.
  */
 export function BitcoinLive({ defaultOpen = false }: { defaultOpen?: boolean }) {
-  const { history, spot, updatedAt, error, ensure } = useBitcoinData();
+  const { history, spot, error, ensure } = useBitcoinData();
   const [open, setOpen] = useState(defaultOpen);
   /** True once the morph has finished; the card shadow only appears then. */
   const [settled, setSettled] = useState(defaultOpen);
@@ -378,14 +376,6 @@ export function BitcoinLive({ defaultOpen = false }: { defaultOpen?: boolean }) 
                   {error ? `Couldn’t load prices (${error})` : 'Loading prices…'}
                 </div>
               )}
-            </div>
-            <div className="flex items-center justify-between border-t border-black/5 px-[30px] py-3 text-[11px] text-slate-400">
-              <span>BTC / EUR</span>
-              <span>
-                {updatedAt
-                  ? `Updated ${updatedAt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`
-                  : 'Connecting…'}
-              </span>
             </div>
           </motion.div>
         ) : (
