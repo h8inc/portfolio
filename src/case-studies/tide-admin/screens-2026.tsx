@@ -69,7 +69,12 @@ function Home(nav: Nav) {
         </SectionTitle>
         <div className="flex gap-2.5 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {PRODUCTS.map((p) => (
-            <Tap key={p.label} onTap={() => nav.go(p.go)} className="w-[96px] shrink-0 flex-col overflow-hidden rounded-2xl border bg-white" style={{ borderColor: T.border }}>
+            <Tap
+              key={p.label}
+              onTap={() => nav.go(p.go)}
+              className="w-[96px] shrink-0 flex-col overflow-hidden rounded-2xl border bg-white shadow-[0_1px_2px_rgba(28,31,58,0.04),0_10px_20px_-14px_rgba(28,31,58,0.22)]"
+              style={{ borderColor: T.border }}
+            >
               <span className="grid h-[66px] w-full place-items-center" style={{ background: p.tone }}>
                 <Illo name={p.illo} size={60} />
               </span>
@@ -86,7 +91,7 @@ function Home(nav: Nav) {
       </section>
 
       {!trial && !est && (
-        <Tap onTap={() => nav.go('toolkit')} block className="mx-4 mt-5 flex w-[calc(100%-32px)] items-center overflow-hidden rounded-[20px] border bg-white text-left" style={{ borderColor: T.border }}>
+        <Tap onTap={() => nav.go('toolkit')} block className="mx-4 mt-5 flex w-[calc(100%-32px)] items-center overflow-hidden rounded-[20px] border bg-white shadow-[0_1px_2px_rgba(28,31,58,0.04),0_10px_20px_-14px_rgba(28,31,58,0.22)] text-left" style={{ borderColor: T.border }}>
           <span className="grid h-[72px] w-[72px] shrink-0 place-items-center" style={{ background: T.tint }}>
             <Illo name="accounting" size={60} />
           </span>
@@ -103,7 +108,7 @@ function Home(nav: Nav) {
       )}
 
       {answered && (
-        <Tap onTap={() => nav.go('payroll')} block className="mx-4 mt-5 flex w-[calc(100%-32px)] overflow-hidden rounded-[20px] border bg-white text-left" style={{ borderColor: T.border }}>
+        <Tap onTap={() => nav.go('payroll')} block className="mx-4 mt-5 flex w-[calc(100%-32px)] overflow-hidden rounded-[20px] border bg-white shadow-[0_1px_2px_rgba(28,31,58,0.04),0_10px_20px_-14px_rgba(28,31,58,0.22)] text-left" style={{ borderColor: T.border }}>
           <span className="grid w-[110px] shrink-0 place-items-center" style={{ background: '#DCE6F4' }}>
             <Illo name="payroll" size={84} />
           </span>
@@ -304,7 +309,7 @@ function TaxesTrial({ nav }: { nav: Nav }) {
       <NavBar title="Taxes" big />
       <div className="space-y-3">
         <TaxAccountPromo nav={nav} />
-        <div className="mx-4 overflow-hidden rounded-[20px] border bg-white" style={{ borderColor: T.border }}>
+        <div className="mx-4 overflow-hidden rounded-[20px] border bg-white shadow-[0_1px_2px_rgba(28,31,58,0.04),0_10px_20px_-14px_rgba(28,31,58,0.22)]" style={{ borderColor: T.border }}>
           <ListRow first icon={<span className="text-center text-[10px] font-semibold leading-tight">JAN<br />09</span>} title="Corporate tax £9,500 for 24/25" sub="Due in 5 months" onTap={() => nav.toast('Payment plan is not in this prototype')} />
         </div>
         <Card>
@@ -503,7 +508,7 @@ function ReportTiles3({ nav }: { nav: Nav }) {
   return (
     <div className="grid grid-cols-3 gap-2.5 px-4">
       {['Profit & Loss', 'Balance Sheet', 'Trial Balance'].map((t) => (
-        <Tap key={t} onTap={() => nav.toast(`${t} report emailed to you`)} className="flex-col items-center justify-center gap-1.5 rounded-2xl border bg-white py-4 text-center text-[12px] font-medium" style={{ borderColor: T.border, color: T.ink }}>
+        <Tap key={t} onTap={() => nav.toast(`${t} report emailed to you`)} className="flex-col items-center justify-center gap-1.5 rounded-2xl border bg-white shadow-[0_1px_2px_rgba(28,31,58,0.04),0_10px_20px_-14px_rgba(28,31,58,0.22)] py-4 text-center text-[12px] font-medium" style={{ borderColor: T.border, color: T.ink }}>
           <FileText size={18} style={{ color: T.primary }} />
           {t}
         </Tap>
@@ -973,7 +978,7 @@ function TeamCards(nav: Nav) {
         <p className="px-4 pt-2 text-[16px] font-semibold tracking-[-0.02em]" style={{ fontFamily: HEAD, color: T.ink }}>
           Team Expense Cards
         </p>
-        <Tap onTap={() => nav.toast('Team cards onboarding is not in this prototype')} block className="mx-4 flex w-[calc(100%-32px)] overflow-hidden rounded-[20px] border bg-white text-left" style={{ borderColor: T.border }}>
+        <Tap onTap={() => nav.toast('Team cards onboarding is not in this prototype')} block className="mx-4 flex w-[calc(100%-32px)] overflow-hidden rounded-[20px] border bg-white shadow-[0_1px_2px_rgba(28,31,58,0.04),0_10px_20px_-14px_rgba(28,31,58,0.22)] text-left" style={{ borderColor: T.border }}>
           <span className="grid w-[120px] shrink-0 place-items-center py-3" style={{ background: T.tint }}>
             <Illo name="expenses" size={96} />
           </span>
@@ -1138,7 +1143,7 @@ function Payments(nav: Nav) {
       </p>
       <div className="mt-3 flex gap-3 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {PAYMENTS_RECS.map((r) => (
-          <Tap key={r.title} onTap={() => (r.go ? nav.go(r.go) : nav.toast('Outside Admin'))} className="w-[160px] shrink-0 flex-col items-start overflow-hidden rounded-2xl border bg-white text-left" style={{ borderColor: T.border }}>
+          <Tap key={r.title} onTap={() => (r.go ? nav.go(r.go) : nav.toast('Outside Admin'))} className="w-[160px] shrink-0 flex-col items-start overflow-hidden rounded-2xl border bg-white shadow-[0_1px_2px_rgba(28,31,58,0.04),0_10px_20px_-14px_rgba(28,31,58,0.22)] text-left" style={{ borderColor: T.border }}>
             <span className="grid h-[80px] w-full place-items-center" style={{ background: T.tint }}>
               <Illo name={r.illo as IlloName} size={56} />
             </span>
@@ -1177,7 +1182,12 @@ function ProductsSheet(nav: Nav) {
       </h3>
       <div className="grid grid-cols-3 gap-3">
         {all.map((p) => (
-          <Tap key={p.label} onTap={() => nav.go(p.go)} className="flex-col overflow-hidden rounded-2xl border bg-white" style={{ borderColor: T.border }}>
+          <Tap
+            key={p.label}
+            onTap={() => nav.go(p.go)}
+            className="flex-col overflow-hidden rounded-2xl border bg-white shadow-[0_1px_2px_rgba(28,31,58,0.04),0_10px_20px_-14px_rgba(28,31,58,0.22)]"
+            style={{ borderColor: T.border }}
+          >
             <span className="grid h-[66px] w-full place-items-center" style={{ background: p.tone }}>
               <Illo name={p.illo} size={56} />
             </span>

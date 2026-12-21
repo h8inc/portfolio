@@ -186,7 +186,7 @@ export function TransactionsScreen({ nav, mode = 'browse' }: { nav: Nav; mode?: 
           {mode === 'category' ? 'Select category' : mode === 'vat' ? 'Select VAT rate' : 'More actions'}
         </Tap>
       </div>
-      <div className="mx-4 overflow-hidden rounded-[20px] border bg-white" style={{ borderColor: T.border }}>
+      <div className="mx-4 overflow-hidden rounded-[20px] border bg-white shadow-[0_1px_2px_rgba(28,31,58,0.04),0_10px_20px_-14px_rgba(28,31,58,0.22)]" style={{ borderColor: T.border }}>
         <div className="flex justify-between px-4 py-2 text-[12px]" style={{ background: T.canvas, color: T.muted }}>
           <span>{TX_DAY_1.date}</span>
           <span>{TX_DAY_1.total}</span>
@@ -243,7 +243,7 @@ export function CategoryScreen({ nav, onSaved }: { nav: Nav; onSaved: () => void
       <div className="mx-4 mb-3 flex items-center gap-2 rounded-xl border bg-white px-3 py-2.5 text-[14px]" style={{ borderColor: T.border2, color: T.muted }}>
         <Search size={16} /> Search
       </div>
-      <div className="mx-4 overflow-hidden rounded-[20px] border bg-white" style={{ borderColor: T.border }}>
+      <div className="mx-4 overflow-hidden rounded-[20px] border bg-white shadow-[0_1px_2px_rgba(28,31,58,0.04),0_10px_20px_-14px_rgba(28,31,58,0.22)]" style={{ borderColor: T.border }}>
         {CATEGORIES.map((c, i) => (
           <ListRow key={c} first={i === 0} icon={<span className="h-5 w-5 rounded-md" style={{ background: CAT_TONES[i] }} />} title={c} right={pick === c ? <Check size={18} style={{ color: T.primary }} /> : <span className="h-[18px] w-[18px]" />} onTap={() => setPick(c)} />
         ))}
@@ -380,7 +380,7 @@ function ReportTiles({ nav, locked }: { nav: Nav; locked?: boolean }) {
       </p>
       <div className="flex gap-2.5 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {REPORTS.map((t) => (
-          <Tap key={t} onTap={() => nav.toast(locked ? 'Reports unlock with a trial' : `${t} report emailed to you`)} className="flex h-[84px] w-[88px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl border bg-white text-center text-[12px] font-medium" style={{ borderColor: T.border, color: T.ink }}>
+          <Tap key={t} onTap={() => nav.toast(locked ? 'Reports unlock with a trial' : `${t} report emailed to you`)} className="flex h-[84px] w-[88px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl border bg-white shadow-[0_1px_2px_rgba(28,31,58,0.04),0_10px_20px_-14px_rgba(28,31,58,0.22)] text-center text-[12px] font-medium" style={{ borderColor: T.border, color: T.ink }}>
             <FileText size={18} style={{ color: T.primary }} />
             {t}
           </Tap>
@@ -524,7 +524,7 @@ export function OverviewFreeScreen({ nav, routes, tabs }: { nav: Nav; routes: Ta
               ['TRENDING', 'Sole Trader: Accounting basics', 'bookkeeping'],
             ] as const
           ).map(([tag, title, illo]) => (
-            <div key={title} className="w-[180px] shrink-0 overflow-hidden rounded-2xl border bg-white" style={{ borderColor: T.border }}>
+            <div key={title} className="w-[180px] shrink-0 overflow-hidden rounded-2xl border bg-white shadow-[0_1px_2px_rgba(28,31,58,0.04),0_10px_20px_-14px_rgba(28,31,58,0.22)]" style={{ borderColor: T.border }}>
               <div className="grid h-[96px] place-items-center" style={{ background: T.tint }}>
                 <Illo name={illo} size={72} />
               </div>

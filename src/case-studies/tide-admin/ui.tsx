@@ -46,8 +46,13 @@ export function SectionTitle({ children, more, action, onAction }: { children: R
   );
 }
 
+/** Soft, cool-toned two-layer elevation: a tight contact shadow plus a wider ambient
+ *  one underneath, tinted ink-navy rather than black. Subtle by design — this should
+ *  read as "the card is slightly lifted off the page", not as a drop shadow. */
+const CARD_SHADOW = 'shadow-[0_1px_2px_rgba(28,31,58,0.04),0_14px_28px_-18px_rgba(28,31,58,0.22)]';
+
 export function Card({ children, className = '', pad = true, onTap }: { children: ReactNode; className?: string; pad?: boolean; onTap?: () => void }) {
-  const cls = `mx-4 rounded-[20px] border bg-white ${pad ? 'p-4' : ''} ${className}`;
+  const cls = `mx-4 rounded-[20px] border bg-white ${CARD_SHADOW} ${pad ? 'p-4' : ''} ${className}`;
   if (onTap) {
     return (
       <Tap onTap={onTap} block className={`${cls} text-left`} style={{ borderColor: T.border }}>
@@ -83,7 +88,7 @@ export function OutlineButton({ children, icon, onTap }: { children: ReactNode; 
     <Tap
       onTap={onTap}
       block
-      className="flex h-9 w-full items-center justify-center gap-1.5 rounded-full border text-[13px] font-medium"
+      className="flex h-9 w-full items-center justify-center gap-1.5 rounded-full border text-[13px] font-medium shadow-[0_1px_2px_rgba(28,31,58,0.05)]"
       style={{ borderColor: T.border2, color: T.primary }}
     >
       {icon}
@@ -97,7 +102,7 @@ export function PrimaryButton({ children, icon, onTap, className = '' }: { child
     <Tap
       onTap={onTap}
       block
-      className={`flex h-10 w-full items-center justify-center gap-2 rounded-full text-[14px] font-semibold text-white ${className}`}
+      className={`flex h-10 w-full items-center justify-center gap-2 rounded-full text-[14px] font-semibold text-white shadow-[0_8px_18px_-6px_rgba(59,75,216,0.5)] ${className}`}
       style={{ background: T.primary }}
     >
       {icon}
@@ -110,7 +115,7 @@ export function ListRow({ title, sub, icon, right, onTap, first }: { title: Reac
   return (
     <Tap onTap={onTap} block className={`flex w-full items-center gap-3 px-4 py-3.5 text-left ${first ? '' : 'border-t'}`} style={{ borderColor: T.border }}>
       {icon && (
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl" style={{ background: T.tint, color: T.primary }}>
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl shadow-[0_2px_6px_-2px_rgba(59,75,216,0.22)]" style={{ background: T.tint, color: T.primary }}>
           {icon}
         </span>
       )}
@@ -246,9 +251,12 @@ export function ScoreDial({ value, size = 200 }: { value: number; size?: number 
           <stop offset="0" stopColor={T.light} />
           <stop offset="1" stopColor={T.primary} />
         </linearGradient>
+        <filter id="dialGlow" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="2" stdDeviation="2.5" floodColor={T.primary} floodOpacity="0.28" />
+        </filter>
       </defs>
       <path d={`M20 90 A${r} ${r} 0 0 1 160 90`} fill="none" stroke={T.tint} strokeWidth="12" strokeLinecap="round" />
-      <path d={`M20 90 A${r} ${r} 0 0 1 160 90`} fill="none" stroke="url(#dial)" strokeWidth="12" strokeLinecap="round" strokeDasharray={`${(value / 100) * len} ${len}`} />
+      <path d={`M20 90 A${r} ${r} 0 0 1 160 90`} fill="none" stroke="url(#dial)" strokeWidth="12" strokeLinecap="round" strokeDasharray={`${(value / 100) * len} ${len}`} filter="url(#dialGlow)" />
       <text x="90" y="86" textAnchor="middle" fontSize="40" fontWeight="800" fill={T.ink} fontFamily={HEAD} letterSpacing="-1.5">
         {value}%
       </text>
@@ -320,11 +328,16 @@ export function Donut({ slices, label, sub, size = 132 }: { slices: [number, str
   let acc = 0;
   return (
     <svg viewBox="0 0 120 120" style={{ width: size, height: size }} className="shrink-0" aria-hidden="true">
+      <defs>
+        <filter id="donutGlow" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="1.5" stdDeviation="2" floodColor={T.ink} floodOpacity="0.18" />
+        </filter>
+      </defs>
       <circle cx="60" cy="60" r={r} fill="none" stroke={T.tint} strokeWidth="14" />
       {slices.map(([pct, color], i) => {
         const len = (pct / 100) * c;
         const el = (
-          <circle key={i} cx="60" cy="60" r={r} fill="none" stroke={color} strokeWidth="14" strokeDasharray={`${len} ${c - len}`} strokeDashoffset={-acc} transform="rotate(-90 60 60)" />
+          <circle key={i} cx="60" cy="60" r={r} fill="none" stroke={color} strokeWidth="14" strokeDasharray={`${len} ${c - len}`} strokeDashoffset={-acc} transform="rotate(-90 60 60)" filter="url(#donutGlow)" />
         );
         acc += len;
         return el;

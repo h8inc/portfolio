@@ -38,7 +38,7 @@ export function QuickActions({ items }: { items: { label: string; icon: ReactNod
     <div className="mt-6 grid grid-cols-4 px-2">
       {items.map((it) => (
         <Tap key={it.label} onTap={it.onTap} className="flex flex-col items-center gap-2 py-1">
-          <span className="grid h-14 w-14 place-items-center rounded-full text-white" style={{ background: T.primary }}>
+          <span className="grid h-14 w-14 place-items-center rounded-full text-white shadow-[0_8px_16px_-6px_rgba(59,75,216,0.5)]" style={{ background: T.primary }}>
             {it.icon}
           </span>
           <span className="text-center text-[11px] leading-tight" style={{ color: T.ink }}>
@@ -119,7 +119,7 @@ function SubscribedInsights({ nav }: { nav: Nav }) {
       </Card>
       <div className="mt-3 flex gap-3 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {h.tasks.map((t) => (
-          <Tap key={t.title} onTap={() => (t.go ? nav.go(t.go) : nav.toast('Tide Credit is outside this prototype'))} className="w-[240px] shrink-0 flex-col items-start rounded-[20px] border bg-white p-4 text-left" style={{ borderColor: T.border }}>
+          <Tap key={t.title} onTap={() => (t.go ? nav.go(t.go) : nav.toast('Tide Credit is outside this prototype'))} className="w-[240px] shrink-0 flex-col items-start rounded-[20px] border bg-white shadow-[0_1px_2px_rgba(28,31,58,0.04),0_10px_20px_-14px_rgba(28,31,58,0.22)] p-4 text-left" style={{ borderColor: T.border }}>
             <span className="block text-[14px] font-semibold tracking-[-0.01em]" style={{ fontFamily: HEAD, color: T.ink }}>
               {t.title}
             </span>
@@ -308,7 +308,7 @@ function DrillDown({ nav, k }: { nav: Nav; k: MetricKey }) {
         }
       />
       <div className="space-y-3">
-        <div className="mx-4 overflow-hidden rounded-[20px] border bg-white" style={{ borderColor: T.border }}>
+        <div className="mx-4 overflow-hidden rounded-[20px] border bg-white shadow-[0_1px_2px_rgba(28,31,58,0.04),0_10px_20px_-14px_rgba(28,31,58,0.22)]" style={{ borderColor: T.border }}>
           <ListRow first icon={<Download size={18} />} title="Download Profit & Loss report" sub="Get an overview of your revenue and expenses" onTap={() => nav.toast('Report emailed to you')} />
         </div>
         <BasisToggle basis={basis} vat={vat} onBasis={setBasis} onVat={toggleVat} />

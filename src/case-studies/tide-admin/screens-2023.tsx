@@ -81,7 +81,7 @@ export function ExploreMore({ nav }: { nav: Nav }) {
       <p className="mb-3 px-4 text-[13px] font-semibold" style={{ color: T.ink }}>
         Explore more
       </p>
-      <Tap onTap={() => nav.toast('Accounting integrations are not in this prototype')} block className="mx-4 flex w-[calc(100%-32px)] overflow-hidden rounded-[20px] border bg-white text-left" style={{ borderColor: T.border }}>
+      <Tap onTap={() => nav.toast('Accounting integrations are not in this prototype')} block className="mx-4 flex w-[calc(100%-32px)] overflow-hidden rounded-[20px] border bg-white shadow-[0_1px_2px_rgba(28,31,58,0.04),0_10px_20px_-14px_rgba(28,31,58,0.22)] text-left" style={{ borderColor: T.border }}>
         <span className="grid w-[110px] shrink-0 place-items-center" style={{ background: T.tint }}>
           <Illo name="accounting" size={84} />
         </span>
@@ -117,7 +117,7 @@ export function TeamExpenses({ nav }: { nav: Nav }) {
       <span className="mx-4 mb-3 inline-flex items-center gap-1.5 rounded-lg border bg-white px-3 py-1.5 text-[13px]" style={{ borderColor: T.border, color: T.ink }}>
         Main business account <ChevronDown size={14} />
       </span>
-      <Tap onTap={() => nav.toast('Expense cards are not in this prototype')} block className="mx-4 flex w-[calc(100%-32px)] overflow-hidden rounded-[20px] border bg-white text-left" style={{ borderColor: T.border }}>
+      <Tap onTap={() => nav.toast('Expense cards are not in this prototype')} block className="mx-4 flex w-[calc(100%-32px)] overflow-hidden rounded-[20px] border bg-white shadow-[0_1px_2px_rgba(28,31,58,0.04),0_10px_20px_-14px_rgba(28,31,58,0.22)] text-left" style={{ borderColor: T.border }}>
         <span className="grid w-[120px] shrink-0 place-items-center py-3" style={{ background: T.tint }}>
           <Illo name="expenses" size={96} />
         </span>
@@ -150,7 +150,7 @@ export function Accounting101() {
             ['TRENDING', 'Sole Trader: Accounting basics', 'bookkeeping'],
           ] as [string, string, IlloName][]
         ).map(([tag, title, illo]) => (
-          <div key={title} className="w-[180px] shrink-0 overflow-hidden rounded-2xl border bg-white" style={{ borderColor: T.border }}>
+          <div key={title} className="w-[180px] shrink-0 overflow-hidden rounded-2xl border bg-white shadow-[0_1px_2px_rgba(28,31,58,0.04),0_10px_20px_-14px_rgba(28,31,58,0.22)]" style={{ borderColor: T.border }}>
             <div className="grid h-[96px] place-items-center" style={{ background: T.tint }}>
               <Illo name={illo} size={72} />
             </div>
@@ -197,7 +197,7 @@ export function ReportTiles({ nav, onPick }: { nav: Nav; onPick?: (r: string) =>
           <Tap
             key={t}
             onTap={() => (onPick ? onPick(t) : nav.toast(`${t} report emailed to you`))}
-            className="flex h-[84px] w-[88px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl border bg-white text-center text-[12px] font-medium"
+            className="flex h-[84px] w-[88px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl border bg-white shadow-[0_1px_2px_rgba(28,31,58,0.04),0_10px_20px_-14px_rgba(28,31,58,0.22)] text-center text-[12px] font-medium"
             style={{ borderColor: T.border, color: T.ink }}
           >
             <FileText size={18} style={{ color: T.primary }} />
@@ -237,7 +237,7 @@ function Home(nav: Nav) {
             <Tap
               key={i}
               onTap={() => nav.toast('Locked until you start a trial')}
-              className="relative flex h-[150px] w-[140px] shrink-0 flex-col items-center justify-end gap-2 rounded-[20px] border bg-white p-3 text-center"
+              className="relative flex h-[150px] w-[140px] shrink-0 flex-col items-center justify-end gap-2 rounded-[20px] border bg-white shadow-[0_1px_2px_rgba(28,31,58,0.04),0_10px_20px_-14px_rgba(28,31,58,0.22)] p-3 text-center"
               style={{ borderColor: T.border }}
             >
               <Lock size={14} className="absolute right-3 top-3" style={{ color: T.muted }} />
@@ -290,7 +290,7 @@ function TrialWall(nav: Nav) {
           <div className="h-full rounded-full transition-all duration-300" style={{ width: `${(step / STEPS.length) * 100}%`, background: T.primary }} />
         </div>
       </div>
-      <div className="mx-4 mt-5 overflow-hidden rounded-[20px] border bg-white" style={{ borderColor: T.border }}>
+      <div className="mx-4 mt-5 overflow-hidden rounded-[20px] border bg-white shadow-[0_1px_2px_rgba(28,31,58,0.04),0_10px_20px_-14px_rgba(28,31,58,0.22)]" style={{ borderColor: T.border }}>
         {STEPS.map((s, i) => (
           <ListRow
             key={s}
