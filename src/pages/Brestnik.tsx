@@ -14,13 +14,14 @@ const frame = 'overflow-hidden rounded-[1.75rem] border-[3px] border-black bg-wh
 
 /* Copy and pictures of the first two sections. Pictures live in public/assets/brestnik; the first one is shown large. */
 const CONCEPT = {
-  title: 'More space. Your own yard.\nThe right price.',
-  text: 'A house is out of reach for most families. An apartment leaves them without a yard. These homes sit in between.',
+  title: 'The concept',
+  text: 'A house is out of reach for most families. An apartment leaves them without their own space outdoors. This is the in-between: more space and your own yard, without breaking the bank.',
   points: [
-    { name: 'A yard, not a balcony', text: 'Every home gets its own garden. On the top floor, it’s the roof.' },
-    { name: 'Your own front door', text: 'You walk in from outside, like in a house.' },
-    { name: 'Room for a family', text: `About ${Math.round(figures['latest-12'].net / figures['latest-12'].homes)} m² inside, on average.` },
-    { name: 'Quiet, but close', text: 'Orchards around you, the Rhodopes behind you, central Plovdiv 16 minutes away.' }
+    { name: 'A yard, not a balcony', text: 'Every home has a private garden. A place for long dinners, for the kids to play, for tomatoes you grew yourself.' },
+    { name: 'No wasted space', text: 'No shared stairwells. Every home has its own entrance, and the staircase is part of the home. Make it a gallery, a wine cellar or storage.' },
+    { name: 'Space for the whole family', text: `About ${Math.round(figures['latest-12'].net / figures['latest-12'].homes)} m² inside, on average. Room for a long table, a quiet corner and kids who keep growing.` },
+    // Drive times are the map's own, without traffic: shop 3 min, school 4, supermarket 7, hospital 8, centre 16
+    { name: 'Nature at your front door', text: 'Orchards outside, the Rhodopes behind, in one of the up-and-coming places around Plovdiv. Shops, a school and a hospital are under 10 minutes by car, the city centre about 15.' }
   ]
 };
 const LOOK = {
