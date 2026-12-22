@@ -1,6 +1,7 @@
-"""The 12-apartment and 11-home site plans, and the apartment floor plans."""
+"""The first 12-apartment site plan and the front block's floor plans, then the latest version (back_building.py)."""
 import os
 import re
+import back_building
 SRC=os.environ['BRESTNIK_HOUSES']+'/out/'; OUT='public/assets/brestnik/'
 T=re.compile(r'<text([^>]*)>(.*?)</text>',re.S)
 strip=lambda x:re.sub('<[^>]+>','',x).strip()
@@ -29,13 +30,6 @@ g=''
 for x,y,m in [(224,479,66),(243,785,69),(792,438,50),(792,748,55),(951,484,56),(959,785,68),(1511,390,54),(1511,796,66)]: g+=box(x,y,82,32)+lab(x,y+7,f'{m} m²',20)
 for x in (537,1254): g+=box(x,625,180,44)+lab(x,633,'6 apartments',24)
 done('blocks-12.svg',view(s.replace('</svg>',g+'<rect x="60" y="150" width="68" height="770" fill="#d9d9d3"/>'+road+'</svg>'),VB))
-# 11 homes
-s=clean(T.sub('',open(SRC+'2blocks-turning-head-variants/28-20-obrashtalo-a3f-situatsia.svg').read()))
-g=box(537,625,180,44)+lab(537,633,'6 apartments',24)
-for x,m in ((1073,111),(1330,132)): g+=box(x,718,190,66)+lab(x,714,'Garden home',22)+lab(x,739,f'{m} m² garden',18,400)
-g+=box(1262,560,290,34)+lab(1262,567,'3 homes upstairs, with roofs',19)
-g+=lab(1440,300,'Room to turn',22)+lab(1440,326,'a car around',22)
-done('latest-11.svg',view(s.replace('</svg>',g+road+'</svg>'),VB))
 # apartments, floor by floor
 D={'ПАРТЕР':'GROUND FLOOR','ЕТАЖ 2':'MIDDLE FLOOR','ЕТАЖ 3':'TOP FLOOR','ПОКРИВ':'ROOF','ап. 3':'to top','ап. 2':'to middle','към покрива':'to roof','Коридор':'Hallway','Перално':'Laundry','Баня':'Bathroom','Техн.':'Utility','Килер':'Pantry','Гардероб':'Wardrobe','Баня род.':'En suite','Родителска спалня':'Main bedroom','Дневна, кухня, трапезария':'Living, kitchen, dining','Стълба ап. 3':'Stairs','Стълба ап. 2':'Stairs','Стълба':'Stairs','Зимна градина ап. 2':'Winter garden','Спалня 2':'Bedroom 2','Спалня 3':'Bedroom 3','Склад / винарна':'Store','Кухня':'Kitchen','Антре':'Hall','Към покрива':'To the roof','Стълба към покрива':'Stairs','Килер / преддверие':'Pantry','плъзгащ се капак':'sliding hatch','ФВ':'solar panels','Тераса ап. 3':'Terrace'}
 Sub={110.0:'Apartment 1 · 108 m² and a garden',569.5:'Apartment 2 · 119 m² and a garden',1029.0:'Apartment 3 · 131 m²',1488.6:'Apartment 3 · its own terrace'}
@@ -52,3 +46,4 @@ def f(m):
 s=T.sub(f,open(SRC+'2blocks-own-stairs-12homes/28-20-blokove-sektsia.svg').read())
 s=s.replace('</svg>','<rect x="60" y="842" width="1800" height="480" fill="#ffffff"/></svg>')
 done('apartment-plans.svg',view(s,(62,126,1790,714)))
+back_building.sheets(OUT)
