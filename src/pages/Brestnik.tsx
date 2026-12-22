@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from 'react';
-import { Mail } from 'lucide-react';
+import { Mail, Play } from 'lucide-react';
 import { Footer } from '../components/Footer';
 import { LensHero } from '../components/LensHero';
 import figures from '../data/brestnik-figures.json';
 import { typography } from '../design/typography';
 import { buttonFontFamily, buttonStyles } from '../lib/button-styles';
-import { trackOutboundLink } from '../lib/analytics';
+import { trackEvent, trackOutboundLink } from '../lib/analytics';
 import { usePageMeta } from '../lib/use-page-meta';
 
 const headFont = { fontFamily: 'Aeonik Extended' } as const;
@@ -163,7 +163,7 @@ function BackBuilding() {
 const VIEWS = [
   { img: 'view-doors.webp', alt: 'Four front doors side by side in the evening, under a timber-clad wall, each with a path to it', label: 'Front doors' },
   { img: 'view-garden.webp', alt: 'A ground-floor terrace with a table, under the balconies of the apartments above', label: 'Garden' },
-  { img: 'view-roof.webp', alt: 'Evening view from a roof terrace over the second block to the hills', label: 'Roof terrace' }
+  { img: 'view-roof.webp', alt: 'Evening on a roof terrace, with a table under a planted timber pergola and the hills behind', label: 'Roof terrace' }
 ];
 
 const STAGES = [
@@ -172,6 +172,62 @@ const STAGES = [
   { name: 'Layout', state: 'Latest version: 12 homes' },
   { name: 'Build', state: 'Next' }
 ];
+
+const TOURS = [
+  { id: 'map', name: '3D map' },
+  { id: 'walk', name: '360° walk-around' }
+] as const;
+const tourFrame = 'block h-[70vh] max-h-[640px] min-h-[500px] w-full border-0 bg-[#111]';
+
+/** The 3D map loads about 26 MB, so it waits behind a picture until someone asks for it. */
+function Explore() {
+  const [tour, setTour] = useState<(typeof TOURS)[number]['id']>('map');
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Choose how to look around">
+        {TOURS.map((x) => (
+          <button key={x.id} type="button" aria-pressed={x.id === tour} onClick={() => setTour(x.id)} className={pill(x.id === tour)}>
+            {x.name}
+          </button>
+        ))}
+      </div>
+      <div className={frame}>
+        {tour === 'walk' ? (
+          <iframe src="/brestnik-tour/?embed" title="360° walk around the homes" allow="fullscreen" className={tourFrame} />
+        ) : open ? (
+          <iframe src="/brestnik-map/?embed&lang=en" title="3D map of the homes and the area around them" allow="fullscreen" className={tourFrame} />
+        ) : (
+          <div className="relative">
+            <img src={`${IMG}/view-mountain.webp`} width={1920} height={1080} alt="The two apartment buildings from the air, with planted roof terraces, orchards around them and the Rhodope mountains behind" className={`${tourFrame} object-cover`} />
+            <div className="absolute inset-x-0 bottom-0 flex justify-center p-6">
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(true);
+                  trackEvent('brestnik_map_open');
+                }}
+                className={`${buttonStyles.primary} min-h-11 cursor-pointer`}
+                style={buttonFontFamily.primary}
+              >
+                <Play className="h-4 w-4" aria-hidden="true" />
+                Open the 3D map
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+      {tour === 'map' && (
+        <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#3F3A2F] text-pretty">
+          Drive in from Plovdiv, walk the plot or look from the air. The white houses are planned by others, and some of the homes and building sites nearby are illustrative.{' '}
+          <a href="/brestnik-map/?lang=en" target="_blank" rel="noreferrer" className="font-medium text-[#130F25] underline">
+            Open it full screen
+          </a>
+        </p>
+      )}
+    </>
+  );
+}
 
 export default function Brestnik() {
   usePageMeta(
@@ -185,14 +241,7 @@ export default function Brestnik() {
 
         <div className="w-full bg-white pt-8 sm:pt-12">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className={frame}>
-              <iframe
-                src="/brestnik-tour/?embed"
-                title="360° walk around the homes"
-                allow="fullscreen"
-                className="block h-[70vh] max-h-[640px] min-h-[500px] w-full border-0 bg-[#111]"
-              />
-            </div>
+            <Explore />
           </div>
         </div>
 

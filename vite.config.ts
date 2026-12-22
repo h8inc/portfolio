@@ -39,7 +39,7 @@ const dropLocalOnly = (dirs: string[]): Plugin => {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), staticFolderIndex(['/strike', '/brestnik-tour']), dropLocalOnly(LOCAL_ONLY)],
+  plugins: [react(), tailwindcss(), staticFolderIndex(['/strike', '/brestnik-tour', '/brestnik-map']), dropLocalOnly(LOCAL_ONLY)],
   optimizeDeps: {
     exclude: ['@h8inc/perp-ui'],
   },
