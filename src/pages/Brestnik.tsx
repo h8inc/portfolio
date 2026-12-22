@@ -12,11 +12,33 @@ const IMG = '/assets/brestnik';
 const INVEST_URL = 'mailto:hello@atanasterziev.com?subject=Investing%20in%20Brestnik';
 const frame = 'overflow-hidden rounded-[1.75rem] border-[3px] border-black bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]';
 
+/* Copy and pictures of the first two sections. Pictures live in public/assets/brestnik; the first one is shown large. */
+const CONCEPT = {
+  title: 'More space. Your own yard.\nThe right price.',
+  text: 'A house is out of reach for most families. An apartment leaves them without a yard. These homes sit in between.',
+  points: [
+    { name: 'A yard, not a balcony', text: 'Every home gets its own garden. On the top floor, it’s the roof.' },
+    { name: 'Your own front door', text: 'You walk in from outside, like in a house.' },
+    { name: 'Room for a family', text: `About ${Math.round(figures['latest-12'].net / figures['latest-12'].homes)} m² inside, on average.` },
+    { name: 'Quiet, but close', text: 'Orchards around you, the Rhodopes behind you, central Plovdiv 16 minutes away.' }
+  ]
+};
+const LOOK = {
+  title: 'Coffee in the garden.\nDinner on the roof.',
+  note: 'Renders of the concept. The final design may change.',
+  pictures: [
+    { img: 'view-roof.webp', alt: 'Evening on a roof terrace, with a table under a planted timber pergola and the hills behind' },
+    { img: 'view-garden.webp', alt: 'A ground-floor terrace with a table, under the balconies of the apartments above' },
+    { img: 'view-doors.webp', alt: 'Four front doors side by side in the evening, under a timber-clad wall, each with a path to it' }
+  ]
+};
+
 /** One step of the study: a line or two of text, then the drawing. */
 function Step({ n, title, text, wide = false, tone, children }: {
   n: number;
+  /** A line break in the title is kept */
   title: string;
-  text: string;
+  text?: string;
   /** Drawing under the text at full width, for detailed drawings */
   wide?: boolean;
   tone: 'bg-white' | 'bg-[#FAF7F0]';
@@ -26,13 +48,13 @@ function Step({ n, title, text, wide = false, tone, children }: {
     <section aria-labelledby={`step-${n}`} className={`w-full ${tone} py-12 sm:py-16`}>
       <div className={`mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 ${wide ? '' : 'grid items-center gap-x-12 gap-y-7 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'}`}>
         <div className={wide ? 'mb-8 max-w-2xl' : ''}>
-          <h2 id={`step-${n}`} className={`${typography.h2.className} text-balance`} style={typography.h2.style}>
+          <h2 id={`step-${n}`} className={`${typography.h2.className} whitespace-pre-line text-balance`} style={typography.h2.style}>
             <span className="mr-3 text-[#C2410C]" style={{ fontFamily: 'inherit' }}>
               {n}
             </span>
             {title}
           </h2>
-          <p className="mt-3 text-base leading-relaxed text-[#3F3A2F] text-pretty sm:text-lg">{text}</p>
+          {text && <p className="mt-3 text-base leading-relaxed text-[#3F3A2F] text-pretty sm:text-lg">{text}</p>}
         </div>
         {children}
       </div>
@@ -159,13 +181,6 @@ function BackBuilding() {
   );
 }
 
-const VIEWS = [
-  { img: 'view-doors.webp', alt: 'Four front doors side by side in the evening, under a timber-clad wall, each with a path to it', label: 'Front doors' },
-  { img: 'view-garden.webp', alt: 'A ground-floor terrace with a table, under the balconies of the apartments above', label: 'Garden' },
-  { img: 'view-roof.webp', alt: 'Evening on a roof terrace, with a table under a planted timber pergola and the hills behind', label: 'Roof terrace' }
-];
-
-
 /** Move the buttons inside the map down, clear of the site menu that floats over it. On a small screen they sit at the bottom instead. */
 function clearMenu(map: HTMLIFrameElement) {
   const style = map.contentDocument?.createElement('style');
@@ -230,19 +245,41 @@ export default function Brestnik() {
         <Explore />
         <InvestStrip />
 
-        <Step n={1} title="An empty plot" text="1,800 m² of farmland near Plovdiv. Nobody can build on farmland, so I’m taking it through rezoning." tone="bg-white">
+        <Step n={1} title={CONCEPT.title} text={CONCEPT.text} wide tone="bg-white">
+          <ul className="grid gap-x-12 gap-y-7 sm:grid-cols-2">
+            {CONCEPT.points.map((p) => (
+              <li key={p.name} className="border-t-[3px] border-[#130F25] pt-4">
+                <h3 className="text-lg font-bold text-[#130F25] sm:text-xl" style={headFont}>
+                  {p.name}
+                </h3>
+                <p className="mt-1 text-base leading-relaxed text-[#3F3A2F] text-pretty sm:text-lg">{p.text}</p>
+              </li>
+            ))}
+          </ul>
+        </Step>
+
+        <Step n={2} title={LOOK.title} wide tone="bg-[#FAF7F0]">
+          <div className="grid gap-5 md:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] md:grid-rows-2">
+            {LOOK.pictures.map((v, i) => (
+              <img key={v.img} src={`${IMG}/${v.img}`} width={1600} height={900} loading="lazy" alt={v.alt} className={`aspect-video h-full w-full object-cover ${i ? '' : 'md:row-span-2 md:aspect-auto'} ${frame}`} />
+            ))}
+          </div>
+          <p className="mt-5 text-sm text-[#5f5a4f]">{LOOK.note}</p>
+        </Step>
+
+        <Step n={3} title="An empty plot" text="1,800 m² of farmland near Plovdiv. Nobody can build on farmland, so I’m taking it through rezoning." tone="bg-white">
           <img src={`${IMG}/plot.svg`} width={886} height={390} loading="lazy" alt="The empty plot, 62.7 by 28.7 metres, next to a road" className={`h-auto w-full ${frame}`} />
         </Step>
 
-        <Step n={2} title="What the rules leave" text="Take away the strip for the road, the distances to the neighbours and a lane to drive in on. What’s left is where homes can go. At least 40% of the plot also has to stay green." tone="bg-[#FAF7F0]">
+        <Step n={4} title="What the rules leave" text="Take away the strip for the road, the distances to the neighbours and a lane to drive in on. What’s left is where homes can go. At least 40% of the plot also has to stay green." tone="bg-[#FAF7F0]">
           <img src={`${IMG}/limits.svg`} width={886} height={390} loading="lazy" alt="The same plot with the road strip, boundary distances and lane marked, leaving one area to build in" className={`h-auto w-full ${frame}`} />
         </Step>
 
-        <Step n={3} title="Where the sun falls" text="This is the latest version, with a block in front and a building behind. The gap between them lets the sun reach the homes at the back, and from midday on it comes in from the garden side." wide tone="bg-white">
+        <Step n={5} title="Where the sun falls" text="This is the latest version, with a block in front and a building behind. The gap between them lets the sun reach the homes at the back, and from midday on it comes in from the garden side." wide tone="bg-white">
           <Drawing img="sun.svg" width={1707} height={1093} alt="Sun and shade around the two buildings of the latest version at 9:00, 13:00 and 17:00 in December, March and June. At 13:00 the garden side is in the sun on all three dates, and at 17:00 it is in the sun in March and June." />
         </Step>
 
-        <Step n={4} title="Same plot, nine answers" text="This is the latest version. Pick any other layout to see what I tried before it, and its numbers." wide tone="bg-[#FAF7F0]">
+        <Step n={6} title="Same plot, nine answers" text="This is the latest version. Pick any other layout to see what I tried before it, and its numbers." wide tone="bg-[#FAF7F0]">
           <LayoutPicker />
           <h3 className="mt-12 text-xl font-bold text-[#130F25] sm:text-2xl" style={headFont}>
             In the latest version, every home has a garden or a roof
@@ -253,20 +290,12 @@ export default function Brestnik() {
           <Drawing img="gardens.svg" width={1522} height={704} alt="The plot from above with 12 private outdoor spaces: four gardens around each building, and two terraces on each roof." />
         </Step>
 
-        <Step n={5} title="Down to the rooms" text="A layout only works if the homes do. First the back building of the latest version, with every living room on the garden side. Then the apartments in the front block, and the 8.4 m house I started with." wide tone="bg-white">
+        <Step n={7} title="Down to the rooms" text="A layout only works if the homes do. First the back building of the latest version, with every living room on the garden side. Then the apartments in the front block, and the 8.4 m house I started with." wide tone="bg-white">
           <BackBuilding />
           <h3 className="mb-4 mt-12 text-xl font-bold text-[#130F25] sm:text-2xl" style={headFont}>
             The front block
           </h3>
           <Drawing img="apartment-plans.svg" width={1790} height={714} alt="Floor plans of the three apartments in a section and the roof terrace, with room names and sizes" minWidth="min-w-[1240px]" />
-          <ul className="mt-6 grid gap-5 sm:grid-cols-3 lg:gap-6">
-            {VIEWS.map((v) => (
-              <li key={v.img}>
-                <img src={`${IMG}/${v.img}`} width={1600} height={900} loading="lazy" alt={v.alt} className={`h-auto w-full ${frame}`} />
-                <p className="mt-3 text-sm text-[#5f5a4f]">{v.label}</p>
-              </li>
-            ))}
-          </ul>
           <h3 className="mb-4 mt-12 text-xl font-bold text-[#130F25] sm:text-2xl" style={headFont}>
             The house I started with
           </h3>
@@ -275,7 +304,7 @@ export default function Brestnik() {
           </div>
         </Step>
 
-        <Step n={6} title="What the plot can hold" text="The zone I’m applying for allows up to about 2,080 m² of built area here. This is how much of it each layout uses, and how much is left inside the homes." wide tone="bg-[#FAF7F0]">
+        <Step n={8} title="What the plot can hold" text="The zone I’m applying for allows up to about 2,080 m² of built area here. This is how much of it each layout uses, and how much is left inside the homes." wide tone="bg-[#FAF7F0]">
           <div className={frame}>
             <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="All layouts compared, scrolls sideways on a small screen">
               <table className="w-full min-w-[760px] text-left text-base text-[#3F3A2F]">
