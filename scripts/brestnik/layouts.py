@@ -126,53 +126,6 @@ def sun_study():
     write('sun.svg', ''.join(o))
 
 
-def facade_hours(side, day):
-    """Direct sun on the middle of one open side of the back building, 1.6 m up: hours, first and last minute."""
-    boxes = latest_boxes()
-    lat, lon = place()
-    top = boxes[1]
-    x, y, n = {'lane': ((top['x0'] + top['x1']) / 2, top['y0'] - .01, -90), 'garden': ((top['x0'] + top['x1']) / 2, top['y1'] + .01, 90),
-               'far': (top['x1'] + .01, 18, 0)}[side]
-    n = math.radians(n)
-    seen = []
-    for m in range(4 * 60, 22 * 60, 5):
-        when = dt.datetime.combine(day, dt.time(m // 60, m % 60))
-        az, alt = sun.position(sun.to_utc(when), lat, lon)
-        a = math.radians(az - geo.AXIS_BEARING)
-        if alt < 1 or math.cos(a - n) * math.cos(math.radians(alt)) < .05:
-            continue
-        # these three sides have nothing in front of them, so only the angle of the sun matters
-        seen.append(when)
-    return len(seen) * 5 / 60, seen[0], seen[-1]
-
-
-def living_study():
-    """One building seen from above: how much sun each side gets, and what that means for the rooms."""
-    winter, summer = sun.KEY_DAYS[0][0], sun.KEY_DAYS[2][0]
-    w, h, x0, y0, bw, bh = 760, 640, 172, 140, 416, 350
-    half = lambda v: f'{int(v)}½' if .25 <= v % 1 < .75 else f'{round(v)}'
-    o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" {FONT}>', f'<rect width="{w}" height="{h}" fill="#fff"/>']
-    for y, dh, fill in ((0, 115, '#DCE6F2'), (115, 75, '#EFEDE8'), (190, 160, '#FFE08A')):
-        o.append(f'<rect x="{x0}" y="{y0 + y}" width="{bw}" height="{dh}" fill="{fill}"/>')
-    o.append(f'<rect x="{x0}" y="{y0}" width="{bw}" height="{bh}" fill="none" stroke="{INK}" stroke-width="6"/>')
-    cx = x0 + bw / 2
-    o.append(label(cx, y0 + 68, 'Bedrooms', 28) + label(cx, y0 + 160, 'Stairs and bathrooms', 23, 500))
-    o.append(label(cx, y0 + 265, 'Living, kitchen, dining', 30) + label(cx, y0 + 300, 'best at the far corner', 23, 400))
-    sides = {'lane': (cx, 36, 'Lane side'), 'garden': (cx, y0 + bh + 46, 'Garden side'), 'far': (x0 + bw + 86, y0 + 135, 'Far end')}
-    for side, (x, y, name) in sides.items():
-        v, _, _ = facade_hours(side, winter)
-        s, first_s, last_s = facade_hours(side, summer)
-        o.append(label(x, y, name, 28))
-        dec, jun = f'{half(v)} h', f'{first_s:%H:%M}–{last_s:%H:%M}'
-        lines = [('December', '#C2410C', 500), (dec, '#C2410C', 700), ('June', '#3F3A2F', 500), (jun, '#3F3A2F', 700)] if side == 'far' else [(f'December: {dec} of sun', '#C2410C', 700), (f'June: {jun}', '#3F3A2F', 500)]
-        for k, (t, c, wt) in enumerate(lines):
-            o.append(label(x, y + 32 * (k + 1), t, 23, wt, c))
-        print(side, round(v, 1), round(s, 1), first_s.time(), last_s.time())
-    o.append(label(84, y0 + 150, 'Road end', 28) + label(84, y0 + 182, 'December', 23, 500, '#5a5a5a') + label(84, y0 + 214, 'no sun', 23, 700, '#5a5a5a'))
-    o.append('</svg>')
-    write('living.svg', ''.join(o))
-
-
 def figures():
     out = {}
     for name, (key, folder) in LAYOUTS.items():
@@ -200,5 +153,4 @@ def figures():
 for n, (k, _) in LAYOUTS.items():
     plan(n, k)
 sun_study()
-living_study()
 figures()

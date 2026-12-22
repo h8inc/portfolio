@@ -13,13 +13,15 @@ const INVEST_URL = 'mailto:hello@atanasterziev.com?subject=Investing%20in%20Bres
 const frame = 'overflow-hidden rounded-[1.75rem] border-[3px] border-black bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]';
 
 /** One step of the study: a line or two of text, then the drawing. */
-function Step({ n, title, text, wide = false, tone, children }: {
+function Step({ n, title, text, wide = false, tone, action, children }: {
   n: number;
   title: string;
   text: string;
   /** Drawing under the text at full width, for detailed drawings */
   wide?: boolean;
   tone: 'bg-white' | 'bg-[#FAF7F0]';
+  /** Shown right under the text */
+  action?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -33,6 +35,7 @@ function Step({ n, title, text, wide = false, tone, children }: {
             {title}
           </h2>
           <p className="mt-3 text-base leading-relaxed text-[#3F3A2F] text-pretty sm:text-lg">{text}</p>
+          {action}
         </div>
         {children}
       </div>
@@ -212,6 +215,28 @@ function Explore() {
   );
 }
 
+function InvestButton({ where }: { where: 'top' | 'bottom' }) {
+  return (
+    <a href={INVEST_URL} onClick={() => trackOutboundLink(INVEST_URL, `Brestnik investors, ${where}`)} className={`mt-5 ${buttonStyles.primary}`} style={buttonFontFamily.primary}>
+      <Mail className="h-4 w-4" aria-hidden="true" />
+      Talk about investing
+    </a>
+  );
+}
+
+/** Short version of the invitation at the bottom of the page. */
+function InvestPrompt() {
+  return (
+    <div className="mt-7">
+      <h3 className="text-xl font-bold text-[#130F25] sm:text-2xl" style={headFont}>
+        Want to build this with me?
+      </h3>
+      <p className="mt-2 text-base leading-relaxed text-[#3F3A2F] text-pretty sm:text-lg">I’m looking for investors.</p>
+      <InvestButton where="top" />
+    </div>
+  );
+}
+
 export default function Brestnik() {
   usePageMeta(
     'Brestnik: from farmland to homes — Nasko Terziev',
@@ -223,26 +248,32 @@ export default function Brestnik() {
         <h1 className="sr-only">From farmland to homes</h1>
         <Explore />
 
-        <Step n={1} title="An empty plot" text="I bought 1,800 m² of farmland near Plovdiv, and I’m the developer. Nobody can build on farmland, so I’m taking it through rezoning." tone="bg-white">
+        <Step n={1} title="Where it stands" text="I bought the land and I’m the developer. I’m working on the 12 homes while the rezoning runs. None of these layouts is an approved project yet." tone="bg-[#FAF7F0]" action={<InvestPrompt />}>
+          <ol className={`divide-y-2 divide-black/10 px-5 sm:px-7 ${frame}`}>
+            {STAGES.map((s) => (
+              <li key={s.name} className="flex items-baseline justify-between gap-4 py-4 sm:py-5">
+                <span className="text-lg font-bold text-[#130F25]" style={headFont}>
+                  {s.name}
+                </span>
+                <span className="text-base text-[#3F3A2F]">{s.state}</span>
+              </li>
+            ))}
+          </ol>
+        </Step>
+
+        <Step n={2} title="An empty plot" text="1,800 m² of farmland near Plovdiv. Nobody can build on farmland, so I’m taking it through rezoning." tone="bg-white">
           <img src={`${IMG}/plot.svg`} width={886} height={390} loading="lazy" alt="The empty plot, 62.7 by 28.7 metres, next to a road" className={`h-auto w-full ${frame}`} />
         </Step>
 
-        <Step n={2} title="What the rules leave" text="Take away the strip for the road, the distances to the neighbours and a lane to drive in on. What’s left is where homes can go. At least 40% of the plot also has to stay green." tone="bg-[#FAF7F0]">
+        <Step n={3} title="What the rules leave" text="Take away the strip for the road, the distances to the neighbours and a lane to drive in on. What’s left is where homes can go. At least 40% of the plot also has to stay green." tone="bg-[#FAF7F0]">
           <img src={`${IMG}/limits.svg`} width={886} height={390} loading="lazy" alt="The same plot with the road strip, boundary distances and lane marked, leaving one area to build in" className={`h-auto w-full ${frame}`} />
         </Step>
 
-        <Step n={3} title="Where the sun falls" text="This is the latest version, with a block in front and a building behind. The gap between them lets the sun reach the homes at the back, and from midday on it comes in from the garden side." wide tone="bg-white">
+        <Step n={4} title="Where the sun falls" text="This is the latest version, with a block in front and a building behind. The gap between them lets the sun reach the homes at the back, and from midday on it comes in from the garden side." wide tone="bg-white">
           <Drawing img="sun.svg" width={1707} height={1093} alt="Sun and shade around the two buildings of the latest version at 9:00, 13:00 and 17:00 in December, March and June. At 13:00 the garden side is in the sun on all three dates, and at 17:00 it is in the sun in March and June." />
-          <h3 className="mt-12 text-xl font-bold text-[#130F25] sm:text-2xl" style={headFont}>
-            So where should the living rooms go?
-          </h3>
-          <p className="mb-6 mt-2 max-w-2xl text-base leading-relaxed text-[#3F3A2F] text-pretty sm:text-lg">
-            On the garden side, and at the far corner where there is one. Bedrooms can face the lane and get the morning sun. I laid out all six apartments in the back building this way.
-          </p>
-          <img src={`${IMG}/living.svg`} width={760} height={640} loading="lazy" className={`h-auto w-full max-w-3xl p-3 sm:p-8 ${frame}`} alt="One building from above. The lane side gets about 2 and a half hours of sun in December, the garden side 6 hours and the far end about 9. Living rooms go on the garden side and bedrooms on the lane side." />
         </Step>
 
-        <Step n={4} title="Same plot, nine answers" text="This is the latest version. Pick any other layout to see what I tried before it, and its numbers." wide tone="bg-[#FAF7F0]">
+        <Step n={5} title="Same plot, nine answers" text="This is the latest version. Pick any other layout to see what I tried before it, and its numbers." wide tone="bg-[#FAF7F0]">
           <LayoutPicker />
           <h3 className="mt-12 text-xl font-bold text-[#130F25] sm:text-2xl" style={headFont}>
             In the latest version, every home has a garden or a roof
@@ -253,7 +284,7 @@ export default function Brestnik() {
           <Drawing img="gardens.svg" width={1522} height={704} alt="The plot from above with 12 private outdoor spaces: four gardens around each building, and two terraces on each roof." />
         </Step>
 
-        <Step n={5} title="Down to the rooms" text="A layout only works if the homes do. First the back building of the latest version, with every living room on the garden side. Then the apartments in the front block, and the 8.4 m house I started with." wide tone="bg-white">
+        <Step n={6} title="Down to the rooms" text="A layout only works if the homes do. First the back building of the latest version, with every living room on the garden side. Then the apartments in the front block, and the 8.4 m house I started with." wide tone="bg-white">
           <BackBuilding />
           <h3 className="mb-4 mt-12 text-xl font-bold text-[#130F25] sm:text-2xl" style={headFont}>
             The front block
@@ -275,7 +306,7 @@ export default function Brestnik() {
           </div>
         </Step>
 
-        <Step n={6} title="What the plot can hold" text="The zone I’m applying for allows up to about 2,080 m² of built area here. This is how much of it each layout uses, and how much is left inside the homes." wide tone="bg-[#FAF7F0]">
+        <Step n={7} title="What the plot can hold" text="The zone I’m applying for allows up to about 2,080 m² of built area here. This is how much of it each layout uses, and how much is left inside the homes." wide tone="bg-[#FAF7F0]">
           <div className={frame}>
             <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="All layouts compared, scrolls sideways on a small screen">
               <table className="w-full min-w-[760px] text-left text-base text-[#3F3A2F]">
@@ -311,20 +342,7 @@ export default function Brestnik() {
           </p>
         </Step>
 
-        <Step n={7} title="Where it stands" text="I’m still working on the 12 homes while the rezoning runs. None of these layouts is an approved project yet." tone="bg-white">
-          <ol className={`divide-y-2 divide-black/10 px-5 sm:px-7 ${frame}`}>
-            {STAGES.map((s) => (
-              <li key={s.name} className="flex items-baseline justify-between gap-4 py-4 sm:py-5">
-                <span className="text-lg font-bold text-[#130F25]" style={headFont}>
-                  {s.name}
-                </span>
-                <span className="text-base text-[#3F3A2F]">{s.state}</span>
-              </li>
-            ))}
-          </ol>
-        </Step>
-
-        <section aria-labelledby="invest-heading" className="w-full bg-[#FAF7F0] py-16 sm:py-24">
+        <section aria-labelledby="invest-heading" className="w-full bg-white py-16 sm:py-24">
           <div className="mx-auto max-w-2xl px-4 text-center">
             <h2 id="invest-heading" className={`${typography.h2.className} text-balance`} style={typography.h2.style}>
               Want to build this with me?
@@ -332,14 +350,11 @@ export default function Brestnik() {
             <p className="mt-3 text-base leading-relaxed text-[#3F3A2F] text-pretty sm:text-lg">
               I’m looking for investors. Send me an email and I’ll take you through the land, the plans and what comes next.
             </p>
-            <a href={INVEST_URL} onClick={() => trackOutboundLink(INVEST_URL, 'Brestnik investors')} className={`mt-7 ${buttonStyles.primary}`} style={buttonFontFamily.primary}>
-              <Mail className="h-4 w-4" aria-hidden="true" />
-              Talk about investing
-            </a>
+            <InvestButton where="bottom" />
           </div>
         </section>
       </main>
-      <Footer backgroundClass="bg-[#FAF7F0]" />
+      <Footer backgroundClass="bg-white" />
     </>
   );
 }
