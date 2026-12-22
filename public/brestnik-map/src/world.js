@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { U } from './engine.js';
 
-export const RY = [.17, .17, .16, .15, .14, .12, .10, .08, .06];
-const CLS = [11, 11, 11, 9, 7.5, 6, 4, 4.4, 2];
+export const RY = [.17, .17, .16, .15, .14, .12, .10, .08, .06, .10];
+const CLS = [11, 11, 11, 9, 7.5, 6, 4, 4.4, 2, 5.4];                      // the last one is the way in to the plot, asphalted as the municipality plans it
 export const rnd = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
 // the rest of the city comes packed: a number, how many points, the first point, then the way to each next one, in half metres
@@ -69,13 +69,13 @@ export class World {
   }
   roads() {
     const R = this.d.roads, near = new Map(), key = (x, z) => Math.floor(x / 14) + ',' + Math.floor(z / 14), lines = R.map(([c, q, one]) => { const o = []; for (let i = 0; i < q.length; i += 2) o.push([q[i], q[i + 1]]); return [c, dense(o, 6), one]; });
-    this.lines = lines; lines.forEach(([c, l, one], id) => { if (c < 8) for (const p of l) { const k = key(...p); if (!near.has(k)) near.set(k, []); near.get(k).push([p[0], p[1], CLS[c] / 2, id, c, one]); } });
+    this.lines = lines; lines.forEach(([c, l, one], id) => { if (c !== 8) for (const p of l) { const k = key(...p); if (!near.has(k)) near.set(k, []); near.get(k).push([p[0], p[1], CLS[c] / 2, id, c === 9 ? 6 : c, one]); } });
     const other = (x, z, id, gap, upto = 7) => { const a = Math.floor(x / 14), b = Math.floor(z / 14); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const q of near.get((a + i) + ',' + (b + j)) || []) if (q[3] !== id && q[4] <= upto && Math.hypot(q[0] - x, q[1] - z) < q[2] + gap) return true; return false; };
     this.roadAt = (x, z) => { const a = Math.floor(x / 14), b = Math.floor(z / 14); let r = null, m = 9; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const q of near.get((a + i) + ',' + (b + j)) || []) { const d = Math.hypot(q[0] - x, q[1] - z); if (d < m) { m = d; r = q; } } return r; };
     this.nearRoad = (x, z, gap) => other(x, z, -1, gap);
     const bufs = { asphalt: B(), gravel: B(), walk: B() };
     lines.forEach(([c, l], id) => {
-      if (l.length < 2) return; const w = CLS[c] / 2, b = c < 7 ? bufs.asphalt : bufs.gravel, y = RY[c] + (id % 7) * .002, n = normals(l); let s = 0; const col = w > 3.2 ? [-1, -.5, 0, .5, 1] : [-1, 0, 1];
+      if (l.length < 2) return; const w = CLS[c] / 2, b = c < 7 || c === 9 ? bufs.asphalt : bufs.gravel, y = RY[c] + (id % 7) * .002, n = normals(l); let s = 0; const col = w > 3.2 ? [-1, -.5, 0, .5, 1] : [-1, 0, 1];
       const base = b.p.length / 3;
       l.forEach((p, i) => { if (i) s += Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]); const j = other(p[0], p[1], id, 2.5, Math.max(c, 5)) ? 1 : 0;
         for (const k of col) { const x = p[0] + n[i][0] * k * w, z = p[1] + n[i][1] * k * w; b.p.push(x, this.H(x, z) + y - Math.abs(k) * w * .012, z); b.n.push(0, 1, 0); b.u.push(k * w, s); b.a.push(w, c, j, id % 13); } });

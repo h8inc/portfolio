@@ -91,7 +91,7 @@ export class Engine {
         vec3 c = texture2D(tC, vUv).rgb; if (!ok(c)) c = texture2D(tB, vUv).rgb; float ao = texture2D(tA, vUv).x;
         c *= mix(vec3(1.), mix(vec3(.06, .055, .05), vec3(1.), ao), .92); c += texture2D(tB, vUv).rgb * .32;
         c *= expo * vec3(1. + warm * .05, 1., 1. - warm * .06); float pk = max(c.r, max(c.g, c.b)); c = mix(c, vec3(dot(c, vec3(.2126, .7152, .0722))), smoothstep(1.2, 9., pk) * .55);
-        c = film(c); float l = dot(c, vec3(.2126, .7152, .0722)); c = clamp(l + (c - l) * 1.07, 0., 1.); c = mix(c * 12.92, 1.055 * pow(max(c, 1e-5), vec3(1. / 2.4)) - .055, step(.0031308, c));
+        c = film(c); float l = dot(c, vec3(.2126, .7152, .0722)); c = clamp(l + (c - l) * 1.11, 0., 1.); c = mix(c * 12.92, 1.055 * pow(max(c, 1e-5), vec3(1. / 2.4)) - .055, step(.0031308, c));
         vec2 q = vUv - .5; c *= 1. - dot(q, q) * vig;
         c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.;
         gl_FragColor = vec4(c * fade, 1.); }`, { tC: { value: null }, tA: { value: null }, tB: { value: null }, expo: { value: 1 }, fade: { value: 1 }, vig: { value: .42 }, warm: { value: 1 }, px: { value: new THREE.Vector2() } });

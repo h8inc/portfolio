@@ -11,5 +11,6 @@ PY="$BRESTNIK_HOUSES/.venv/bin/python"
 "$PY" scripts/brestnik/blocks.py
 "$PY" scripts/brestnik/layouts.py
 uv run -q --with numpy --with pillow python scripts/brestnik/panoramas.py
+uv run -q --with numpy --with pillow python scripts/brestnik/pictures.py
 rsync -a --delete --exclude .twin-site --exclude cover.jpg "$BRESTNIK_HOUSES/out/twin-site/" public/brestnik-map/
 echo "Done. Look at /brestnik, then commit."

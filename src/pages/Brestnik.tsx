@@ -12,7 +12,7 @@ const IMG = '/assets/brestnik';
 const INVEST_URL = 'mailto:hello@atanasterziev.com?subject=Investing%20in%20Brestnik';
 const frame = 'overflow-hidden rounded-[1.75rem] border-[3px] border-black bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]';
 
-/* Copy and pictures of the first two sections. Pictures live in public/assets/brestnik; the first one is shown large. */
+/* Copy and pictures of the first two sections. Pictures live in public/assets/brestnik; the first one is shown at full width. */
 const CONCEPT = {
   title: 'The concept',
   text: 'A house is out of reach for most families. An apartment leaves them without their own space outdoors. This is the in-between: more space and your own yard, without breaking the bank.',
@@ -28,9 +28,11 @@ const LOOK = {
   title: 'Coffee in the garden.\nDinner on the roof.',
   note: 'Renders of the concept. The final design may change.',
   pictures: [
-    { img: 'view-roof.webp', alt: 'Evening on a roof terrace, with a table under a planted timber pergola and the hills behind' },
-    { img: 'view-garden.webp', alt: 'A ground-floor terrace with a table, under the balconies of the apartments above' },
-    { img: 'view-doors.webp', alt: 'Four front doors side by side in the evening, under a timber-clad wall, each with a path to it' }
+    { img: 'view-street.webp', alt: 'The two buildings from the road on a spring evening: earth-coloured brick, a pale stone wall over the front doors, tall dark window frames, and peach blossom close to the camera' },
+    { img: 'view-roof.webp', alt: 'A stone table set for six on a roof terrace, under a planted pergola with string lights, with the village and the Rhodopes behind' },
+    { img: 'view-garden.webp', alt: 'Morning coffee on a stone terrace in a private garden with lavender and a hedge, looking out to orchards and the mountains' },
+    { img: 'view-dusk.webp', alt: 'The garden side at dusk, with lamps on beside the balconies and poppies in the field in front' },
+    { img: 'view-air.webp', alt: 'The two buildings from above with their roof gardens, among orchards in blossom, with the village and the mountains behind' }
   ]
 };
 
@@ -260,15 +262,15 @@ export default function Brestnik() {
         </Step>
 
         <Step n={2} title={LOOK.title} wide tone="bg-[#FAF7F0]">
-          <div className="grid gap-5 md:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] md:grid-rows-2">
+          <div className="grid gap-5 md:grid-cols-2">
             {LOOK.pictures.map((v, i) => (
-              <img key={v.img} src={`${IMG}/${v.img}`} width={1600} height={900} loading="lazy" alt={v.alt} className={`aspect-video h-full w-full object-cover ${i ? '' : 'md:row-span-2 md:aspect-auto'} ${frame}`} />
+              <img key={v.img} src={`${IMG}/${v.img}`} width={1920} height={1080} loading="lazy" alt={v.alt} className={`aspect-video h-auto w-full object-cover ${i ? '' : 'md:col-span-2'} ${frame}`} />
             ))}
           </div>
           <p className="mt-5 text-sm text-[#5f5a4f]">{LOOK.note}</p>
         </Step>
 
-        <Step n={3} title="An empty plot" text="1,800 m² of farmland near Plovdiv. Nobody can build on farmland, so I’m taking it through rezoning." tone="bg-white">
+        <Step n={3} title="An empty plot" text="1,800 m² of farmland near Plovdiv. Nobody can build on farmland, so I’m taking it through rezoning. The road to it is a municipal project, in planning right now. The map and the pictures show it already paved." tone="bg-white">
           <img src={`${IMG}/plot.svg`} width={886} height={390} loading="lazy" alt="The empty plot, 62.7 by 28.7 metres, next to a road" className={`h-auto w-full ${frame}`} />
         </Step>
 

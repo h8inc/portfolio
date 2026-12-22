@@ -1,9 +1,9 @@
-"""Take 360° pictures and stills from the 3D map in brestnik-houses.
+"""Take 360° pictures from the 3D map in brestnik-houses.
 
     uv run --with numpy --with pillow python scripts/brestnik/panoramas.py [spot ...]
 
 Reads the map's packed copy (out/twin-site) and changes nothing there. Every spot is drawn as six wide square
-pictures in Chrome, which are then joined into one 4096 x 2048 picture. Stills are the map's own (out/twin).
+pictures in Chrome, which are then joined into one 4096 x 2048 picture. The still pictures come from pictures.py.
 """
 import functools, http.server, json, os, pathlib, subprocess, sys, tempfile, threading
 import numpy as np
@@ -11,11 +11,10 @@ from PIL import Image
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 HOUSES = pathlib.Path(os.environ.get("BRESTNIK_HOUSES", REPO.parent / "brestnik-houses"))
-MAP, STILLS = HOUSES / "out/twin-site", HOUSES / "out/twin"
-TOUR, IMG = REPO / "public/brestnik-tour/assets", REPO / "public/assets/brestnik"
+MAP = HOUSES / "out/twin-site"
+TOUR = REPO / "public/brestnik-tour/assets"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 SPOTS = {"gate": "day", "doors": "late", "between": "day", "garden": "day", "roof": "late"}
-PHOTOS = {"view-road": "6-gate-morning", "view-doors": "9-doors-evening", "view-garden": "7-garden-morning", "view-roof": "10-roof-evening"}
 FOV, SIDE, W, H = 100, 2600, 4096, 2048
 
 CAPTURE = """<script type="module">
@@ -95,5 +94,3 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         tmp = pathlib.Path(tmp); capture(spots, tmp)
         for name in spots: join(name, tmp); print(name, "ok")
-    for to, src in PHOTOS.items():
-        Image.open(STILLS / f"{src}.jpg").resize((1600, 900), Image.LANCZOS).save(IMG / f"{to}.webp", quality=84, method=6)
