@@ -100,8 +100,8 @@ export function TidePerformanceChart({
   const activationLabel =
     activationRate !== null ? `${activationRate.toFixed(1)}%` : '—';
   const activationSubCopy = activeDateLabel
-    ? `Activation • ${activeDateLabel}`
-    : 'Activation';
+    ? `Sign-up • ${activeDateLabel}`
+    : 'Sign-up';
 
   return (
     <div className={`w-full h-full relative ${className ?? ''}`}>

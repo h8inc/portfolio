@@ -1,9 +1,9 @@
-import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Linkedin, Mail, X } from 'lucide-react';
 import { typography } from '../design/typography';
 import { buttonFontFamily, buttonStyles } from '../lib/button-styles';
 import { trackEvent, trackOutboundLink } from '../lib/analytics';
+import { usePageMeta } from '../lib/use-page-meta';
 import { Footer } from '../components/Footer';
 import { ProfileCardShell } from '../components/ProfileCardShell';
 import { PortfolioSection } from '../components/PortfolioSection';
@@ -211,21 +211,6 @@ const HOW_I_WORK = [
     body: 'Action surfaces shipped in 2 weeks with 1 engineer, then adopted by other teams.'
   }
 ];
-
-/** Sets title + description while the page is mounted; restores the site defaults on exit. */
-function usePageMeta(title: string, description: string) {
-  useEffect(() => {
-    const prevTitle = document.title;
-    const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    const prevDescription = meta?.content;
-    document.title = title;
-    if (meta) meta.content = description;
-    return () => {
-      document.title = prevTitle;
-      if (meta && prevDescription !== undefined) meta.content = prevDescription;
-    };
-  }, [title, description]);
-}
 
 function StatTile({ value, label }: Stat) {
   return (
