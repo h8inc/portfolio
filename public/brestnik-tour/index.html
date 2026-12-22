@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Brestnik: walk around the houses in 360° — Nasko Terziev</title>
-<meta name="description" content="A 360° walk around a design study for six row houses near Plovdiv, Bulgaria.">
+<meta name="description" content="A 360° walk around design studies for apartments and row houses near Plovdiv, Bulgaria.">
 <style>
   :root { --ink:#141414; --paper:#f6f5f1; --veil:rgba(20,20,20,.55); --line:rgba(255,255,255,.25); }
   * { box-sizing:border-box; }
@@ -19,9 +19,7 @@
   .card h1 { margin:0; font-size:16px; font-weight:650; }
   .card p { margin:2px 0 0; font-size:13px; color:rgba(255,255,255,.82); }
   .sits { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
-  .sits a { font-size:12px; color:#fff; text-decoration:none; border:1px solid var(--line); border-radius:999px;
-    padding:4px 10px; }
-  .sits a[aria-current="page"] { background:#fff; color:var(--ink); }
+  .sits button { height:34px; font-size:13px; padding:0 12px; }
   .tools { pointer-events:auto; display:flex; gap:8px; }
   button { font:inherit; color:#fff; background:var(--veil); border:1px solid var(--line); border-radius:999px;
     min-width:44px; height:44px; padding:0 14px; cursor:pointer; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
@@ -57,15 +55,24 @@
     .note { font-size:11px; }
   }
   .note a { color:inherit; pointer-events:auto; }
+  .note:has(.credits) { padding:5px 10px 2px; }
+  .credits summary { list-style:none; cursor:pointer; text-align:center; text-decoration:underline; padding:4px; }
+  .credits summary::-webkit-details-marker { display:none; }
+  /* Inside the Brestnik page: no Back link, and swiping up or down still scrolls the page */
+  .embed .back { display:none; }
+  .embed #v { touch-action:pan-y; }
+  @media (max-width:600px) { .embed .card p { display:none; } .embed .bottom { bottom:10px; gap:8px; } }
 </style>
 </head>
 <body>
+<script>const EMBED = new URLSearchParams(location.search).has('embed'); if (EMBED) document.documentElement.classList.add('embed');</script>
 <canvas id="v" aria-label="360° view. Drag to look around"></canvas>
 <div id="load"><span>Loading the view…</span></div>
 <div id="err"><p>This browser can’t show the 360° view, because it has no WebGL.</p></div>
 
 <div class="top">
-  <div class="card"><h1 id="t"></h1><p id="w"></p></div>
+  <div class="card"><h1 id="t"></h1><p id="w"></p>
+    <div class="sits" role="group" aria-label="Design"><button data-set="apartments">Apartments</button><button data-set="houses">Row houses</button></div></div>
   <div class="tools">
     <a class="back" href="/brestnik">← Back</a>
     <button id="spin" aria-pressed="true" title="Turn slowly" aria-label="Turn slowly">⟳</button>
@@ -78,16 +85,24 @@
   <div id="hint" class="hint">Drag to look around. Scroll or pinch to zoom.</div>
   <div class="dots" id="dots"></div>
   <div class="note">
-    <b>A design study, not an approved project.</b> Six row houses near Plovdiv, Bulgaria. Materials, furniture and planting are illustrative.
+    <b>A design study, not an approved project.</b>
+    <details class="credits"><summary>Credits</summary>
+    Materials, furniture and planting are illustrative.
     Rendered in Blender. Sky: Poly Haven (CC0). Terrain: Copernicus DEM.
     Cars, repainted: <a href="https://sketchfab.com/3d-models/d76ad5a0495443eda24a9052565ef9a8">Opel Astra</a> by comrade1280 and
     <a href="https://sketchfab.com/3d-models/f946c79a2e534137a5ffd30aa0173566">VW Passat</a> by ANDREO12,
     <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+    </details>
   </div>
 </div>
 
 <script>
-const SCENES = [{"id": "dvor", "title": "The garden", "when": "afternoon", "where": "In the second house’s garden, looking back at it", "file": "assets/dvor.webp"}, {"id": "aleya", "title": "The front door", "when": "morning", "where": "On the lane, facing the second house", "file": "assets/aleya.webp"}, {"id": "vhod", "title": "From the road", "when": "morning", "where": "At the start of the lane, looking down the row", "file": "assets/vhod.webp"}, {"id": "kraina", "title": "The corner garden", "when": "afternoon", "where": "Beside the free wall of the end house", "file": "assets/kraina.webp"}, {"id": "dano", "title": "The end of the lane", "when": "afternoon", "where": "At the turning circle, looking back along the row", "file": "assets/dano.webp"}, {"id": "pokriv", "title": "The roof", "when": "afternoon", "where": "On the roof terrace, facing the Rhodope mountains", "file": "assets/pokriv.webp"}];
+const SETS = {
+  apartments: [{"id": "apt-mezhdu", "title": "Between the blocks", "when": "afternoon", "where": "On the path to the second block", "file": "assets/apt-mezhdu.webp"}, {"id": "apt-ulitsa", "title": "From the road", "when": "afternoon", "where": "At the gate, looking at the first block", "file": "assets/apt-ulitsa.webp"}, {"id": "apt-vhod", "title": "The front doors", "when": "afternoon", "where": "Stairs straight up from your own door", "file": "assets/apt-vhod.webp"}, {"id": "apt-gradina", "title": "The garden", "when": "afternoon", "where": "In a ground-floor apartment’s own garden", "file": "assets/apt-gradina.webp"}, {"id": "apt-gradina2", "title": "The back garden", "when": "afternoon", "where": "Behind the second block", "file": "assets/apt-gradina2.webp"}, {"id": "apt-pokriv", "title": "The roof", "when": "afternoon", "where": "On a top-floor apartment’s roof terrace, facing the Rhodope mountains", "file": "assets/apt-pokriv.webp"}],
+  houses: [{"id": "dvor", "title": "The garden", "when": "afternoon", "where": "In the second house’s garden, looking back at it", "file": "assets/dvor.webp"}, {"id": "aleya", "title": "The front door", "when": "morning", "where": "On the lane, facing the second house", "file": "assets/aleya.webp"}, {"id": "vhod", "title": "From the road", "when": "morning", "where": "At the start of the lane, looking down the row", "file": "assets/vhod.webp"}, {"id": "kraina", "title": "The corner garden", "when": "afternoon", "where": "Beside the free wall of the end house", "file": "assets/kraina.webp"}, {"id": "dano", "title": "The end of the lane", "when": "afternoon", "where": "At the turning circle, looking back along the row", "file": "assets/dano.webp"}, {"id": "pokriv", "title": "The roof", "when": "afternoon", "where": "On the roof terrace, facing the Rhodope mountains", "file": "assets/pokriv.webp"}]
+};
+let set = new URLSearchParams(location.search).get('set') === 'houses' ? 'houses' : 'apartments';
+let SCENES = SETS[set];
 const cv = document.getElementById('v');
 const gl = cv.getContext('webgl', {antialias:false, preserveDrawingBuffer:false})
         || cv.getContext('experimental-webgl');
@@ -175,7 +190,7 @@ function show(i){
 }
 function step(now){
   if (phase === 'out') {
-    fade = Math.max(0, 1 - (now - t0) / 250);
+    fade = Math.min(1, Math.max(0, 1 - (now - t0) / 250));
     if (fade === 0 && ready) {
       gl.bindTexture(gl.TEXTURE_2D, tex);
       try {
@@ -192,16 +207,22 @@ function step(now){
       phase = 'in'; t0 = now;
     }
   } else if (phase === 'in') {
-    fade = Math.min(1, (now - t0) / 350);
+    fade = Math.max(0, Math.min(1, (now - t0) / 350));
     if (fade === 1) phase = 'idle';
   }
 }
 
-SCENES.forEach((s, k) => {
-  const b = document.createElement('button');
-  b.textContent = s.title; b.onclick = () => show(k);
-  document.getElementById('dots').appendChild(b);
-});
+function pick(name){
+  set = name; SCENES = SETS[set];
+  document.querySelectorAll('.sits button').forEach(b => b.setAttribute('aria-pressed', b.dataset.set === set));
+  document.getElementById('dots').replaceChildren(...SCENES.map((s, k) => {
+    const b = document.createElement('button');
+    b.textContent = s.title; b.onclick = () => show(k);
+    return b;
+  }));
+  show(0);
+}
+document.querySelectorAll('.sits button').forEach(b => { b.onclick = () => pick(b.dataset.set); });
 document.getElementById('prev').onclick = () => show(want - 1);
 document.getElementById('next').onclick = () => show(want + 1);
 const spinBtn = document.getElementById('spin');
@@ -231,7 +252,7 @@ cv.addEventListener('pointermove', e => {
 });
 const up = e => { pts.delete(e.pointerId); if (!pts.size) cv.classList.remove('drag'); pinch0 = 0; };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-cv.addEventListener('wheel', e => { e.preventDefault(); fov = Math.max(35, Math.min(105, fov * Math.exp(e.deltaY * 0.001)));
+cv.addEventListener('wheel', e => { if (EMBED && !document.fullscreenElement) return; e.preventDefault(); fov = Math.max(35, Math.min(105, fov * Math.exp(e.deltaY * 0.001)));
   touched(); }, {passive:false});
 addEventListener('keydown', e => {
   const step = 0.08;
@@ -242,17 +263,25 @@ addEventListener('keydown', e => {
   touched();
 });
 
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) spinBtn.click();
+// Off screen in the page: draw nothing
+let seen = true;
+new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; }).observe(cv);
 let last = performance.now();
-function frame(now){
+function frame(){
+  // The time a browser hands to a frame can lag behind performance.now() (it does inside an embedded page),
+  // which made the fade run past 1 and burn the picture out. So: one clock, and the fade is clamped.
+  const now = performance.now();
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   step(now);
   if (spin && !pts.size && now - lastInput > 4000) yaw += 0.06 * dt;     // slow, and only when left alone
-  draw();
+  if (seen) draw();
   requestAnimationFrame(frame);
 }
-show(0);
+pick(set);
 requestAnimationFrame(frame);
-setTimeout(() => document.getElementById('hint').classList.add('gone'), 9000);
+if (EMBED) document.getElementById('hint').textContent = 'Drag to look around';
+else setTimeout(() => document.getElementById('hint').classList.add('gone'), 9000);
 </script>
 </body>
 </html>
