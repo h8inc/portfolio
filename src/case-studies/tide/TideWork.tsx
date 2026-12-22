@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import { CaseSection } from '../../components/CaseBlocks';
 import { StatTiles } from '../../components/StatTiles';
 import { ScreenGallery } from '../../components/primitives/ScreenGallery';
-import { typography } from '../../design/typography';
 import { buttonFontFamily, buttonStyles } from '../../lib/button-styles';
 import { ACQUIRE_RESULTS, StatPanel, StrategySteps } from './acquire-parts';
 import { FREEMIUM_SCREENS, INSIGHTS_SCREENS, TAX_SCREENS } from './screens';
@@ -81,41 +80,60 @@ export function TideBuildWork({ lens = false }: { lens?: boolean }) {
   );
 }
 
+const FREEMIUM_STATS = [
+  { value: '10%', label: 'of free accounting users became paying customers' },
+  { value: '£18–20M', label: 'a year from the whole Admin tab when I left' }
+];
+
+/** The working prototype is the case: on /growth it carries the title, the story and the numbers by itself. */
 export function TideGrowWork({ lens = false }: { lens?: boolean }) {
   return (
-    <>
-      <section id="screens" className="w-full scroll-mt-16 bg-white pt-12 sm:pt-16 pb-14 sm:pb-20 overflow-x-clip">
-        <ScreenGallery
-          items={FREEMIUM_SCREENS}
-          mobileScreensFirst
-          sectionEyebrow={lens ? 'Tide · Freemium' : undefined}
-          sectionTitle={lens ? 'Sign-up from 0.95% to 22.2%' : 'What people now get for free'}
-          sectionDescription={
-            <p>
-              We used to ask six questions before showing anything useful. Now every member sees a real number about their
-              business first, and pays for the detail.
-            </p>
-          }
-          sectionStats={
-            <StatTiles
-              stats={[
-                { value: '10%', label: 'of free accounting users became paying customers' },
-                { value: '£18–20M', label: 'a year from the whole Admin tab when I left' }
-              ]}
-            />
-          }
-          sectionCTA={lens ? { label: 'See how it grew', href: '/tide/grow', show: true } : undefined}
-        />
-      </section>
-      <section aria-label="Working prototype of the Admin tab, 2023 to 2026" className="w-full overflow-x-clip bg-[#FAF7F0] py-14 sm:py-20">
-        <p className={`${typography.subheader.className} mx-auto mb-8 sm:mb-12 max-w-xl px-4 text-center text-pretty`} style={typography.subheader.style}>
-          Try it yourself. Start with 2023, tap Explore Accounting, then step through the years.
-        </p>
-        <Suspense fallback={<div className="min-h-[1300px] md:min-h-[812px]" />}>
+    <section id="screens" aria-label="Working prototype of Tide’s Admin tab, 2023 to 2026" className="w-full scroll-mt-16 overflow-x-clip bg-white py-10 sm:py-14">
+      <Suspense fallback={<div className="min-h-[1300px] md:min-h-[812px]" />}>
+        {lens ? (
+          <AdminEvolution
+            eyebrow="Tide · Admin and freemium, 2023 → 2026"
+            title="Sign-up from 0.95% to 22.2%"
+            intro="We used to ask questions first. Now people see something useful first. Use the phone to try each version."
+          />
+        ) : (
           <AdminEvolution />
-        </Suspense>
-      </section>
-    </>
+        )}
+      </Suspense>
+      {lens && (
+        <div className="mx-auto mt-10 flex max-w-[875px] flex-col gap-6 px-4 sm:mt-12 md:flex-row md:items-center md:justify-between">
+          <dl className="grid grid-cols-2 gap-3 md:max-w-lg">
+            {FREEMIUM_STATS.map((f) => (
+              <div key={f.value} className="flex flex-col-reverse justify-end rounded-2xl bg-[#EDEAE4] p-4 sm:p-5">
+                <dt className="mt-1.5 text-sm leading-snug text-[#3F3A2F]">{f.label}</dt>
+                <dd className="text-xl font-bold text-[#130F25]" style={{ fontFamily: 'Aeonik Extended' }}>
+                  {f.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <Link to="/tide/grow" className="inline-flex shrink-0 items-center gap-2 text-base font-semibold text-[#130F25] underline underline-offset-[6px]">
+            The decisions behind it
+            <ArrowRight className="h-5 w-5" aria-hidden="true" />
+          </Link>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Free and paid screens side by side, further down the Grow chapter. */
+export function TideFreeScreens() {
+  return (
+    <section className="w-full bg-white py-14 sm:py-20 overflow-x-clip">
+      <ScreenGallery
+        items={FREEMIUM_SCREENS}
+        mobileScreensFirst
+        sectionTitle="What people now get for free"
+        sectionDescription={<p>Every member sees a real number about their business first, and pays for the detail.</p>}
+        sectionStats={<StatTiles stats={FREEMIUM_STATS} />}
+      />
+    </section>
   );
 }
 

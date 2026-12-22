@@ -123,7 +123,18 @@ function useFitScale(height = 812, reserve = 48) {
   return scale;
 }
 
-export function AdminEvolution({ initialStage = 0 }: { initialStage?: number }) {
+export function AdminEvolution({
+  initialStage = 0,
+  eyebrow = 'Tide · Admin, 2023 → 2026',
+  title = 'How Admin grew up',
+  intro
+}: {
+  initialStage?: number;
+  eyebrow?: string;
+  title?: string;
+  /** One or two sentences under the title, when the prototype opens the case by itself */
+  intro?: string;
+}) {
   useFonts();
   const [stage, setStage] = useState(initialStage);
   const [inside, setInside] = useState({ depth: 1, sheet: false, current: 'home' });
@@ -150,8 +161,21 @@ export function AdminEvolution({ initialStage = 0 }: { initialStage?: number }) 
   const pct = (stage / (STAGES.length - 1)) * 100;
   const away = inside.depth > 1 || inside.sheet;
 
+  const heading = (
+    <>
+      <p className="text-sm sm:text-base" style={{ color: SITE.text }}>
+        {eyebrow}
+      </p>
+      <h2 className="mt-1 text-2xl font-bold leading-tight text-balance sm:text-3xl" style={{ fontFamily: SITE.head, color: SITE.ink }}>
+        {title}
+      </h2>
+    </>
+  );
+
   return (
-    <div className="flex flex-col items-center gap-10 md:flex-row md:items-center md:justify-center md:gap-20" style={{ fontFamily: SITE.body }}>
+    <div className="flex flex-col items-center gap-8 md:flex-row md:items-center md:justify-center md:gap-20" style={{ fontFamily: SITE.body }}>
+      {/* On phones the title comes first, so the prototype isn't a surprise */}
+      <div className="w-full max-w-[420px] px-4 md:hidden">{heading}</div>
       <div style={{ width: 375 * scale, height: 812 * scale }}>
         <div style={{ transform: `scale(${scale})`, transformOrigin: 'top left' }}>
           <TidePhone stageKey={`${stage}-${persona}-${resetKey}`} proto={S.proto} onState={onState} initialFlags={P?.flags} />
@@ -159,15 +183,15 @@ export function AdminEvolution({ initialStage = 0 }: { initialStage?: number }) 
       </div>
 
       <div className="w-full max-w-[420px] px-4 md:px-0">
-        <p className="text-sm sm:text-base" style={{ color: SITE.text }}>
-          Tide · Admin, 2023 → 2026
-        </p>
-        <h2 className="mt-2 text-2xl font-bold leading-tight sm:text-3xl" style={{ fontFamily: SITE.head, color: SITE.ink }}>
-          How Admin grew up
-        </h2>
+        <div className="hidden md:block">{heading}</div>
+        {intro && (
+          <p className="text-base leading-relaxed md:mt-3" style={{ color: SITE.text }}>
+            {intro}
+          </p>
+        )}
 
         {/* Timeline */}
-        <div className="relative mt-8" role="tablist" aria-label="Admin iterations by year">
+        <div className="relative mx-3 mt-8 md:mx-0" role="tablist" aria-label="Admin iterations by year">
           <div className="absolute left-[11px] right-[11px] top-[10px] h-[2px] rounded-full" style={{ background: SITE.line }} />
           <motion.div
             className="absolute left-[11px] top-[10px] h-[2px] rounded-full"

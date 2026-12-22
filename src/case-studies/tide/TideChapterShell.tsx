@@ -12,14 +12,14 @@ import { TIDE_CHAPTERS, type TideChapter } from './chapters';
 
 const FADE = { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.25 } } as const;
 
-/** Two phones, cut off by the bottom of the card. Tapping them goes to the full gallery. */
+/** Two phones, cut off by the bottom of the card. Tapping them goes to the work below. */
 function HeroScreens({ screens }: { screens: NonNullable<TideChapter['screens']> }) {
   return (
     <button
       type="button"
       onClick={() => document.getElementById('screens')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
       className="group flex h-[300px] w-full items-start justify-center gap-4 overflow-hidden px-6 pt-6 md:h-0 md:min-h-full md:gap-5 md:pl-4 md:pr-8 md:pt-8"
-      aria-label="See all the screens"
+      aria-label="See the work"
     >
       {screens.map((s, i) => (
         <img

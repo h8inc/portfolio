@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { CaseSection, DecisionList } from '../../components/CaseBlocks';
 import { FreemiumStaircase } from './FreemiumStaircase';
-import { TideGrowWork } from './TideWork';
+import { TideFreeScreens, TideGrowWork } from './TideWork';
 
 const headFont = { fontFamily: 'Aeonik Extended' } as const;
 
@@ -81,7 +81,7 @@ export default function TideGrow() {
       <CaseSection
         id="flow"
         title="We flipped the order"
-        background="bg-white"
+        background="bg-[#FAF7F0]"
         intro={<p>The old setup belonged to a third party, and 93% of attempts failed.</p>}
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-8">
@@ -99,6 +99,7 @@ export default function TideGrow() {
           />
         </div>
       </CaseSection>
+      <TideFreeScreens />
       <CaseSection
         id="staircase"
         title="Release by release"
