@@ -200,8 +200,17 @@ function keepPageScrolling(map: HTMLIFrameElement) {
 
 const credit = 'font-medium text-[#130F25] underline';
 
-/** Edge to edge, starting under the site menu (68px is the room the site leaves for it), and a little shorter than the window, so there is always some page left to scroll with. The map opens from the air; the flight from Plovdiv is on its button. Walking in it replaced the separate 360° tour. */
+/** Edge to edge, starting under the site menu (68px is the room the site leaves for it), and a little shorter than the window, so there is always some page left to scroll with. The map opens from the air; the flight from Plovdiv is on its button. Walking in it replaced the separate 360° tour.
+ *  Phones and tablets get a picture of the same view: the map needs about 500 MB of graphics memory, and their browsers close the whole page over it. */
 function Explore() {
+  const [touch] = useState(() => window.matchMedia('(pointer: coarse)').matches);
+  if (touch) {
+    return (
+      <section aria-label="The homes from the air" className="-mt-[68px] w-full bg-white">
+        <img src="/brestnik-map/public/cover.webp" width={1920} height={1080} alt="The two buildings from above with their roof gardens, among cherry orchards in blossom, with the village and the mountains behind" className="block h-[66svh] min-h-[420px] w-full object-cover object-[52%_50%]" />
+      </section>
+    );
+  }
   return (
     <section aria-label="Look around" className="-mt-[68px] w-full bg-white">
       <iframe src="/brestnik-map/?embed&lang=en" title="3D map of the homes and the area around them" allow="fullscreen" onLoad={(e) => { clearMenu(e.currentTarget); keepPageScrolling(e.currentTarget); }} className="block h-[88svh] min-h-[560px] w-full border-0 bg-[#111]" />
