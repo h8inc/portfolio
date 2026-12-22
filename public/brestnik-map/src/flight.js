@@ -1,17 +1,17 @@
-// The flight: a helicopter from over the hotel Trimontium to the plot. It keeps its height the whole way and comes down only at the plot;
+// The flight: a helicopter from over the hotel Trimontium straight to the plot, facing it and the Rhodope all the way. It keeps its height and comes down only at the plot;
 // the view closes in on the homes after it has landed, and ends exactly where the view from the air begins.
 import * as THREE from 'three';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.min(Math.max(v, a), b), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-export const FLY = 40; const ZOOM = 4, HIGH = 290;                               // seconds in the air, seconds closing in, metres over the ground
+export const FLY = 15; const ZOOM = 3, HIGH = 380;                               // seconds in the air, seconds closing in, metres over the ground (owner, 2026-12-22: faster, in a good direction)
 
 export class Flight {
   constructor(eng, world, path, home) {                                // path: the road, drawn on the ground; home(k, up): the view of the plot from k times its distance
     this.eng = eng; this.w = world; this.p = path; this.home = home; this.t = 0; this.on = true; this.look = V(0, 0, 0); this.dy = this.dp = 0; this.ribbon();
   }
   start() {
-    const [hx, hz] = this.w.d.hotel, L = this.home(2.7, .06).p; this.t = 0; this.on = true; this.done = false; this.dy = this.dp = 0; this.i = 0;
-    this.c = new THREE.CatmullRomCurve3([[hx - 40, hz - 440], [hx, hz], [-700, -7150], [-360, -5400], [-110, -3300], [45, -1700], [55, -700], [L.x, L.z]].map(p => V(p[0], 0, p[1])), false, 'centripetal'); this.c.arcLengthDivisions = 6000; this.len = this.c.getLength(); this.yl = L.y;
+    const [hx, hz] = this.w.d.hotel, L = this.home(2.7, .06).p, D = Math.hypot(L.x - hx, L.z - hz); this.t = 0; this.on = true; this.done = false; this.dy = this.dp = 0; this.i = 0;
+    this.c = new THREE.CatmullRomCurve3([-440, 0, 1500, 3500, 5500, 7500].map(m => V(hx + (L.x - hx) * m / D, 0, hz + (L.z - hz) * m / D)).concat(V(L.x, 0, L.z)), false, 'centripetal'); this.c.arcLengthDivisions = 6000; this.len = this.c.getLength(); this.yl = L.y;
     const n = this.n = 240, g = []; for (let i = 0; i <= n; i++) { const p = this.c.getPointAt(i / n); g.push(this.w.H(p.x, p.z)); } this.g = g.map((_, i) => { let s = 0, k = 0; for (let j = Math.max(0, i - 12); j <= Math.min(n, i + 12); j++) { s += g[j]; k++; } return s / k; });
   }
   ground(u) { const v = clamp(u, 0, 1) * this.n, i = Math.min(v | 0, this.n - 1); return mix(this.g[i], this.g[i + 1], v - i); }

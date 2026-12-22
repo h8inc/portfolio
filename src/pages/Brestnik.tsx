@@ -172,19 +172,12 @@ const STAGES = [
   { name: 'Build', state: 'Next' }
 ];
 
-const TOURS = [
-  { id: 'map', name: '3D map' },
-  { id: 'walk', name: '360° walk-around' }
-] as const;
-// A little shorter than the window, so there is always some page left to scroll with
-const tourFrame = 'h-[88svh] min-h-[560px] w-full border-0 bg-[#111]';
-
-/** Move the buttons inside the frame down, clear of the site menu that floats over it. */
-function clearMenu(tour: HTMLIFrameElement) {
-  const style = tour.contentDocument?.createElement('style');
+/** Move the buttons inside the map down, clear of the site menu that floats over it. On a small screen they sit at the bottom instead. */
+function clearMenu(map: HTMLIFrameElement) {
+  const style = map.contentDocument?.createElement('style');
   if (!style) return;
-  style.textContent = '#top, #opt, .top { margin-top: 72px }';
-  tour.contentDocument?.head.append(style);
+  style.textContent = '#top, #opt { margin-top: 72px }';
+  map.contentDocument?.head.append(style);
 }
 
 /** The map zooms on scroll once it has been dragged. At full width that would hold the page still, so only a pinch gets through. */
@@ -192,33 +185,28 @@ function keepPageScrolling(map: HTMLIFrameElement) {
   map.contentWindow?.addEventListener('wheel', (e) => !e.ctrlKey && e.stopPropagation(), { capture: true });
 }
 
-/** Edge to edge, starting under the site menu (68px is the room the site leaves for it). The map opens on its own and stays loaded behind the walk-around, so switching back is instant. */
+const credit = 'font-medium text-[#130F25] underline';
+
+/** Edge to edge, starting under the site menu (68px is the room the site leaves for it), and a little shorter than the window, so there is always some page left to scroll with. The map opens with the flight from Plovdiv; walking in it replaced the separate 360° tour. */
 function Explore() {
-  const [tour, setTour] = useState<(typeof TOURS)[number]['id']>('map');
   return (
     <section aria-label="Look around" className="-mt-[68px] w-full bg-white">
-      <iframe src="/brestnik-map/?embed&lang=en" title="3D map of the homes and the area around them" allow="fullscreen" onLoad={(e) => { clearMenu(e.currentTarget); keepPageScrolling(e.currentTarget); }} className={`${tourFrame} ${tour === 'map' ? 'block' : 'hidden'}`} />
-      {tour === 'walk' && <iframe src="/brestnik-tour/?embed" title="360° walk around the homes" allow="fullscreen" onLoad={(e) => clearMenu(e.currentTarget)} className={`block ${tourFrame}`} />}
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 pt-5 sm:px-6 md:flex-row md:items-start md:justify-between md:gap-10 lg:px-8">
-        <div className="flex shrink-0 flex-wrap gap-2 md:order-last" role="group" aria-label="Choose how to look around">
-          {TOURS.map((x) => (
-            <button key={x.id} type="button" aria-pressed={x.id === tour} onClick={() => setTour(x.id)} className={pill(x.id === tour)}>
-              {x.name}
-            </button>
-          ))}
-        </div>
+      <iframe src="/brestnik-map/?embed&lang=en" title="3D map of the homes and the area around them" allow="fullscreen" onLoad={(e) => { clearMenu(e.currentTarget); keepPageScrolling(e.currentTarget); }} className="block h-[88svh] min-h-[560px] w-full border-0 bg-[#111]" />
+      <div className="mx-auto max-w-6xl px-4 pt-5 sm:px-6 lg:px-8">
         <p className="max-w-2xl text-base leading-relaxed text-[#3F3A2F] text-pretty">
-          {tour === 'map' ? (
-            <>
-              Fly in from central Plovdiv, walk the plot or look from the air. The white houses are planned by others, and some of the homes and building sites nearby are illustrative.{' '}
-              <a href="/brestnik-map/?lang=en" target="_blank" rel="noreferrer" className="font-medium text-[#130F25] underline">
-                Open it full screen
-              </a>
-            </>
-          ) : (
-            'Stand in five spots around the homes and look in any direction.'
-          )}
+          Fly in from central Plovdiv, then walk the plot: tap where you want to go, drag to look around. The white houses are planned by others, and some of the homes and building sites nearby are illustrative.{' '}
+          <a href="/brestnik-map/?lang=en" target="_blank" rel="noreferrer" className={credit}>
+            Open it full screen
+          </a>
         </p>
+        <details className="mt-3 max-w-2xl text-sm leading-relaxed text-[#3F3A2F]">
+          <summary className="w-fit cursor-pointer underline">Map credits</summary>
+          <p className="mt-2">
+            Roads, places and city buildings: © <a href="https://www.openstreetmap.org/copyright" className={credit}>OpenStreetMap contributors</a>. Buildings around the plot: the public cadastre of АГКК. Terrain: Mapzen Terrain Tiles. Skies: Poly Haven, textures: ambientCG (CC0). Cars, simplified and repainted:{' '}
+            <a href="https://sketchfab.com/3d-models/d76ad5a0495443eda24a9052565ef9a8" className={credit}>Opel Astra</a> by comrade1280 and{' '}
+            <a href="https://sketchfab.com/3d-models/f946c79a2e534137a5ffd30aa0173566" className={credit}>VW Passat</a> by ANDREO12, <a href="https://creativecommons.org/licenses/by/4.0/" className={credit}>CC BY 4.0</a>.
+          </p>
+        </details>
       </div>
     </section>
   );
