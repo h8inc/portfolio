@@ -249,7 +249,7 @@ export default function Brestnik() {
         <Step n={1} title={CONCEPT.title} text={CONCEPT.text} wide tone="bg-white">
           <ul className="grid gap-x-12 gap-y-7 sm:grid-cols-2">
             {CONCEPT.points.map((p) => (
-              <li key={p.name} className="border-t-[3px] border-[#130F25] pt-4">
+              <li key={p.name}>
                 <h3 className="text-lg font-bold text-[#130F25] sm:text-xl" style={headFont}>
                   {p.name}
                 </h3>
