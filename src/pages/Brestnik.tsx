@@ -161,9 +161,9 @@ function BackBuilding() {
 }
 
 const VIEWS = [
-  { img: 'door.webp', alt: 'Front doors along the lane, with timber cladding and hedges', label: 'Front door' },
-  { img: 'garden.webp', alt: 'Back of the house seen from its garden', label: 'Garden' },
-  { img: 'roof.webp', alt: 'Roof terrace under a pergola, facing the mountains', label: 'Roof terrace' }
+  { img: 'view-doors.webp', alt: 'Four front doors side by side in the evening, under a timber-clad wall, each with a path to it', label: 'Front doors' },
+  { img: 'view-garden.webp', alt: 'A ground-floor terrace with a table, under the balconies of the apartments above', label: 'Garden' },
+  { img: 'view-roof.webp', alt: 'Evening view from a roof terrace over the second block to the hills', label: 'Roof terrace' }
 ];
 
 const STAGES = [
@@ -188,7 +188,7 @@ export default function Brestnik() {
             <div className={frame}>
               <iframe
                 src="/brestnik-tour/?embed"
-                title="360° walk around the designs"
+                title="360° walk around the homes"
                 allow="fullscreen"
                 className="block h-[70vh] max-h-[640px] min-h-[500px] w-full border-0 bg-[#111]"
               />
@@ -232,12 +232,6 @@ export default function Brestnik() {
             The front block
           </h3>
           <Drawing img="apartment-plans.svg" width={1790} height={714} alt="Floor plans of the three apartments in a section and the roof terrace, with room names and sizes" minWidth="min-w-[1240px]" />
-          <h3 className="mb-4 mt-12 text-xl font-bold text-[#130F25] sm:text-2xl" style={headFont}>
-            The house I started with
-          </h3>
-          <div>
-            <Drawing img="floor-plans.svg" width={1150} height={672} alt="Floor plans of the house: ground floor, upper floor and roof terrace, with room names and sizes" minWidth="min-w-[860px]" />
-          </div>
           <ul className="mt-6 grid gap-5 sm:grid-cols-3 lg:gap-6">
             {VIEWS.map((v) => (
               <li key={v.img}>
@@ -246,6 +240,12 @@ export default function Brestnik() {
               </li>
             ))}
           </ul>
+          <h3 className="mb-4 mt-12 text-xl font-bold text-[#130F25] sm:text-2xl" style={headFont}>
+            The house I started with
+          </h3>
+          <div>
+            <Drawing img="floor-plans.svg" width={1150} height={672} alt="Floor plans of the house: ground floor, upper floor and roof terrace, with room names and sizes" minWidth="min-w-[860px]" />
+          </div>
         </Step>
 
         <Step n={6} title="What the plot can hold" text="The zone I’m applying for allows up to about 2,080 m² of built area here. This is how much of it each layout uses, and how much is left inside the homes." wide tone="bg-[#FAF7F0]">

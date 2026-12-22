@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Brestnik: walk around the houses in 360° — Nasko Terziev</title>
-<meta name="description" content="A 360° walk around design studies for apartments and row houses near Plovdiv, Bulgaria.">
+<title>Brestnik: walk around the homes in 360° — Nasko Terziev</title>
+<meta name="description" content="A 360° walk around a design study for 12 apartments near Plovdiv, Bulgaria.">
 <style>
   :root { --ink:#141414; --paper:#f6f5f1; --veil:rgba(20,20,20,.55); --line:rgba(255,255,255,.25); }
   * { box-sizing:border-box; }
@@ -18,8 +18,6 @@
     border:1px solid var(--line); border-radius:10px; padding:10px 14px; max-width:420px; }
   .card h1 { margin:0; font-size:16px; font-weight:650; }
   .card p { margin:2px 0 0; font-size:13px; color:rgba(255,255,255,.82); }
-  .sits { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
-  .sits button { height:34px; font-size:13px; padding:0 12px; }
   .tools { pointer-events:auto; display:flex; gap:8px; }
   button { font:inherit; color:#fff; background:var(--veil); border:1px solid var(--line); border-radius:999px;
     min-width:44px; height:44px; padding:0 14px; cursor:pointer; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
@@ -71,8 +69,7 @@
 <div id="err"><p>This browser can’t show the 360° view, because it has no WebGL.</p></div>
 
 <div class="top">
-  <div class="card"><h1 id="t"></h1><p id="w"></p>
-    <div class="sits" role="group" aria-label="Design"><button data-set="apartments">Apartments</button><button data-set="houses">Row houses</button></div></div>
+  <div class="card"><h1 id="t"></h1><p id="w"></p></div>
   <div class="tools">
     <a class="back" href="/brestnik">← Back</a>
     <button id="spin" aria-pressed="true" title="Turn slowly" aria-label="Turn slowly">⟳</button>
@@ -87,9 +84,10 @@
   <div class="note">
     <b>A design study, not an approved project.</b>
     <details class="credits"><summary>Credits</summary>
-    Materials, furniture and planting are illustrative.
-    Rendered in Blender. Sky: Poly Haven (CC0). Terrain: Copernicus DEM.
-    Cars, repainted: <a href="https://sketchfab.com/3d-models/d76ad5a0495443eda24a9052565ef9a8">Opel Astra</a> by comrade1280 and
+    Materials, furniture, planting and nearby buildings are illustrative.
+    Drawn with three.js. Skies: Poly Haven, textures: ambientCG (CC0). Buildings around: АГКК cadastre. Terrain: Mapzen Terrain Tiles.
+    Roads: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.
+    Cars, simplified and repainted: <a href="https://sketchfab.com/3d-models/d76ad5a0495443eda24a9052565ef9a8">Opel Astra</a> by comrade1280 and
     <a href="https://sketchfab.com/3d-models/f946c79a2e534137a5ffd30aa0173566">VW Passat</a> by ANDREO12,
     <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
     </details>
@@ -97,12 +95,13 @@
 </div>
 
 <script>
-const SETS = {
-  apartments: [{"id": "apt-mezhdu", "title": "Between the blocks", "when": "afternoon", "where": "On the path to the second block", "file": "assets/apt-mezhdu.webp"}, {"id": "apt-ulitsa", "title": "From the road", "when": "afternoon", "where": "At the gate, looking at the first block", "file": "assets/apt-ulitsa.webp"}, {"id": "apt-vhod", "title": "The front doors", "when": "afternoon", "where": "Stairs straight up from your own door", "file": "assets/apt-vhod.webp"}, {"id": "apt-gradina", "title": "The garden", "when": "afternoon", "where": "In a ground-floor apartment’s own garden", "file": "assets/apt-gradina.webp"}, {"id": "apt-gradina2", "title": "The back garden", "when": "afternoon", "where": "Behind the second block", "file": "assets/apt-gradina2.webp"}, {"id": "apt-pokriv", "title": "The roof", "when": "afternoon", "where": "On a top-floor apartment’s roof terrace, facing the Rhodope mountains", "file": "assets/apt-pokriv.webp"}],
-  houses: [{"id": "dvor", "title": "The garden", "when": "afternoon", "where": "In the second house’s garden, looking back at it", "file": "assets/dvor.webp"}, {"id": "aleya", "title": "The front door", "when": "morning", "where": "On the lane, facing the second house", "file": "assets/aleya.webp"}, {"id": "vhod", "title": "From the road", "when": "morning", "where": "At the start of the lane, looking down the row", "file": "assets/vhod.webp"}, {"id": "kraina", "title": "The corner garden", "when": "afternoon", "where": "Beside the free wall of the end house", "file": "assets/kraina.webp"}, {"id": "dano", "title": "The end of the lane", "when": "afternoon", "where": "At the turning circle, looking back along the row", "file": "assets/dano.webp"}, {"id": "pokriv", "title": "The roof", "when": "afternoon", "where": "On the roof terrace, facing the Rhodope mountains", "file": "assets/pokriv.webp"}]
-};
-let set = new URLSearchParams(location.search).get('set') === 'houses' ? 'houses' : 'apartments';
-let SCENES = SETS[set];
+const SCENES = [
+  { title: 'Between the blocks', when: 'morning', where: 'On the path to the second block', file: 'assets/map-between.webp' },
+  { title: 'From the road', when: 'morning', where: 'At the gate, looking at the first block', file: 'assets/map-gate.webp' },
+  { title: 'The front doors', when: 'evening', where: 'Every apartment has its own', file: 'assets/map-doors.webp' },
+  { title: 'The garden', when: 'morning', where: 'In a ground-floor apartment’s own garden', file: 'assets/map-garden.webp' },
+  { title: 'The roof', when: 'evening', where: 'On a top-floor apartment’s terrace', file: 'assets/map-roof.webp' }
+];
 const cv = document.getElementById('v');
 const gl = cv.getContext('webgl', {antialias:false, preserveDrawingBuffer:false})
         || cv.getContext('experimental-webgl');
@@ -212,17 +211,11 @@ function step(now){
   }
 }
 
-function pick(name){
-  set = name; SCENES = SETS[set];
-  document.querySelectorAll('.sits button').forEach(b => b.setAttribute('aria-pressed', b.dataset.set === set));
-  document.getElementById('dots').replaceChildren(...SCENES.map((s, k) => {
-    const b = document.createElement('button');
-    b.textContent = s.title; b.onclick = () => show(k);
-    return b;
-  }));
-  show(0);
-}
-document.querySelectorAll('.sits button').forEach(b => { b.onclick = () => pick(b.dataset.set); });
+document.getElementById('dots').replaceChildren(...SCENES.map((s, k) => {
+  const b = document.createElement('button');
+  b.textContent = s.title; b.onclick = () => show(k);
+  return b;
+}));
 document.getElementById('prev').onclick = () => show(want - 1);
 document.getElementById('next').onclick = () => show(want + 1);
 const spinBtn = document.getElementById('spin');
@@ -278,7 +271,7 @@ function frame(){
   if (seen) draw();
   requestAnimationFrame(frame);
 }
-pick(set);
+show(0);
 requestAnimationFrame(frame);
 if (EMBED) document.getElementById('hint').textContent = 'Drag to look around';
 else setTimeout(() => document.getElementById('hint').classList.add('gone'), 9000);

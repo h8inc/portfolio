@@ -193,7 +193,7 @@ function Home() {
                 summary="I bought the land and I’m developing it: rezoning, constraints, site layouts, then floor plans."
                 stat="1,800 m²"
                 statLabel="of land near Plovdiv, Bulgaria"
-                image="/assets/brestnik/road.webp"
+                image="/assets/brestnik/view-road.webp"
                 cover
               />
               <CaseCard
