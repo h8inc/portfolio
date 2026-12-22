@@ -1,3 +1,4 @@
+import fs from 'fs';
 import path from 'path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -18,9 +19,27 @@ const staticFolderIndex = (prefixes: string[]): Plugin => ({
   },
 });
 
+// Working copies that stay in public/ for the local preview and the deck builders,
+// but must not be published. netlify.toml sends their old URLs to /strike/.
+const LOCAL_ONLY = ['strike/jack', 'strike/v1', 'strike/v2', 'strike/models'];
+
+const dropLocalOnly = (dirs: string[]): Plugin => {
+  let outDir = '';
+  return {
+    name: 'drop-local-only',
+    apply: 'build',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      for (const dir of dirs) fs.rmSync(path.join(outDir, dir), { recursive: true, force: true });
+    },
+  };
+};
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), staticFolderIndex(['/strike'])],
+  plugins: [react(), tailwindcss(), staticFolderIndex(['/strike']), dropLocalOnly(LOCAL_ONLY)],
   optimizeDeps: {
     exclude: ['@h8inc/perp-ui'],
   },

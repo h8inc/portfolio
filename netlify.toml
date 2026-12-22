@@ -15,6 +15,27 @@
   status = 200
   force = true
 
+# Unpublished Strike working copies (see LOCAL_ONLY in vite.config.ts)
+[[redirects]]
+  from = "/strike/jack/*"
+  to = "/strike/"
+  status = 302
+
+[[redirects]]
+  from = "/strike/v1/*"
+  to = "/strike/"
+  status = 302
+
+[[redirects]]
+  from = "/strike/v2/*"
+  to = "/strike/"
+  status = 302
+
+[[redirects]]
+  from = "/strike/models/*"
+  to = "/strike/"
+  status = 302
+
 [[redirects]]
   from = "/*"
   to = "/index.html"
