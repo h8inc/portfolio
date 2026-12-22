@@ -7,6 +7,9 @@ export const RY = [.17, .17, .16, .15, .14, .12, .10, .08, .06];
 const CLS = [11, 11, 11, 9, 7.5, 6, 4, 4.4, 2];
 export const rnd = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
+// the rest of the city comes packed: a number, how many points, the first point, then the way to each next one, in half metres
+export function unpack(a) { const o = []; for (let i = 0; i < a.length;) { const h = a[i++], n = a[i++], q = []; let x = 0, z = 0; for (let k = 0; k < n; k++) { x += a[i++]; z += a[i++]; q.push(x / 2, z / 2); } o.push([h, q]); } return o; }
+
 export class World {
   constructor(eng, data, tex) { this.eng = eng; this.d = data.world; this.tex = tex; this.h = Float32Array.from(new Int16Array(data.dem), v => v / 50); this.farH = Float32Array.from(new Int16Array(data.far), v => v / 10); }
   H(x, z) {                                                            // exactly the height of the drawn triangle
@@ -25,10 +28,10 @@ export class World {
         if (c < 4) continue; for (const s of [-1, 1]) { const g = Math.floor(i / 3) * 7 + id * 13 + s, st = Math.abs(Math.sin(g * 12.9898) * 43758.5) % 1, o = (w + (c === 4 ? 2 : 1.7)) * s, a = [l[i - 1][0] + n[i - 1][0] * o, l[i - 1][1] + n[i - 1][1] * o], b = [p[0] + N[0] * o, p[1] + N[1] * o]; if (st > .86 || i % 9 === 4 || !home(b[0], b[1], 17) || home(b[0], b[1], -1) || this.nearRoad(b[0], b[1], .6) || this.nearRoad(a[0], a[1], .6)) continue;
           const h = 1 + st * .9, t = .11, d = [(b[0] - a[0]), (b[1] - a[1])], len = Math.hypot(...d), q = [N[0], N[1]], y0 = this.H(...a), y1 = this.H(...b), v = W.p.length / 3, pt = (e, y, side, u, nn) => { W.p.push(e[0] + q[0] * side * t, y, e[1] + q[1] * side * t); W.n.push(...nn); W.u.push(u, y); W.a.push(st, h, 0, 0); };
           for (const sd of [-1, 1]) { const nn = [q[0] * sd, 0, q[1] * sd], k = W.p.length / 3; pt(a, y0 - .4, sd, 0, nn); pt(b, y1 - .4, sd, len, nn); pt(a, y0 + h, sd, 0, nn); pt(b, y1 + h, sd, len, nn); W.i.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } const k = W.p.length / 3; pt(a, y0 + h, -1, 0, [0, 1, 0]); pt(b, y1 + h, -1, len, [0, 1, 0]); pt(a, y0 + h, 1, 0, [0, 1, 0]); pt(b, y1 + h, 1, len, [0, 1, 0]); W.i.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } } });
-    const inst = (g, m, A) => { const im = new THREE.InstancedMesh(g, m, Math.max(1, A.length)), M = new THREE.Matrix4(); A.forEach((a, i) => im.setMatrixAt(i, M.makeRotationY(a[3]).setPosition(a[0], a[1], a[2]))); im.count = A.length; im.castShadow = im.receiveShadow = true; im.frustumCulled = false; this.eng.scene.add(im); return im; }, cyl = (a, b, h, y) => new THREE.CylinderGeometry(a, b, h, 8).translate(0, y, 0);
+    const inst = (g, m, A) => { const im = new THREE.InstancedMesh(g, m, Math.max(1, A.length)), M = new THREE.Matrix4(); A.forEach((a, i) => im.setMatrixAt(i, M.makeRotationY(a[3]).setPosition(a[0], a[1], a[2]))); im.count = A.length; im.castShadow = im.receiveShadow = true; im.frustumCulled = false; this.eng.scene.add(im); this.small.push(im); return im; }, cyl = (a, b, h, y) => new THREE.CylinderGeometry(a, b, h, 8).translate(0, y, 0);
     inst(mergeGeometries([cyl(.055, .09, 8.2, 4.1), new THREE.CylinderGeometry(.035, .035, 1.7, 6).rotateX(Math.PI / 2 - .12).translate(0, 8.22, .8)]), new THREE.MeshStandardMaterial({ color: 0x4d5152, roughness: .5, metalness: .6 }), L); this.head = new THREE.MeshStandardMaterial({ color: 0x9a9c9a, roughness: .4, emissive: new THREE.Color(1, .78, .5), emissiveIntensity: 0 }); inst(boxAt(.26, .09, .62, 0, 8.3, 1.75), this.head, L);
     inst(mergeGeometries([new THREE.CylinderGeometry(.09, .16, 8.4, 8).translate(0, 4, 0), boxAt(.09, .11, 1.7, 0, 7.55, 0)]), new THREE.MeshStandardMaterial({ map: this.tex.concrete, color: 0xc9c5ba, roughness: .95 }), P);
-    const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wires, 3)); this.eng.scene.add(new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: 0x15150f })));
+    const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wires, 3)); const wl = new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: 0x15150f })); this.small.push(wl); this.eng.scene.add(wl);
     const wm = new THREE.MeshStandardMaterial({ roughness: .95, side: THREE.DoubleSide }); wm.onBeforeCompile = s => { s.uniforms.tS = { value: this.tex.soil }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aR; varying vec4 vR; varying vec2 vM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR = aR; vM = uv;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vR; varying vec2 vM; uniform sampler2D tS;').replace('#include <map_fragment>', `float q = fract(vR.x * 7.); vec3 c = q < .3 ? vec3(.62, .57, .47) : q < .55 ? vec3(.50, .47, .42) : q < .75 ? vec3(.44, .24, .16) : vec3(.40, .41, .40); float st = texture2D(tS, vM / 3.).g / .5; if (q > .55 && q < .75) { vec2 b = vec2(vM.x / .26 + .5 * mod(floor(vM.y / .08), 2.), vM.y / .08); c *= .75 + .25 * step(.06, fract(b.x)) * step(.12, fract(b.y)); } diffuseColor.rgb = c * (.6 + .4 * st);`); };
     const wo = new THREE.Mesh(geo(W), wm); wo.castShadow = wo.receiveShadow = true; this.eng.scene.add(wo); this.counts = [L.length, P.length, W.i.length / 3];
   }
@@ -86,6 +89,10 @@ export class World {
           if (sd > 0) q.i.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); else q.i.push(v, v + 2, v + 1, v + 1, v + 2, v + 3); }
       }
     });
+    for (const [i, [c, q]] of unpack(this.d.streets).entries()) {       // streets seen from the helicopter only: two edges, no kerbs
+      const l = []; for (let k = 0; k < q.length; k += 2) l.push([q[k], q[k + 1]]); const w = CLS[c] / 2, n = normals(l), b = bufs.asphalt; let s = 0;
+      l.forEach((p, k) => { if (k) s += Math.hypot(p[0] - l[k - 1][0], p[1] - l[k - 1][1]); for (const e of [-w, w]) { const x = p[0] + n[k][0] * e, z = p[1] + n[k][1] * e; b.p.push(x, this.H(x, z) + RY[c] + .22, z); b.n.push(0, 1, 0); b.u.push(e, s); b.a.push(w, c, 0, i % 13); } if (k) { const v = b.p.length / 3; b.i.push(v - 4, v - 3, v - 2, v - 3, v - 1, v - 2); } });
+    }
     const T = this.tex, pars = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aR; varying vec4 vR; varying vec2 vM; varying vec2 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR = aR; vM = uv; vWp = position.xz;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vR; varying vec2 vM; varying vec2 vWp; uniform sampler2D tS;
         float bx(float x, float a, float b){ float f = fwidth(x) + 1e-4; return smoothstep(a - f, a + f, x) * (1. - smoothstep(b - f, b + f, x)); }`); };
@@ -113,11 +120,11 @@ export class World {
   buildings() {
     const cells = new Map(), roofs = new Map(), flats = new Map(), get = (m, x, z) => { const k = Math.floor(x / 420) + ',' + Math.floor(z / 420); if (!m.has(k)) m.set(k, B()); return m.get(k); };
     const route = this.d.route, onRoute = (x, z) => { let m = 1e9; for (let i = 0; i < route.length; i += 12) m = Math.min(m, Math.hypot(route[i] - x, route[i + 1] - z)); return m; };
-    this.solids = []; this.balcony = [];
-    this.d.buildings.forEach(([h, city, A, q], id) => {
-      const r = rnd(id * 977 + 13), P = []; for (let i = 0; i < q.length; i += 2) P.push([q[i], q[i + 1]]); let ar = 0; P.forEach((a, i) => { const b = P[(i + 1) % P.length]; ar += a[0] * b[1] - b[0] * a[1]; }); if (ar < 0) P.reverse();
+    this.solids = []; this.balcony = []; this.small = [];                // small: lamps, poles, wires and balconies, left out when seen from high up
+    const seen = this.d.buildings.length; [...this.d.buildings, ...unpack(this.d.city).map(([h, q]) => [h / 10, q[1] < -5200 ? 1 : 0, 0, q])].forEach(([h, city, A, q], id) => {
+      const r = rnd(id * 977 + 13), P = []; for (let i = 0; i < q.length; i += 2) P.push([q[i], q[i + 1]]); let ar = 0; P.forEach((a, i) => { const b = P[(i + 1) % P.length]; ar += a[0] * b[1] - b[0] * a[1]; }); if (ar < 0) P.reverse(); A ||= Math.abs(ar) / 2;
       const cx = P.reduce((s, p) => s + p[0], 0) / P.length, cz = P.reduce((s, p) => s + p[1], 0) / P.length, ys = P.map(p => this.H(p[0], p[1])), y0 = Math.min(...ys) - .6, yb = ys.reduce((a, b) => a + b) / P.length;
-      const box = obb(P), rect = Math.abs(ar) / 2 / (box.w * box.l), big = A > 900 && h < 11 && cz > -6900, hip = !big && ((!city && A < 460) || (city && h < 11 && A < 330 && r() < .8)) && rect > .74, type = big ? 3 : h > 14.5 ? 2 : city ? 1 : 0, dist = onRoute(cx, cz);
+      const box = obb(P), rect = Math.abs(ar) / 2 / (box.w * box.l), big = A > 900 && h < 11 && cz > -6900, hip = !big && ((!city && A < 460) || (city && h < 11 && A < 330 && r() < .8)) && rect > .74, type = big ? 3 : h > 14.5 ? 2 : city ? 1 : 0, dist = id < seen ? onRoute(cx, cz) : 1e9;
       const fl = type === 3 ? 4.5 : 2.95, H = type === 3 ? h : Math.max(1, Math.round(h / fl)) * fl + .35, top = yb + H + (hip ? 0 : .5), seed = r(), W = get(cells, cx, cz); this.solids.push([cx, cz, Math.max(box.l, box.w) / 2]);
       P.forEach((a, i) => { const b = P[(i + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .4) return; const nx = (b[1] - a[1]) / L, nz = -(b[0] - a[0]) / L, bay0 = 2.5 + seed * 1.2, n = Math.floor((L - .5) / bay0), bay = n > 0 ? L / n : 0, v = W.p.length / 3;
         for (const [p, y, u] of [[a, y0, 0], [b, y0, L], [a, top, 0], [b, top, L]]) { W.p.push(p[0], y, p[1]); W.n.push(nx, 0, nz); W.u.push(u, y - yb); W.a.push(seed, H, type, bay); }
@@ -163,7 +170,7 @@ export class World {
     const bg = mergeGeometries([boxAt(1, .14, 1.1, 0, .07, 0), boxAt(1, .92, .07, 0, .6, .5), boxAt(.05, .92, 1.05, -.475, .6, 0), boxAt(.05, .92, 1.05, .475, .6, 0)]);
     const im = new THREE.InstancedMesh(bg, new THREE.MeshStandardMaterial({ roughness: .85 }), this.balcony.length), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), pal = [0xb9b2a4, 0x8f8a80, 0xa98a66, 0x5f6a66, 0xc4b79c, 0x7a5a46, 0xd0cabd];
     this.balcony.forEach((b, i) => { im.setMatrixAt(i, m4.compose(new THREE.Vector3(b[0], b[1], b[2]), q4.setFromAxisAngle(up, b[3]), new THREE.Vector3(b[4], 1, 1))); im.setColorAt(i, new THREE.Color(pal[Math.floor((b[5] < .25 ? b[5] * 4 : b[6]) * pal.length) % pal.length])); });
-    im.castShadow = im.receiveShadow = true; im.frustumCulled = false; this.eng.scene.add(im);
+    im.castShadow = im.receiveShadow = true; im.frustumCulled = false; this.small.push(im); this.eng.scene.add(im);
   }
 }
 const boxAt = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);

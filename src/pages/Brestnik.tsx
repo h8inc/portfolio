@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from 'react';
-import { Mail, Play } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import { Footer } from '../components/Footer';
 import { LensHero } from '../components/LensHero';
 import figures from '../data/brestnik-figures.json';
 import { typography } from '../design/typography';
 import { buttonFontFamily, buttonStyles } from '../lib/button-styles';
-import { trackEvent, trackOutboundLink } from '../lib/analytics';
+import { trackOutboundLink } from '../lib/analytics';
 import { usePageMeta } from '../lib/use-page-meta';
 
 const headFont = { fontFamily: 'Aeonik Extended' } as const;
@@ -177,12 +177,11 @@ const TOURS = [
   { id: 'map', name: '3D map' },
   { id: 'walk', name: '360° walk-around' }
 ] as const;
-const tourFrame = 'block h-[70vh] max-h-[640px] min-h-[500px] w-full border-0 bg-[#111]';
+const tourFrame = 'h-[70vh] max-h-[640px] min-h-[500px] w-full border-0 bg-[#111]';
 
-/** The 3D map loads about 26 MB, so it waits behind a picture until someone asks for it. */
+/** The map opens on its own and stays loaded behind the walk-around, so switching back is instant. */
 function Explore() {
   const [tour, setTour] = useState<(typeof TOURS)[number]['id']>('map');
-  const [open, setOpen] = useState(false);
   return (
     <>
       <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Choose how to look around">
@@ -193,33 +192,12 @@ function Explore() {
         ))}
       </div>
       <div className={frame}>
-        {tour === 'walk' ? (
-          <iframe src="/brestnik-tour/?embed" title="360° walk around the homes" allow="fullscreen" className={tourFrame} />
-        ) : open ? (
-          <iframe src="/brestnik-map/?embed&lang=en" title="3D map of the homes and the area around them" allow="fullscreen" className={tourFrame} />
-        ) : (
-          <div className="relative">
-            <img src={`${IMG}/view-mountain.webp`} width={1920} height={1080} alt="The two apartment buildings from the air, with planted roof terraces, orchards around them and the Rhodope mountains behind" className={`${tourFrame} object-cover`} />
-            <div className="absolute inset-x-0 bottom-0 flex justify-center p-6">
-              <button
-                type="button"
-                onClick={() => {
-                  setOpen(true);
-                  trackEvent('brestnik_map_open');
-                }}
-                className={`${buttonStyles.primary} min-h-11 cursor-pointer`}
-                style={buttonFontFamily.primary}
-              >
-                <Play className="h-4 w-4" aria-hidden="true" />
-                Open the 3D map
-              </button>
-            </div>
-          </div>
-        )}
+        <iframe src="/brestnik-map/?embed&lang=en" title="3D map of the homes and the area around them" allow="fullscreen" className={`${tourFrame} ${tour === 'map' ? 'block' : 'hidden'}`} />
+        {tour === 'walk' && <iframe src="/brestnik-tour/?embed" title="360° walk around the homes" allow="fullscreen" className={`block ${tourFrame}`} />}
       </div>
       {tour === 'map' && (
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#3F3A2F] text-pretty">
-          Drive in from Plovdiv, walk the plot or look from the air. The white houses are planned by others, and some of the homes and building sites nearby are illustrative.{' '}
+          Fly in from central Plovdiv, walk the plot or look from the air. The white houses are planned by others, and some of the homes and building sites nearby are illustrative.{' '}
           <a href="/brestnik-map/?lang=en" target="_blank" rel="noreferrer" className="font-medium text-[#130F25] underline">
             Open it full screen
           </a>

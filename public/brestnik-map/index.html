@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Brestnik, from Plovdiv to the front door</title>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/","./src/engine.js":"./src/engine.js?v=18","./src/world.js":"./src/world.js?v=18","./src/plants.js":"./src/plants.js?v=18","./src/site.js":"./src/site.js?v=18","./src/drive.js":"./src/drive.js?v=18","./src/around.js":"./src/around.js?v=18"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/","./src/engine.js":"./src/engine.js?v=23","./src/world.js":"./src/world.js?v=23","./src/plants.js":"./src/plants.js?v=23","./src/site.js":"./src/site.js?v=23","./src/drive.js":"./src/drive.js?v=23","./src/flight.js":"./src/flight.js?v=23","./src/around.js":"./src/around.js?v=23"}}</script>
 <style>
 :root{--ink:#f3efe6;--dim:#f3efe6b0;--pane:#17160fcc;--line:#f3efe629;--clay:#e8975f;--f:"Avenir Next","Avenir","Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#17160f;color:var(--ink);font:500 14px/1.4 var(--f);-webkit-font-smoothing:antialiased}
@@ -13,16 +13,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 #where h1{font:600 30px/1.1 var(--f);letter-spacing:-.015em;text-shadow:0 1px 14px #0008;max-width:15em;text-wrap:balance}#where p{color:var(--ink);text-shadow:0 1px 8px #000a;margin-top:6px;font-variant-numeric:tabular-nums}#bar{height:3px;width:260px;max-width:50vw;background:#fff4;border-radius:2px;margin-top:12px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--clay)}
 #near{position:fixed;right:20px;bottom:20px;width:290px;padding:14px 8px 8px;z-index:2}#near h2{font:600 14px var(--f);padding:0 8px 8px}#near button{display:grid;grid-template-columns:1fr auto;gap:0 12px;width:100%;padding:7px 8px;border-radius:7px;font-variant-numeric:tabular-nums}#near button:hover{background:#fff1}#near span{color:var(--dim)}#near small{display:block;padding:8px;color:var(--dim);font-size:12px;border-top:1px solid var(--line);margin-top:6px}
 #go{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:4px;padding:4px;z-index:3;max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none}#go button{padding:9px 14px;border-radius:7px;white-space:nowrap}#go button:hover{background:#fff2}
+body.embed canvas#c{touch-action:pan-y}body.embed[data-mode=walk] canvas#c{touch-action:none}
 .tag{position:fixed;left:0;top:0;z-index:1;pointer-events:none;white-space:nowrap;text-align:center;text-shadow:0 1px 6px #000c;font-weight:600;font-size:13px;will-change:transform}.tag b{display:block;font-weight:500;font-size:12px;color:#fffc}.tag:after{content:"";display:block;width:1px;height:34px;margin:3px auto 0;background:#fffc}.tag.home{color:#ffd9bd}.tag.plan{font-weight:500;font-size:12px;color:#fffd}.tag.plan b{font-size:11px}.tag.plan:after{height:16px}
-#load{position:fixed;inset:0;z-index:9;background:#17160f;display:grid;place-content:center;gap:14px;text-align:center;transition:opacity .9s}#load h1{font:600 34px/1.1 var(--f);letter-spacing:-.02em}#load p{color:var(--dim)}#load.off{opacity:0;pointer-events:none}
+#load{position:fixed;inset:0;z-index:9;background:#17160f url(public/cover.webp) center/cover;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:24px;transition:opacity .9s}#load h1{font:600 30px/1.1 var(--f);letter-spacing:-.015em;text-shadow:0 1px 14px #0008}#load p{text-shadow:0 1px 8px #000a}#load.off{opacity:0;pointer-events:none}
 #cred{position:fixed;inset:auto 20px 20px auto;max-width:460px;max-height:70vh;overflow:auto;padding:18px;z-index:6;font-size:13px}#cred h2{font:600 16px var(--f);margin-bottom:8px}#cred p{color:var(--dim);margin-bottom:8px}#cred a{color:var(--ink)}
 [hidden]{display:none!important}body.embed #near,body:not([data-mode=aerial]) #near,body.quiet #near,body.quiet #go,body.quiet #top,body.quiet #opt{display:none}
-@media (max-width:1500px){#where{bottom:88px}}
+@media (max-width:1500px){body:not([data-mode=aerial]) #where{bottom:88px}}
 @media (min-width:1501px){body:not([data-mode=aerial]) #go{left:auto;right:20px;transform:none}}
 @media (max-width:620px){#near{display:none}#top button{font-size:13px;padding:8px}}
 #near{max-height:calc(100dvh - 100px);overflow:auto;scrollbar-width:thin}
 @media (min-width:621px) and (max-width:1100px){body[data-mode=aerial] #where{max-width:calc(100vw - 340px)}}
-@media (max-width:820px){#near{max-height:calc(100dvh - 206px);padding:10px 6px 6px}#near button{padding:5px 8px}#go button{padding:9px 10px;font-size:13px}#near{right:10px;bottom:84px;width:250px}#top{left:10px;top:10px}#top button{padding:8px 10px}#opt{right:10px;top:62px}#where{left:12px;bottom:84px}#map{width:110px;height:110px}#where h1{font-size:21px}#go{bottom:16px}}
+@media (max-width:820px){#near{max-height:calc(100dvh - 140px);padding:10px 6px 6px}#near button{padding:5px 8px}#go button{padding:9px 10px;font-size:13px}#near{right:10px;width:250px}#top{left:10px;top:10px}#top button{padding:8px 10px}#opt{right:10px;top:62px}#where{left:12px}body:not([data-mode=aerial]) #where{bottom:84px}#map{width:110px;height:110px}#where h1{font-size:21px}#go{bottom:16px}}
 </style></head><body>
 <canvas id="c" tabindex="0" aria-label="3D view"></canvas>
 <nav id="top" class="pane"><button data-m="drive"></button><button data-m="walk"></button><button data-m="aerial"></button></nav>
@@ -32,4 +33,4 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 <section id="near" class="pane"></section>
 <section id="cred" class="pane" hidden></section>
 <div id="load"><h1>Brestnik</h1><p id="lp">Loading the land</p></div>
-<script type="module" src="./src/main.js?v=18"></script></body></html>
+<script type="module" src="./src/main.js?v=23"></script></body></html>
