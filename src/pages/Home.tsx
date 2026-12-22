@@ -95,7 +95,7 @@ function MoreLink({ to, children }: { to: string; children: string }) {
 }
 
 function Home() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
 
   useEffect(() => {
     document.documentElement.classList.remove('dark');
@@ -108,7 +108,8 @@ function Home() {
       document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 100);
     return () => window.clearTimeout(timer);
-  }, [pathname, hash]);
+    // key: a second click on the same link scrolls there again
+  }, [pathname, hash, key]);
 
   return (
     <GradientBackground>

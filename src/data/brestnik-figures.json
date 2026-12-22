@@ -1,0 +1,254 @@
+{
+  "houses-6": {
+    "homes": 6,
+    "gross": 1200,
+    "net": 961,
+    "green": 51.2,
+    "parking": 10,
+    "build": 900,
+    "selling": [
+      40,
+      40
+    ],
+    "fixed": [
+      320,
+      560
+    ],
+    "sales": [
+      1480,
+      1750
+    ],
+    "left": [
+      -10,
+      490
+    ],
+    "leftIfVatInside": [
+      -250,
+      200
+    ]
+  },
+  "houses-7": {
+    "homes": 7,
+    "gross": 1398,
+    "net": 1123,
+    "green": 45.7,
+    "parking": 10,
+    "build": 1050,
+    "selling": [
+      40,
+      50
+    ],
+    "fixed": [
+      320,
+      560
+    ],
+    "sales": [
+      1730,
+      2040
+    ],
+    "left": [
+      80,
+      620
+    ],
+    "leftIfVatInside": [
+      -200,
+      290
+    ]
+  },
+  "mix-10": {
+    "homes": 10,
+    "gross": 1641,
+    "net": 1296,
+    "green": 41.9,
+    "parking": 13,
+    "build": 1230,
+    "selling": [
+      50,
+      50
+    ],
+    "fixed": [
+      320,
+      560
+    ],
+    "sales": [
+      1930,
+      2190
+    ],
+    "left": [
+      90,
+      580
+    ],
+    "leftIfVatInside": [
+      -220,
+      230
+    ]
+  },
+  "mix-11": {
+    "homes": 11,
+    "gross": 1714,
+    "net": 1390,
+    "green": 44.3,
+    "parking": 13,
+    "build": 1290,
+    "selling": [
+      50,
+      50
+    ],
+    "fixed": [
+      320,
+      560
+    ],
+    "sales": [
+      1960,
+      2180
+    ],
+    "left": [
+      70,
+      520
+    ],
+    "leftIfVatInside": [
+      -250,
+      170
+    ]
+  },
+  "mix-13": {
+    "homes": 13,
+    "gross": 1884,
+    "net": 1467,
+    "green": 40.1,
+    "parking": 16,
+    "build": 1410,
+    "selling": [
+      50,
+      60
+    ],
+    "fixed": [
+      320,
+      560
+    ],
+    "sales": [
+      2130,
+      2340
+    ],
+    "left": [
+      100,
+      550
+    ],
+    "leftIfVatInside": [
+      -240,
+      170
+    ]
+  },
+  "mix-13-own": {
+    "homes": 13,
+    "gross": 1952,
+    "net": 1587,
+    "green": 40.1,
+    "parking": 16,
+    "build": 1460,
+    "selling": [
+      60,
+      60
+    ],
+    "fixed": [
+      320,
+      560
+    ],
+    "sales": [
+      2200,
+      2420
+    ],
+    "left": [
+      130,
+      580
+    ],
+    "leftIfVatInside": [
+      -230,
+      180
+    ]
+  },
+  "mix-16": {
+    "homes": 16,
+    "gross": 2014,
+    "net": 1470,
+    "green": 40.0,
+    "parking": 16,
+    "build": 1510,
+    "selling": [
+      60,
+      60
+    ],
+    "fixed": [
+      320,
+      560
+    ],
+    "sales": [
+      2270,
+      2500
+    ],
+    "left": [
+      150,
+      600
+    ],
+    "leftIfVatInside": [
+      -220,
+      200
+    ]
+  },
+  "blocks-12": {
+    "homes": 12,
+    "gross": 1907,
+    "net": 1436,
+    "green": 42.1,
+    "parking": 12,
+    "build": 1430,
+    "selling": [
+      50,
+      60
+    ],
+    "fixed": [
+      320,
+      560
+    ],
+    "sales": [
+      2130,
+      2320
+    ],
+    "left": [
+      90,
+      510
+    ],
+    "leftIfVatInside": [
+      -260,
+      130
+    ]
+  },
+  "latest-11": {
+    "homes": 11,
+    "gross": 1805,
+    "net": null,
+    "green": 41.5,
+    "parking": 11,
+    "build": 1350,
+    "selling": [
+      50,
+      50
+    ],
+    "fixed": [
+      320,
+      560
+    ],
+    "sales": [
+      2020,
+      2200
+    ],
+    "left": [
+      50,
+      470
+    ],
+    "leftIfVatInside": [
+      -280,
+      110
+    ]
+  }
+}
