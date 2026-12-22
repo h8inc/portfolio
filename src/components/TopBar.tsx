@@ -1,6 +1,8 @@
+import { useRef } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Mail } from 'lucide-react';
 import { trackOutboundLink } from '../lib/analytics';
+import { useHideOnScroll } from '../lib/use-hide-on-scroll';
 
 const EMAIL_URL = 'mailto:hello@atanasterziev.com';
 
@@ -10,10 +12,18 @@ const LINKS = [
   { to: '/about', label: 'About' }
 ];
 
-/** Site bar shown on Home and on every page that slides over it. */
+/** Site bar shown on Home and on every page that slides over it. Hides on scroll down, returns on scroll up. */
 export function TopBar() {
+  const ref = useRef<HTMLElement>(null);
+  const hidden = useHideOnScroll(ref);
+
   return (
-    <header className="sticky top-3 z-50 px-3 sm:px-6 pt-3">
+    <header
+      ref={ref}
+      className={`sticky top-3 z-50 px-3 sm:px-6 pt-3 transition-transform duration-300 ease-out focus-within:translate-y-0 motion-reduce:transition-none ${
+        hidden ? '-translate-y-[calc(100%+1.5rem)]' : 'translate-y-0'
+      }`}
+    >
       <nav
         aria-label="Main"
         className="mx-auto flex h-12 sm:h-14 max-w-4xl items-center rounded-full border-[3px] border-black bg-[#FAF7F0] pl-4 sm:pl-6 pr-1.5 text-sm sm:text-base text-[#130F25]"

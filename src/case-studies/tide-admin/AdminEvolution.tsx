@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, CornerUpLeft, RotateCcw } from 'lucide-react';
+import { typography } from '../../design/typography';
 import { buttonStyles, buttonFontFamily } from '../../lib/button-styles';
 import { TidePhone, type StageProto } from './proto';
 import { PROTO_2023 } from './screens-2023';
@@ -111,15 +112,15 @@ export const STAGES: Stage[] = [
 /* Component                                                           */
 /* ------------------------------------------------------------------ */
 
-/** Scales the phone down to fit short viewports without reflowing the content. */
-function useFitScale(height = 812, reserve = 48) {
+/** Scales the phone down so it sits next to the text, and further on short viewports. The content doesn't reflow. */
+function useFitScale(height = 812, reserve = 80, max = 0.88) {
   const [scale, setScale] = useState(1);
   useEffect(() => {
-    const fit = () => setScale(Math.min(1, (window.innerHeight - reserve) / height, (window.innerWidth - 32) / 375));
+    const fit = () => setScale(Math.min(max, (window.innerHeight - reserve) / height, (window.innerWidth - 32) / 375));
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
-  }, [height, reserve]);
+  }, [height, reserve, max]);
   return scale;
 }
 
@@ -127,13 +128,21 @@ export function AdminEvolution({
   initialStage = 0,
   eyebrow = 'Tide · Admin, 2023 → 2026',
   title = 'How Admin grew up',
-  intro
+  role,
+  stats,
+  intro,
+  footer
 }: {
   initialStage?: number;
   eyebrow?: string;
   title?: string;
   /** One or two sentences under the title, when the prototype opens the case by itself */
   intro?: string;
+  role?: string;
+  /** Overall results, shown under the title */
+  stats?: ReactNode;
+  /** Shown under the controls */
+  footer?: ReactNode;
 }) {
   useFonts();
   const [stage, setStage] = useState(initialStage);
@@ -161,37 +170,49 @@ export function AdminEvolution({
   const pct = (stage / (STAGES.length - 1)) * 100;
   const away = inside.depth > 1 || inside.sheet;
 
+  // Same type styles as ScreenGallery, so this section matches the other cases
   const heading = (
     <>
-      <p className="text-sm sm:text-base" style={{ color: SITE.text }}>
+      <p className="mb-4 text-xs uppercase tracking-[0.35em] text-[#5f5a4f]" style={{ fontFamily: SITE.head }}>
         {eyebrow}
       </p>
-      <h2 className="mt-1 text-2xl font-bold leading-tight text-balance sm:text-3xl" style={{ fontFamily: SITE.head, color: SITE.ink }}>
+      <h2 className={`${typography.h2.className} text-balance`} style={typography.h2.style}>
         {title}
       </h2>
+      {role && (
+        <p className="mt-4 text-xs leading-relaxed" style={{ fontFamily: 'Aeonik Mono', color: SITE.text }}>
+          {role}
+        </p>
+      )}
     </>
   );
 
   return (
-    <div className="flex flex-col items-center gap-8 md:flex-row md:items-center md:justify-center md:gap-20" style={{ fontFamily: SITE.body }}>
-      {/* On phones the title comes first, so the prototype isn't a surprise */}
-      <div className="w-full max-w-[420px] px-4 md:hidden">{heading}</div>
-      <div style={{ width: 375 * scale, height: 812 * scale }}>
-        <div style={{ transform: `scale(${scale})`, transformOrigin: 'top left' }}>
-          <TidePhone stageKey={`${stage}-${persona}-${resetKey}`} proto={S.proto} onState={onState} initialFlags={P?.flags} />
+    <div
+      className="flex w-full max-w-[1280px] flex-col items-center gap-8 px-4 sm:px-6 md:flex-row md:items-start md:gap-12 lg:gap-16 lg:px-8"
+      style={{ fontFamily: SITE.body, marginLeft: 'max(0px, calc((100vw - 1280px) / 2))' }}
+    >
+      {/* On phones the title comes first, then the prototype, then the story */}
+      <div className="w-full md:hidden">{heading}</div>
+      <div className="md:order-2 md:flex md:flex-1 md:justify-center">
+        <div style={{ width: 375 * scale, height: 812 * scale }}>
+          <div style={{ transform: `scale(${scale})`, transformOrigin: 'top left' }}>
+            <TidePhone stageKey={`${stage}-${persona}-${resetKey}`} proto={S.proto} onState={onState} initialFlags={P?.flags} />
+          </div>
         </div>
       </div>
 
-      <div className="w-full max-w-[420px] px-4 md:px-0">
+      <div className="w-full md:w-[min(512px,40vw)] md:shrink-0">
         <div className="hidden md:block">{heading}</div>
+        {stats && <div className="md:mt-5">{stats}</div>}
         {intro && (
-          <p className="text-base leading-relaxed md:mt-3" style={{ color: SITE.text }}>
+          <p className={`${typography.subheader.className} mt-6`} style={typography.subheader.style}>
             {intro}
           </p>
         )}
 
         {/* Timeline */}
-        <div className="relative mx-3 mt-8 md:mx-0" role="tablist" aria-label="Admin iterations by year">
+        <div className="relative mx-[18px] mt-8" role="tablist" aria-label="Admin iterations by year">
           <div className="absolute left-[11px] right-[11px] top-[10px] h-[2px] rounded-full" style={{ background: SITE.line }} />
           <motion.div
             className="absolute left-[11px] top-[10px] h-[2px] rounded-full"
@@ -250,10 +271,7 @@ export function AdminEvolution({
         <div className="mt-8 min-h-[260px]" aria-live="polite">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={stage} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.2 }}>
-              <p className="text-sm" style={{ color: SITE.text }}>
-                {S.year}
-              </p>
-              <h3 className="mt-1 text-xl font-bold leading-snug sm:text-2xl" style={{ fontFamily: SITE.head, color: SITE.ink }}>
+              <h3 className="text-xl font-bold leading-snug sm:text-2xl" style={{ fontFamily: SITE.head, color: SITE.ink }}>
                 {S.title}
               </h3>
               <p className="mt-2 text-base leading-relaxed" style={{ color: SITE.text }}>
@@ -324,6 +342,7 @@ export function AdminEvolution({
         <p className="mt-4 hidden text-sm md:block" style={{ color: SITE.text }}>
           ← → switch years. Esc goes back a screen. Tap anywhere non-interactive to see what’s tappable.
         </p>
+        {footer && <div className="mt-8">{footer}</div>}
       </div>
     </div>
   );

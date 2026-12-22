@@ -211,7 +211,7 @@ function Growth() {
   return (
     <>
       <main>
-        <LensHero title="Growth, as a designer and a PM" intro="Acquisition, activation, freemium and monetisation." />
+        <LensHero rising title="Up and to the right" intro="I help businesses make more money." />
         <TideGrowWork lens />
         {SHOW_ACQUIRE && <TideAcquireWork />}
 
