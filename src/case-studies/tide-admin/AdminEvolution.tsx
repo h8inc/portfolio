@@ -328,9 +328,6 @@ export function AdminEvolution({
             {stage + 1} / {STAGES.length}
           </span>
         </div>
-        <p className="mt-4 hidden text-sm md:block" style={{ color: SITE.text }}>
-          ← → switch years. Esc goes back a screen. Tap anywhere non-interactive to see what’s tappable.
-        </p>
         {footer && <div className="mt-8">{footer}</div>}
       </div>
     </div>

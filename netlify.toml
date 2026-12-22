@@ -10,6 +10,13 @@
   NETLIFY_NEXT_PLUGIN_SKIP = "true"
 
 [[redirects]]
+  from = "/portfolio-health/*"
+  to = "https://trading212-portfolio-health.netlify.app/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  # Old address, and where the prototype loads its own files from
   from = "/trading212-portfolio-health/*"
   to = "https://trading212-portfolio-health.netlify.app/:splat"
   status = 200

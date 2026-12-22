@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
@@ -8,33 +7,9 @@ import { typography } from '../../design/typography';
 import { buttonFontFamily, buttonStyles } from '../../lib/button-styles';
 import { usePageMeta } from '../../lib/use-page-meta';
 import { ACQUIRE_RESULTS, StatPanel } from './acquire-parts';
-import { TIDE_CHAPTERS, type TideChapter } from './chapters';
+import { TIDE_CHAPTERS } from './chapters';
 
 const FADE = { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.25 } } as const;
-
-/** Two phones, cut off by the bottom of the card. Tapping them goes to the work below. */
-function HeroScreens({ screens }: { screens: NonNullable<TideChapter['screens']> }) {
-  return (
-    <button
-      type="button"
-      onClick={() => document.getElementById('screens')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-      className="group flex h-[300px] w-full items-start justify-center gap-4 overflow-hidden px-6 pt-6 md:h-0 md:min-h-full md:gap-5 md:pl-4 md:pr-8 md:pt-8"
-      aria-label="See the work"
-    >
-      {screens.map((s, i) => (
-        <img
-          key={s.src}
-          src={s.src}
-          alt={s.alt}
-          width={945}
-          height={2049}
-          fetchPriority="high"
-          className={`h-auto w-1/2 max-w-[250px] rounded-[1.75rem] border-[3px] border-[#130F25] transition-transform duration-300 group-hover:-translate-y-2 ${i === 1 ? 'mt-10 md:mt-14' : ''}`}
-        />
-      ))}
-    </button>
-  );
-}
 
 /**
  * Stays on screen while you move between chapters: only the content inside the card and
@@ -46,13 +21,6 @@ export default function TideChapterShell() {
   const chapter = TIDE_CHAPTERS[index];
   const next = TIDE_CHAPTERS[index + 1];
   usePageMeta(`Tide, ${chapter.name}: ${chapter.title} — Nasko Terziev`, chapter.description);
-
-  // Fetch the other chapters' hero screens early, so switching tabs never shows an empty frame
-  useEffect(() => {
-    TIDE_CHAPTERS.flatMap((c) => c.screens ?? []).forEach((s) => {
-      new Image().src = s.src;
-    });
-  }, []);
 
   return (
     <>
@@ -80,24 +48,18 @@ export default function TideChapterShell() {
                 );
               })}
             </nav>
-            <motion.div key={chapter.id} {...FADE} className="grid md:min-h-[470px] md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-              <div className="contents md:flex md:min-w-0 md:flex-col">
-                <div className="px-6 pt-7 sm:px-10 md:pt-10">
-                  <h1 className={`${typography.h1.className} text-balance`} style={typography.h1.style}>
-                    {chapter.title}
-                  </h1>
-                  <p className={`${typography.subheader.className} mt-4 text-pretty`} style={typography.subheader.style}>
-                    {chapter.intro}
-                  </p>
-                </div>
-                {/* The chart plots accounting revenue and sign-up, so it isn't on Company Formation */}
-                {chapter.id !== 'acquire' && (
-                  <div className="order-last md:mt-auto">
-                    <TideHeroChart />
-                  </div>
-                )}
+            {/* No screens here: the work starts right below the card */}
+            <motion.div key={chapter.id} {...FADE}>
+              <div className="px-6 pt-7 text-center sm:px-10 sm:pt-9">
+                <h1 className={`${typography.h1.className} text-balance`} style={typography.h1.style}>
+                  {chapter.title}
+                </h1>
+                <p className={`${typography.subheader.className} mx-auto mt-3 max-w-2xl text-pretty`} style={typography.subheader.style}>
+                  {chapter.intro}
+                </p>
               </div>
-              {chapter.screens ? <HeroScreens screens={chapter.screens} /> : <StatPanel results={ACQUIRE_RESULTS} />}
+              {/* The chart plots accounting revenue and sign-up, so it isn't on Company Formation */}
+              {chapter.id === 'acquire' ? <StatPanel results={ACQUIRE_RESULTS} /> : <TideHeroChart />}
             </motion.div>
           </div>
         </section>

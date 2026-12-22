@@ -6,6 +6,7 @@ import { Footer } from '../components/Footer';
 import { TideChapterCard } from '../components/TideChapterCard';
 import { TopBar } from '../components/TopBar';
 import { CaseCard } from '../components/CaseBlocks';
+import { HandwrittenTitle } from '../components/HandwrittenTitle';
 import { GradientBackground } from '../components/generated/GradientBackground';
 import ProfileWidget from '../components/generated/ProfileWidget';
 import { ScreenGallery } from '../components/primitives/ScreenGallery';
@@ -121,12 +122,7 @@ function Home() {
         {/* DESIGN: from 0 to 1 */}
         <section id="design" aria-labelledby="design-heading" className="w-full scroll-mt-16 bg-white py-16 sm:py-24 overflow-x-clip">
           <div className="mx-auto mb-12 max-w-7xl px-4 sm:px-6 lg:px-8">
-            <h2 id="design-heading" className={typography.h2.className} style={typography.h2.style}>
-              From 0 to 1
-            </h2>
-            <p className={`${typography.subheader.className} mt-3 max-w-2xl text-pretty`} style={typography.subheader.style}>
-              Research, flows, visual design, and often the front-end code too.
-            </p>
+            <HandwrittenTitle id="design-heading">Building from 0</HandwrittenTitle>
           </div>
           <div id="tide-feature-gallery" className="scroll-mt-24">
             <ScreenGallery
@@ -146,18 +142,13 @@ function Home() {
         {/* GROWTH */}
         <section id="growth" aria-labelledby="growth-heading" className="w-full scroll-mt-16 bg-[#FAF7F0] py-16 sm:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <h2 id="growth-heading" className={typography.h2.className} style={typography.h2.style}>
-              Then make it grow
-            </h2>
-            <p className={`${typography.subheader.className} mt-3 max-w-2xl text-pretty`} style={typography.subheader.style}>
-              I work as a designer and a PM: find what holds the business back, untangle the dependencies, and ship the fix.
-            </p>
+            <HandwrittenTitle id="growth-heading">Make it grow</HandwrittenTitle>
             <div className={`mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 ${SHOW_ACQUIRE ? '' : 'lg:grid-cols-3'} lg:gap-6`}>
               <TideChapterCard id="grow" />
               {SHOW_ACQUIRE && <TideChapterCard id="acquire" />}
               <CaseCard
                 href="/growth#strike"
-                label="Strike · Self-initiated pitch"
+                label="Strike · Pitch and prototype"
                 title="Know your customer, or kill your customer?"
                 summary="Show people the product first, and ask for ID when money moves. With a working prototype."
                 stat="8 of 19"
@@ -180,8 +171,27 @@ function Home() {
           </div>
         </section>
 
+        {/* MY OWN PROJECTS */}
+        <section id="own" aria-labelledby="own-heading" className="w-full scroll-mt-16 bg-white py-16 sm:py-24">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <HandwrittenTitle id="own-heading">My own projects</HandwrittenTitle>
+            <div className="mt-10">
+              <CaseCard
+                href="https://naskoterziev.com/portfolio-health/"
+                wide
+                label="Concept"
+                title="Is my portfolio healthy?"
+                summary="One score for a whole investment portfolio, with suggestions on what to fix. A working prototype."
+                stat="76%"
+                statLabel="health score for the example portfolio"
+                image="/assets/portfolio-health.webp"
+              />
+            </div>
+          </div>
+        </section>
+
         {/* OTHER WORK */}
-        <section aria-labelledby="other-heading" className="w-full bg-white py-16 sm:py-24">
+        <section aria-labelledby="other-heading" className="w-full bg-[#FAF7F0] py-16 sm:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <h2 id="other-heading" className={typography.h2.className} style={typography.h2.style}>
               Other work
@@ -204,7 +214,7 @@ function Home() {
         </section>
 
         {/* CONTACT */}
-        <section aria-labelledby="contact-heading" className="w-full bg-[#FAF7F0] py-16 sm:py-24">
+        <section aria-labelledby="contact-heading" className="w-full bg-white py-16 sm:py-24">
           <div className="mx-auto max-w-3xl px-4 text-center">
             <h2 id="contact-heading" className={typography.h2.className} style={typography.h2.style}>
               Want to talk?

@@ -17,7 +17,7 @@ const STRATEGY = [
 /** Results in the place where the other chapters show phones. */
 export function StatPanel({ results }: { results: { value: string; label: string }[] }) {
   return (
-    <dl className="grid grid-cols-2 gap-3 p-6 sm:gap-4 sm:p-8 md:pl-0">
+    <dl className="grid grid-cols-2 gap-3 p-6 sm:gap-4 sm:p-8">
       {results.map((r) => (
         <div key={r.label} className="flex flex-col-reverse justify-end rounded-2xl bg-[#EDEAE4] p-4 sm:p-6">
           <dt className="mt-2 text-sm sm:text-base leading-snug text-[#3F3A2F]">{r.label}</dt>

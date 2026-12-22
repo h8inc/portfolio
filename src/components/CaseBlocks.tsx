@@ -71,6 +71,7 @@ export function ResultGrid({ results }: { results: { value: string; label: strin
 }
 
 export type CaseCardProps = {
+  /** A path on this site, or a full URL, which opens in a new tab */
   href: string;
   /** Company and chapter, e.g. "Tide · Grow" */
   label: string;
@@ -80,17 +81,18 @@ export type CaseCardProps = {
   summary: string;
   /** Screen shown at the top of the card. Without one, the number takes its place. */
   image?: string;
+  /** Screen beside the text instead of above it, for a card that has the row to itself */
+  wide?: boolean;
 };
 
 /** The one card used everywhere a page points to a case. The whole card is the link. */
-export function CaseCard({ href, label, title, stat, statLabel, summary, image }: CaseCardProps) {
-  return (
-    <Link
-      to={href}
-      onClick={() => trackEvent('case_card_click', { destination: href })}
-      className="group flex h-full flex-col overflow-hidden rounded-[1.75rem] border-[3px] border-black bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-500/50"
-    >
-      <span className="flex h-56 shrink-0 items-start justify-center overflow-hidden border-b-[3px] border-black bg-[#EDEAE4]">
+export function CaseCard({ href, label, title, stat, statLabel, summary, image, wide }: CaseCardProps) {
+  const className =
+    `${wide ? 'md:flex-row-reverse' : ''} group flex h-full flex-col overflow-hidden rounded-[1.75rem] border-[3px] border-black bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-500/50`;
+  const onClick = () => trackEvent('case_card_click', { destination: href });
+  const content = (
+    <>
+      <span className={`flex h-56 shrink-0 items-start justify-center overflow-hidden border-b-[3px] border-black bg-[#EDEAE4] ${wide ? 'md:h-[360px] md:w-1/2 md:border-b-0 md:border-l-[3px]' : ''}`}>
         {image ? (
           <img
             src={image}
@@ -99,7 +101,7 @@ export function CaseCard({ href, label, title, stat, statLabel, summary, image }
             className={
               image.endsWith('.gif')
                 ? 'h-full w-full object-cover object-top'
-                : 'mt-6 h-auto w-[60%] max-w-[220px] rounded-[1.5rem] border-[3px] border-[#130F25] transition-transform duration-300 group-hover:-translate-y-2'
+                : `${wide ? 'md:max-w-[280px]' : ''} mt-6 h-auto w-[60%] max-w-[220px] rounded-[1.5rem] border-[3px] border-[#130F25] transition-transform duration-300 group-hover:-translate-y-2`
             }
           />
         ) : (
@@ -126,6 +128,16 @@ export function CaseCard({ href, label, title, stat, statLabel, summary, image }
         <ArrowRight className="mb-1 h-6 w-6 shrink-0 text-[#130F25] transition-transform group-hover:translate-x-1" aria-hidden="true" />
       </span>
       </span>
+    </>
+  );
+  return href.startsWith('http') ? (
+    <a href={href} target="_blank" rel="noopener noreferrer" onClick={onClick} className={className}>
+      {content}
+      <span className="sr-only">(opens in a new tab)</span>
+    </a>
+  ) : (
+    <Link to={href} onClick={onClick} className={className}>
+      {content}
     </Link>
   );
 }
