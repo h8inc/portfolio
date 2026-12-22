@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, CornerUpLeft, RotateCcw } from 'lucide-react';
 import { typography } from '../../design/typography';
 import { buttonStyles, buttonFontFamily } from '../../lib/button-styles';
+import { useFitScale } from '../../lib/use-fit-scale';
 import { TidePhone, type StageProto } from './proto';
 import { PROTO_2023 } from './screens-2023';
 import { PROTO_Q2_2024, PROTO_Q3_2024 } from './screens-2024';
@@ -111,18 +112,6 @@ export const STAGES: Stage[] = [
 /* ------------------------------------------------------------------ */
 /* Component                                                           */
 /* ------------------------------------------------------------------ */
-
-/** Scales the phone down so it sits next to the text, and further on short viewports. The content doesn't reflow. */
-function useFitScale(height = 812, reserve = 80, max = 0.88) {
-  const [scale, setScale] = useState(1);
-  useEffect(() => {
-    const fit = () => setScale(Math.min(max, (window.innerHeight - reserve) / height, (window.innerWidth - 32) / 375));
-    fit();
-    window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
-  }, [height, reserve, max]);
-  return scale;
-}
 
 export function AdminEvolution({
   initialStage = 0,

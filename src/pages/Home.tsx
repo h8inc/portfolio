@@ -152,9 +152,18 @@ function Home() {
             <p className={`${typography.subheader.className} mt-3 max-w-2xl text-pretty`} style={typography.subheader.style}>
               I work as a designer and a PM: find what holds the business back, untangle the dependencies, and ship the fix.
             </p>
-            <div className={`mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 ${SHOW_ACQUIRE ? 'lg:grid-cols-3' : ''} lg:gap-6`}>
+            <div className={`mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 ${SHOW_ACQUIRE ? '' : 'lg:grid-cols-3'} lg:gap-6`}>
               <TideChapterCard id="grow" />
               {SHOW_ACQUIRE && <TideChapterCard id="acquire" />}
+              <CaseCard
+                href="/growth#strike"
+                label="Strike · Self-initiated pitch"
+                title="Know your customer, or kill your customer?"
+                summary="Show people the product first, and ask for ID when money moves. With a working prototype."
+                stat="8 of 19"
+                statLabel="European apps already show prices before the ID check"
+                image="/assets/strike-guest-home.webp"
+              />
               <CaseCard
                 href="/growth#hotjar-onboarding"
                 label="Hotjar"

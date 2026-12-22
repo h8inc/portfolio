@@ -9,6 +9,7 @@ import { Footer } from '../components/Footer';
 import { LensHero } from '../components/LensHero';
 import { SHOW_ACQUIRE } from '../case-studies/tide/chapters';
 import { TideAcquireWork, TideGrowWork } from '../case-studies/tide/TideWork';
+import { StrikeWork } from '../case-studies/strike/StrikeWork';
 import { PortfolioSection } from '../components/PortfolioSection';
 import { ScreenGallery } from '../components/primitives/ScreenGallery';
 
@@ -216,10 +217,11 @@ function Growth() {
         {SHOW_ACQUIRE && <TideAcquireWork />}
 
         {/* CASE STUDIES */}
-        <CaseSection study={CASE_STUDIES[0]} background="bg-section-alt" />
+        <StrikeWork />
+        <CaseSection study={CASE_STUDIES[0]} background="bg-white" />
 
         {/* HOW I WORK */}
-        <section aria-labelledby="how-heading" className="w-full bg-white py-16 sm:py-24">
+        <section aria-labelledby="how-heading" className="w-full bg-section-alt py-16 sm:py-24">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <p className={eyebrowClass} style={eyebrowStyle}>
               Approach
@@ -229,7 +231,7 @@ function Growth() {
             </h2>
             <ol className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
               {HOW_I_WORK.map((item, i) => (
-                <li key={item.title} className="bg-[#FAF7F0] rounded-2xl p-6 sm:p-8">
+                <li key={item.title} className="bg-white rounded-2xl p-6 sm:p-8">
                   <p className="text-sm text-[#5f5a4f] mb-3" style={{ fontFamily: 'Aeonik Mono' }} aria-hidden="true">
                     0{i + 1}
                   </p>
@@ -244,7 +246,7 @@ function Growth() {
         </section>
 
         {/* CTA */}
-        <section aria-labelledby="cta-heading" className="w-full bg-section-alt py-16 sm:py-24">
+        <section aria-labelledby="cta-heading" className="w-full bg-white py-16 sm:py-24">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <h2 id="cta-heading" className={`${typography.h2.className} mb-4`} style={typography.h2.style}>
               Hiring for growth or monetisation design?
