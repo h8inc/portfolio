@@ -19,6 +19,13 @@ export interface ProfileWidgetProps {
   linkedinUrl?: string;
   githubUrl?: string;
 }
+const headlineLink = 'underline decoration-orange-500 decoration-[4px] underline-offset-[8px] hover:decoration-[7px]';
+
+/** The router ignores a click on the hash that is already in the URL, so scroll directly as well. */
+function jumpTo(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 export default function ProfileWidget({
   name = "MARKIE SHARKIE",
   title = "Versatile designer building 0→1 products. Leading design & shaping AI at Observe in San Mateo, CA.",
@@ -33,10 +40,15 @@ export default function ProfileWidget({
   return <ProfileCardShell imageUrl={imageUrl}>
           {/* Profile Section */}
           <div className="relative px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-6 sm:pb-8">
-            {/* Title Text */}
-            <h1 className={`${typography.h1.className} text-center mb-6 sm:mb-8 lg:mb-10 leading-tight px-2 sm:px-4`} style={typography.h1.style}>
-            Building fiat and bitcoin utility in one app
+            {/* Headline doubles as navigation: each phrase jumps to its section on Home */}
+            <h1 className={`${typography.h1.className} text-center leading-tight text-balance px-2 sm:px-4`} style={typography.h1.style}>
+              I design products{' '}
+              <Link to="/#design" className={headlineLink} onClick={() => jumpTo('design')}>from 0 to 1</Link>, then make them{' '}
+              <Link to="/#growth" className={headlineLink} onClick={() => jumpTo('growth')}>grow</Link>
             </h1>
+            <p className={`${typography.subheader.className} mt-4 mb-7 text-center`} style={typography.subheader.style}>
+              Right now: building fiat and bitcoin utility in one app
+            </p>
 
             {/* CTA Buttons */}
             <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-8 sm:mb-10">
@@ -56,28 +68,6 @@ export default function ProfileWidget({
               >
                 Work Samples
               </a> */}
-              <button 
-                onClick={() => {
-                  const tideSection = document.getElementById('tide-feature-gallery');
-                  if (tideSection) {
-                    tideSection.scrollIntoView({
-                      behavior: 'smooth',
-                      block: 'start'
-                    });
-                  }
-                  // Track async to avoid blocking scroll start
-                  setTimeout(() => {
-                    trackEvent('work_samples_click', {
-                      button_location: 'profile_card',
-                      destination: 'tide_feature_gallery'
-                    });
-                  }, 0);
-                }}
-                className={buttonStyles.primary}
-                style={buttonFontFamily.primary}
-              >
-                Work
-              </button>
               <Link
                 to="/about"
                 onClick={() => trackEvent('about_click', { location: 'profile_card' })}

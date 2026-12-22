@@ -1,17 +1,20 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { Linkedin, Mail, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Linkedin, Mail } from 'lucide-react';
 import { typography } from '../design/typography';
 import { buttonFontFamily, buttonStyles } from '../lib/button-styles';
 import { trackEvent, trackOutboundLink } from '../lib/analytics';
+import { useHashScroll } from '../lib/use-hash-scroll';
 import { usePageMeta } from '../lib/use-page-meta';
 import { Footer } from '../components/Footer';
-import { ProfileCardShell } from '../components/ProfileCardShell';
+import { LensHero } from '../components/LensHero';
+import { SHOW_ACQUIRE } from '../case-studies/tide/chapters';
+import { TideAcquireWork, TideGrowWork } from '../case-studies/tide/TideWork';
 import { PortfolioSection } from '../components/PortfolioSection';
 import { ScreenGallery } from '../components/primitives/ScreenGallery';
 
 const PAGE_TITLE = 'Growth design results — Nasko Terziev';
 const PAGE_DESCRIPTION =
-  'Growth and monetisation design results: £0 → £20M ARR from Tide’s Admin products, accounting sign-ups 0.95% → 22.2%, and +76% monthly company incorporations.';
+  'Growth and monetisation design results: £18–20M ARR from Tide’s Admin tab, accounting sign-ups 0.95% → 22.2%, and 3x more sales calls at Hotjar.';
 
 const EMAIL_URL = 'mailto:hello@atanasterziev.com';
 const LINKEDIN_URL = 'https://www.linkedin.com/in/atanas-terziev-jr/';
@@ -22,12 +25,6 @@ const eyebrowClass = 'text-xs uppercase tracking-[0.35em] text-[#5f5a4f] mb-4';
 const eyebrowStyle = { fontFamily: 'Aeonik Extended' } as const;
 
 type Stat = { value: string; label: string };
-
-const HEADLINE_STATS: Stat[] = [
-  { value: '£0 → £20M ARR', label: 'revenue from Tide’s Admin products' },
-  { value: '0.95% → 22.2%', label: 'accounting sign-up rate (≈23x)' },
-  { value: '+76%', label: 'monthly company incorporations, Tide’s #1 acquisition channel' }
-];
 
 type GalleryScreen = {
   id: string;
@@ -57,73 +54,6 @@ type CaseStudy = {
 };
 
 const CASE_STUDIES: CaseStudy[] = [
-  {
-    id: 'tide-freemium',
-    company: 'Tide',
-    title: 'Freemium + Admin IA',
-    stage: 'Monetisation',
-    team: 'Started as the only designer on my team in a 40-designer org; left with a team of 6, working across 5–6 engineering teams.',
-    problem:
-      '40K weekly Admin visits, under 1% converted to accounting; 93% of sign-up attempts failed in a 6-step third-party onboarding.',
-    solution:
-      'I persuaded the VP and Head of Engineering to adopt freemium and co-led decoupling insights and tax estimates from the third-party backend. Then I redesigned the Admin tab IA with free hooks, urgency surfaces and one-tap key jobs. Users now reach high-value moments earlier, such as tax estimates or cash-flow projections, while deeper insights sit behind subscription, creating a natural path to upgrade. Tested with 120 research participants before build; launched to 1.5M users.',
-    results: [
-      { value: '0.95% → 22.2%', label: 'sign-ups' },
-      { value: '£0 → £12M', label: 'Accounting ARR' },
-      { value: '£20M ARR', label: 'across Admin products' },
-      { value: '10%', label: 'freemium → paid from the accounting tool' }
-    ],
-    screens: [
-      {
-        id: 'admin-os',
-        eyebrow: 'Admin OS',
-        title: 'All admin in one place',
-        description: 'The system streamlines urgent admin tasks and has built in easy discoverability of frequently used features.',
-        imageSrc: encodeURI('/assets/✅ Admin - free.png'),
-        imageAlt: 'Admin OS main view'
-      },
-      {
-        id: 'insights-free-state',
-        eyebrow: 'Financial Insights',
-        title: 'Free state experience',
-        description: 'Surfaces the insights important to users and giving them a simpler way to spot changes.',
-        imageSrc: encodeURI('/assets/Insights - free state1.png'),
-        imageAlt: 'Financial insights free state'
-      },
-      {
-        id: 'insights-subscribed',
-        eyebrow: 'Financial insights',
-        title: 'Subscribed state experience',
-        description: 'Full access to detailed insights and analysis for subscribed members.',
-        imageSrc: encodeURI('/assets/Insights-subscribed.png'),
-        imageAlt: 'Financial insights subscribed state'
-      },
-      {
-        id: 'tax-free-state',
-        eyebrow: 'Tax forecasting',
-        title: 'Tax estimates and reminders',
-        description: 'Give users confidence about taxes. Helps users calculate, save and pay on time.',
-        imageSrc: encodeURI('/assets/tax-free-state.png'),
-        imageAlt: 'Tax free state'
-      }
-    ],
-    cta: { label: 'View case study', href: '/tide' }
-  },
-  {
-    id: 'tide-formation',
-    company: 'Tide',
-    title: 'Company Formation',
-    stage: 'Acquisition',
-    problem:
-      'Tide’s #1 acquisition channel (26% of new UK companies) lost businesses at every failure point — government registries in the UK and France, legal checks, identity verification.',
-    solution:
-      'I took full ownership of the funnel and led a mobile-first redesign: a shorter journey, save-and-resume, and resubmission for failed incorporations. I also launched virtual office address and Company Secretary as new subscription revenue streams.',
-    results: [
-      { value: '+76%', label: 'monthly incorporations' },
-      { value: '+20%', label: 'conversion' },
-      { value: '£16–17M ARR', label: 'estimated impact' }
-    ]
-  },
   {
     id: 'hotjar-onboarding',
     company: 'Hotjar',
@@ -159,44 +89,6 @@ const CASE_STUDIES: CaseStudy[] = [
   }
 ];
 
-type Step = {
-  label: string;
-  period: string;
-  /** Omitted when there's no figure for that step */
-  signUpRate?: number;
-  signUpLabel?: string;
-  arr: number;
-  arrLabel: string;
-};
-
-const STAIRCASE: Step[] = [
-  { label: 'Baseline: paywalled accounting', period: '2023', signUpRate: 0.95, signUpLabel: '0.95%', arr: 0, arrLabel: '£0' },
-  { label: 'First freemium release', period: 'Q2 2024', signUpRate: 1.6, signUpLabel: '1.6%', arr: 900_000, arrLabel: '£900K' },
-  { label: 'Decoupled insights + tax for all 1.5M users', period: 'Q3 2024', signUpRate: 3.8, signUpLabel: '3.8%', arr: 2_000_000, arrLabel: '£2M' },
-  { label: 'Admin IA redesign', period: 'Q2 2025', signUpRate: 22.2, signUpLabel: '22.2%', arr: 8_000_000, arrLabel: '£8M' },
-  { label: 'Today', period: '2026', arr: 12_000_000, arrLabel: '£12M' }
-];
-
-const MAX_SIGN_UP = Math.max(...STAIRCASE.map((s) => s.signUpRate ?? 0));
-const MAX_ARR = Math.max(...STAIRCASE.map((s) => s.arr));
-
-const SERIES = [
-  {
-    key: 'signUp',
-    title: 'Sign-up rate',
-    barClass: 'bg-orange-600',
-    pct: (s: Step) => ((s.signUpRate ?? 0) / MAX_SIGN_UP) * 100,
-    text: (s: Step) => s.signUpLabel
-  },
-  {
-    key: 'arr',
-    title: 'Accounting ARR',
-    barClass: 'bg-[#130F25]',
-    pct: (s: Step) => (s.arr / MAX_ARR) * 100,
-    text: (s: Step) => s.arrLabel
-  }
-] as const;
-
 const HOW_I_WORK = [
   {
     title: 'Diagnose with data before designing',
@@ -204,24 +96,13 @@ const HOW_I_WORK = [
   },
   {
     title: 'Ship in steps and measure each one',
-    body: 'The freemium staircase above: four discrete releases, each with its own sign-up rate and ARR.'
+    body: 'At Tide, every freemium release had its own sign-up rate and revenue figure, so we knew what each one added.'
   },
   {
     title: 'Build close to the code',
     body: 'Action surfaces shipped in 2 weeks with 1 engineer, then adopted by other teams.'
   }
 ];
-
-function StatTile({ value, label }: Stat) {
-  return (
-    <div className="bg-[#EDEAE4] rounded-xl sm:rounded-2xl p-5 sm:p-6 flex flex-col justify-start">
-      <p className="text-2xl sm:text-3xl lg:text-[1.65rem] font-bold text-[#130F25] leading-tight whitespace-nowrap" style={{ fontFamily: 'Aeonik Extended' }}>
-        {value}
-      </p>
-      <p className="text-sm text-[#3F3A2F] mt-2 leading-snug">{label}</p>
-    </div>
-  );
-}
 
 function ResultMetric({ value, label }: Stat) {
   return (
@@ -278,7 +159,7 @@ function CaseSection({ study, background }: { study: CaseStudy; background: 'bg-
 
   if (study.screens?.length) {
     return (
-      <section className={`w-full ${background} py-20 sm:py-24 overflow-x-clip`}>
+      <section id={study.id} className={`w-full scroll-mt-16 ${background} py-20 sm:py-24 overflow-x-clip`}>
         <ScreenGallery
           items={study.screens}
           sectionEyebrow={eyebrow}
@@ -322,157 +203,20 @@ function CaseSection({ study, background }: { study: CaseStudy; background: 'bg-
   );
 }
 
-/** Two small aligned step-bar charts (desktop). Purely visual; the table below carries the data for assistive tech. */
-function StaircaseCharts() {
-  return (
-    <div aria-hidden="true" className="hidden md:block">
-      {SERIES.map((series) => (
-        <div key={series.key} className="grid grid-cols-[140px_repeat(5,minmax(0,1fr))] gap-x-4 lg:gap-x-6 mb-8">
-          <p className="self-end pb-1 text-sm font-medium text-[#130F25]" style={eyebrowStyle}>
-            {series.title}
-          </p>
-          {STAIRCASE.map((step) => (
-            <div key={step.label} className="h-44 flex flex-col justify-end border-b border-[#3F3A2F]/20">
-              <p className="text-lg lg:text-xl font-bold text-[#130F25] mb-1.5" style={{ fontFamily: 'Aeonik Extended' }}>
-                {series.text(step) ?? '—'}
-              </p>
-              <div
-                className={`${series.barClass} w-full rounded-t-md`}
-                style={{ height: series.pct(step) > 0 ? `max(3px, ${series.pct(step) * 0.75}%)` : 0 }}
-              />
-            </div>
-          ))}
-        </div>
-      ))}
-      <div className="grid grid-cols-[140px_repeat(5,minmax(0,1fr))] gap-x-4 lg:gap-x-6">
-        <div />
-        {STAIRCASE.map((step, i) => (
-          <div key={step.label}>
-            <p className="text-xs text-[#5f5a4f]" style={{ fontFamily: 'Aeonik Mono' }}>
-              Step {i + 1} · {step.period}
-            </p>
-            <p className="text-sm font-medium text-[#130F25] mt-1 leading-snug">{step.label}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** Step table with inline bars: the visible chart on mobile, screen-reader source on desktop. */
-function StaircaseTable() {
-  return (
-    <table className="w-full text-left border-collapse md:sr-only">
-      <caption className="sr-only">
-        Tide accounting sign-up rate and ARR at each of four freemium releases, plus ARR today
-      </caption>
-      <thead>
-        <tr className="text-xs uppercase tracking-wider text-[#5f5a4f]">
-          <th scope="col" className="font-medium pb-3 pr-3 w-[44%]">Step</th>
-          <th scope="col" className="font-medium pb-3 pr-3">Sign-up rate</th>
-          <th scope="col" className="font-medium pb-3">Accounting ARR</th>
-        </tr>
-      </thead>
-      <tbody>
-        {STAIRCASE.map((step) => (
-          <tr key={step.label} className="border-t border-[#3F3A2F]/15 align-top">
-            <th scope="row" className="font-normal py-3 pr-3">
-              <span className="block text-sm font-medium text-[#130F25] leading-snug">{step.label}</span>
-              <span className="block text-xs text-[#5f5a4f] mt-1" style={{ fontFamily: 'Aeonik Mono' }}>
-                {step.period}
-              </span>
-            </th>
-            {SERIES.map((series) => (
-              <td key={series.key} className="py-3 pr-3 last:pr-0">
-                <span className="block text-base font-bold text-[#130F25]" style={{ fontFamily: 'Aeonik Extended' }}>
-                  {series.text(step) ?? (
-                    <>
-                      <span aria-hidden="true">—</span>
-                      <span className="sr-only">Not reported</span>
-                    </>
-                  )}
-                </span>
-                <span aria-hidden="true" className="block h-2 mt-1.5 rounded-full bg-[#EDEAE4] overflow-hidden">
-                  <span
-                    className={`block h-full rounded-full ${series.barClass}`}
-                    style={{ width: series.pct(step) > 0 ? `max(4px, ${series.pct(step)}%)` : 0 }}
-                  />
-                </span>
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
 function Growth() {
   // NOTE: GradientBackground is rendered at App level to avoid transform issues during slide animation
-  const navigate = useNavigate();
+  useHashScroll();
   usePageMeta(PAGE_TITLE, PAGE_DESCRIPTION);
 
   return (
     <>
-      <button
-        onClick={() => navigate('/')}
-        className="fixed top-4 right-4 sm:top-6 sm:right-6 z-50 w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center bg-white/90 hover:bg-white rounded-full shadow-lg transition-all hover:scale-110"
-        aria-label="Close and return to home"
-      >
-        <X className="w-5 h-5 sm:w-6 sm:h-6 text-gray-800" strokeWidth={2.5} />
-      </button>
-
       <main>
-        {/* HERO */}
-        <section aria-labelledby="growth-title" className="w-full pt-12 sm:pt-20 pb-12 sm:pb-16">
-          <ProfileCardShell widthClassName="max-w-2xl lg:max-w-4xl">
-            <div className="relative px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-6 sm:pb-8">
-              <h1
-                id="growth-title"
-                className={`${typography.h1.className} text-center mb-4 leading-tight px-2 sm:px-4`}
-                style={typography.h1.style}
-              >
-                Growth design results
-              </h1>
-              <p
-                className={`${typography.subheader.className} text-center max-w-2xl mx-auto mb-6 sm:mb-8 px-2`}
-                style={typography.subheader.style}
-              >
-                Product designer and builder. I design the moments where products make money: acquisition, activation,
-                freemium and monetisation.
-              </p>
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-2 sm:gap-4 px-2">
-                {HEADLINE_STATS.map((s) => (
-                  <StatTile key={s.value} {...s} />
-                ))}
-              </div>
-            </div>
-          </ProfileCardShell>
-        </section>
+        <LensHero title="Growth, as a designer and a PM" intro="Acquisition, activation, freemium and monetisation." />
+        <TideGrowWork lens />
+        {SHOW_ACQUIRE && <TideAcquireWork />}
 
         {/* CASE STUDIES */}
-        <CaseSection study={CASE_STUDIES[0]} background="bg-white" />
-        <CaseSection study={CASE_STUDIES[1]} background="bg-section-alt" />
-        <CaseSection study={CASE_STUDIES[2]} background="bg-white" />
-
-        {/* FREEMIUM STAIRCASE */}
-        <section aria-labelledby="staircase-heading" className="w-full bg-section-alt py-16 sm:py-24">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <p className={eyebrowClass} style={eyebrowStyle}>
-              Tide · Freemium
-            </p>
-            <h2 id="staircase-heading" className={`${typography.h2.className} mb-4`} style={typography.h2.style}>
-              The freemium staircase
-            </h2>
-            <p className={`${typography.subheader.className} max-w-3xl mb-10 sm:mb-14`} style={typography.subheader.style}>
-              How Tide’s growth compounded in four discrete releases: accounting sign-up rate and ARR at each step.
-            </p>
-            <div className="bg-white rounded-[2rem] border-[3px] border-black p-5 sm:p-8 lg:p-10">
-              <StaircaseCharts />
-              <StaircaseTable />
-            </div>
-          </div>
-        </section>
+        <CaseSection study={CASE_STUDIES[0]} background="bg-section-alt" />
 
         {/* HOW I WORK */}
         <section aria-labelledby="how-heading" className="w-full bg-white py-16 sm:py-24">
@@ -506,7 +250,7 @@ function Growth() {
               Hiring for growth or monetisation design?
             </h2>
             <p className={`${typography.subheader.className} mb-8`} style={typography.subheader.style}>
-              Read the full Tide case study or get in touch.
+              See the whole Tide story or get in touch.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link

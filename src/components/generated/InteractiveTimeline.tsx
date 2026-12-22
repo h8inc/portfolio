@@ -1,5 +1,7 @@
+import { SHOW_ACQUIRE } from '../../case-studies/tide/chapters';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { typography } from '../../design/typography';
 
 type TimelineEvent = {
@@ -8,6 +10,8 @@ type TimelineEvent = {
   title: string;
   description: string[];
   logos?: string[];
+  /** Case-study chapter this step belongs to */
+  chapter?: { name: string; href: string };
   position: 'top' | 'bottom';
 };
 
@@ -35,7 +39,7 @@ const defaultEvents: TimelineEvent[] = [
       'Turned a bookkeeping feature into a robust accounting product',
       'Build tax and financial management products through iterative delivery.'
     ],
-    logos: [''],
+    chapter: { name: 'Build', href: '/tide/build' },
     position: 'bottom'
   },
   {
@@ -48,7 +52,7 @@ const defaultEvents: TimelineEvent[] = [
       'Shifted from marketing-led to product-led in the app.',
       'Drove sign up rate 0.95% → 1.6% and ARR to £900K.'
     ],
-    logos: [''],
+    chapter: { name: 'Grow', href: '/tide/grow' },
     position: 'bottom'
   },
   {
@@ -62,7 +66,7 @@ const defaultEvents: TimelineEvent[] = [
       'Sign‑up rate grew from 1.6% → 3.8%.',
       'ARR grew from £900K → £2M.'
     ],
-    logos: [''],
+    chapter: { name: 'Grow', href: '/tide/grow' },
     position: 'bottom'
   },
   {
@@ -75,7 +79,7 @@ const defaultEvents: TimelineEvent[] = [
       'Sign‑ups to the accounting product grew from 3.8% → 22.2%, with 4× more new members signing up.',
       'ARR grew from £4M → £8M as 10% of freemium sign‑ups converted to paying customers.'
     ],
-    logos: [''],
+    chapter: { name: 'Grow', href: '/tide/grow' },
     position: 'bottom'
   },
   {
@@ -88,7 +92,7 @@ const defaultEvents: TimelineEvent[] = [
       'Launched virtual office address upsell and Company Secretary as new subscription revenue streams.',
       'Drove 76% growth in monthly incorporations, 20% conversion uplift, and an estimated £16–17M ARR impact.'
     ],
-    logos: [''],
+    chapter: SHOW_ACQUIRE ? { name: 'Acquire', href: '/tide/acquire' } : undefined,
     position: 'bottom'
   }
 ];
@@ -169,7 +173,9 @@ export const InteractiveTimeline = ({
 
               {/* Timeline Events */}
               <div className="relative flex justify-between items-center overflow-visible">
-                {events.map((event) => {
+                {events.map((event, index) => {
+                // The end cards line up with their own column so they never run off the screen
+                const cardAlign = index === 0 ? 'left-0' : index === events.length - 1 ? 'right-0' : 'left-1/2 -translate-x-1/2';
                 const expanded = isExpanded(event.id);
                 const isTop = event.position === 'top';
                 const detailsId = `timeline-details-desktop-${event.id}`;
@@ -193,7 +199,7 @@ export const InteractiveTimeline = ({
                     }} transition={{
                       duration: 0.3,
                       ease: [0.22, 1, 0.36, 1]
-                    }} id={detailsId} className={`absolute ${isTop ? 'bottom-full mb-8' : 'top-full mt-8'} left-1/2 -translate-x-1/2 w-[600px] max-w-[90vw]`}>
+                    }} id={detailsId} className={`absolute ${isTop ? 'bottom-full mb-8' : 'top-full mt-8'} ${cardAlign} w-[600px] max-w-[90vw]`}>
                           <div className="bg-white rounded-lg p-6 shadow-xl border border-gray-200">
                             <h3
                               className="text-3xl font-semibold text-gray-900 mb-4"
@@ -212,7 +218,17 @@ export const InteractiveTimeline = ({
                                 </li>
                               ))}
                             </ul>
-                            {event.logos && event.logos.length > 0 && (
+                            {event.chapter && (
+                              <Link
+                                to={event.chapter.href}
+                                onClick={(e) => e.stopPropagation()}
+                                onKeyDown={(e) => e.stopPropagation()}
+                                className="inline-block text-base font-semibold text-[#130F25] underline underline-offset-4"
+                              >
+                                Read the {event.chapter.name} chapter
+                              </Link>
+                            )}
+                            {event.logos?.some(Boolean) && (
                               <div className="flex flex-wrap gap-3 pt-4 border-t border-gray-200">
                                 {event.logos.map((logo, i) => (
                                   <span
@@ -249,7 +265,7 @@ export const InteractiveTimeline = ({
                     fontWeight: expanded ? 600 : 400
                   }} onMouseEnter={() => setHoveredId(event.id)} onMouseLeave={(mouseEvent) => handleMouseLeave(mouseEvent, event.id)}>
                         <span
-                          className="text-2xl text-[#FF6B35] font-medium whitespace-nowrap"
+                          className="text-base lg:text-lg xl:text-2xl text-[#FF6B35] font-medium whitespace-nowrap"
                           style={{ fontFamily: 'Aeonik' }}
                         >
                           {event.year}
@@ -272,7 +288,7 @@ export const InteractiveTimeline = ({
                             >
                               {event.title}
                             </p>
-                            {event.logos && event.logos.length > 0 && (
+                            {event.logos?.some(Boolean) && (
                               <div className="mt-2 space-y-1">
                                 {event.logos.slice(0, 2).map((logo, i) => (
                                   <p
@@ -369,7 +385,17 @@ export const InteractiveTimeline = ({
                                   </li>
                                 ))}
                               </ul>
-                              {event.logos && event.logos.length > 0 && (
+                              {event.chapter && (
+                                <Link
+                                  to={event.chapter.href}
+                                  onClick={(e) => e.stopPropagation()}
+                                  onKeyDown={(e) => e.stopPropagation()}
+                                  className="inline-block text-base font-semibold text-[#130F25] underline underline-offset-4"
+                                >
+                                  Read the {event.chapter.name} chapter
+                                </Link>
+                              )}
+                              {event.logos?.some(Boolean) && (
                                 <div className="flex flex-wrap gap-2 pt-4 border-t border-gray-200">
                                   {event.logos.map((logo, i) => (
                                     <span

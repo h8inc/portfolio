@@ -92,6 +92,8 @@ type ScreenGalleryProps = {
    * When set, overrides the default spacing for both mobile and desktop.
    */
   galleryGapClass?: string;
+  /** On phones, show the screens before the section text */
+  mobileScreensFirst?: boolean;
 };
 
 const MOBILE_CARD_STYLE: React.CSSProperties = {
@@ -159,7 +161,8 @@ export const ScreenGallery: React.FC<ScreenGalleryProps> = ({
   singleItemWider = false,
   hideItemText = false,
   mockContainerBackground,
-  galleryGapClass
+  galleryGapClass,
+  mobileScreensFirst = false
 }) => {
   // Calculate desktop article width: wider if singleItemWider is true and there's only 1 item
   const isSingleWideItem = singleItemWider && items.length === 1;
@@ -228,10 +231,10 @@ export const ScreenGallery: React.FC<ScreenGalleryProps> = ({
   return (
     <div className={className}>
       {/* Mobile – Section header + horizontal scroll */}
-      <div className="md:hidden">
+      <div className={`md:hidden ${mobileScreensFirst ? 'flex flex-col-reverse' : ''}`}>
         {/* Section metadata for mobile (centered above gallery) */}
         {(sectionLogo || sectionRole || sectionEyebrow || sectionTitle || sectionDescription) && (
-          <div className="mb-12 px-4">
+          <div className={`${mobileScreensFirst ? 'mt-8' : 'mb-12'} px-4`}>
             {sectionLogo ? (
               <div className="mb-6">
                 <div className="flex items-center justify-start" style={{ width: '120px', height: '60px', maxWidth: '120px', maxHeight: '60px' }}>

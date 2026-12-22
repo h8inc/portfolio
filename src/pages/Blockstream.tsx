@@ -1,6 +1,4 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { X } from 'lucide-react';
 import { ScreenGallery } from '../components/primitives/ScreenGallery';
 import { PhoneFrame } from '../case-studies/blockstream/components/PhoneFrame';
 import { JadeWalletSetup } from '../case-studies/blockstream/components/JadeWalletSetup';
@@ -79,17 +77,8 @@ function OnboardingFlowDemo() {
 }
 
 function Blockstream() {
-  const navigate = useNavigate();
-
   return (
     <div className="min-h-screen w-full bg-[#0b0e11]">
-      <button
-        onClick={() => navigate('/')}
-        className="fixed top-4 right-4 sm:top-6 sm:right-6 z-[100] w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center bg-white/90 hover:bg-white rounded-full shadow-lg transition-all hover:scale-110"
-        aria-label="Close and return to home"
-      >
-        <X className="w-5 h-5 sm:w-6 sm:h-6 text-gray-800" strokeWidth={2.5} />
-      </button>
 
       {/* Hero */}
       <div className="relative min-h-[60vh] w-full flex flex-col items-center justify-center p-4 sm:p-6 md:p-8 pt-24 md:pt-16 gap-4 bg-[#0d0d0d] overflow-hidden text-white">

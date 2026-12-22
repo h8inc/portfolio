@@ -1,4 +1,4 @@
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Navigate, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useLayoutEffect, useRef, lazy, Suspense } from 'react';
 import Home from './pages/Home';
@@ -7,6 +7,13 @@ import Extended from './pages/Extended';
 import About from './pages/About';
 import Blockstream from './pages/Blockstream';
 import Growth from './pages/Growth';
+import Design from './pages/Design';
+import TideBuild from './case-studies/tide/TideBuild';
+import TideGrow from './case-studies/tide/TideGrow';
+import TideAcquire from './case-studies/tide/TideAcquire';
+import { SHOW_ACQUIRE } from './case-studies/tide/chapters';
+import TideChapterShell from './case-studies/tide/TideChapterShell';
+import { TopBar } from './components/TopBar';
 
 const DemoUpsell = lazy(() => import('./case-studies/blockstream/demos/DemoUpsell'));
 const DemoSecurity = lazy(() => import('./case-studies/blockstream/demos/DemoSecurity'));
@@ -16,7 +23,7 @@ const DemoAdminEvolution = lazy(() => import('./case-studies/tide-admin/DemoAdmi
 const DemoBitcoin = lazy(() => import('./pages/Bitcoin'));
 
 const DEMO_PATHS = ['/demo/upsell', '/demo/security', '/demo/sell', '/demo/receive', '/demo/admin-evolution', '/demo/bitcoin'];
-const OVERLAY_PATHS = ['/tide', '/about', '/extended', '/blockstream', '/growth'];
+const OVERLAY_PATHS = ['/tide', '/tide/build', '/tide/grow', '/tide/acquire', '/design', '/growth', '/about', '/extended', '/blockstream'];
 
 function App() {
   const location = useLocation();
@@ -24,6 +31,9 @@ function App() {
   const isOverlay = OVERLAY_PATHS.includes(location.pathname);
   const scrollPositionRef = useRef(0);
   const prevPathRef = useRef(location.pathname);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  // The Tide chapters share one shell, which fades its own content
+  const pageKey = location.pathname.startsWith('/tide/') ? '/tide/*' : location.pathname;
 
   // Disable browser scroll restoration
   useEffect(() => {
@@ -54,6 +64,11 @@ function App() {
 
     prevPathRef.current = location.pathname;
   }, [location.pathname]);
+
+  // Pages inside the overlay swap in place, so each one has to start at the top
+  useLayoutEffect(() => {
+    if (isOverlay) overlayRef.current?.scrollTo({ top: 0, behavior: 'instant' });
+  }, [location.pathname, isOverlay]);
 
   // Lock body scroll when overlay is open
   useEffect(() => {
@@ -96,7 +111,7 @@ function App() {
         <Home />
       </div>
       
-      {/* Overlay routes slide in on top */}
+      {/* Overlay slides in from Home and back; pages inside it fade in place */}
       <AnimatePresence>
         {isOverlay && (
           <>
@@ -125,7 +140,8 @@ function App() {
               />
             </motion.div>
             <motion.div
-              key={location.pathname}
+              key="overlay"
+              ref={overlayRef}
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
@@ -145,13 +161,25 @@ function App() {
                 WebkitOverflowScrolling: 'touch' // Smooth scroll on iOS
               }}
             >
+              {/* One wrapper around the whole page, so the sticky bar stays in view to the end */}
+              <div>
+              <TopBar />
+              <motion.div key={pageKey} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
               <Routes location={location}>
                 <Route path="/tide" element={<Tide />} />
+                <Route element={<TideChapterShell />}>
+                  <Route path="/tide/build" element={<TideBuild />} />
+                  <Route path="/tide/grow" element={<TideGrow />} />
+                  <Route path="/tide/acquire" element={SHOW_ACQUIRE ? <TideAcquire /> : <Navigate to="/tide" replace />} />
+                </Route>
+                <Route path="/design" element={<Design />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/extended" element={<Extended />} />
                 <Route path="/blockstream" element={<Blockstream />} />
                 <Route path="/growth" element={<Growth />} />
               </Routes>
+              </motion.div>
+              </div>
             </motion.div>
           </>
         )}
