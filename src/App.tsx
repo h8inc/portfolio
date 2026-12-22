@@ -7,6 +7,7 @@ import Extended from './pages/Extended';
 import About from './pages/About';
 import Blockstream from './pages/Blockstream';
 import Growth from './pages/Growth';
+import Brestnik from './pages/Brestnik';
 import Design from './pages/Design';
 import TideBuild from './case-studies/tide/TideBuild';
 import TideGrow from './case-studies/tide/TideGrow';
@@ -23,7 +24,7 @@ const DemoAdminEvolution = lazy(() => import('./case-studies/tide-admin/DemoAdmi
 const DemoBitcoin = lazy(() => import('./pages/Bitcoin'));
 
 const DEMO_PATHS = ['/demo/upsell', '/demo/security', '/demo/sell', '/demo/receive', '/demo/admin-evolution', '/demo/bitcoin'];
-const OVERLAY_PATHS = ['/tide', '/tide/build', '/tide/grow', '/tide/acquire', '/design', '/growth', '/about', '/extended', '/blockstream'];
+const OVERLAY_PATHS = ['/tide', '/tide/build', '/tide/grow', '/tide/acquire', '/design', '/growth', '/about', '/extended', '/blockstream', '/brestnik'];
 
 function App() {
   const location = useLocation();
@@ -177,6 +178,7 @@ function App() {
                 <Route path="/extended" element={<Extended />} />
                 <Route path="/blockstream" element={<Blockstream />} />
                 <Route path="/growth" element={<Growth />} />
+                <Route path="/brestnik" element={<Brestnik />} />
               </Routes>
               </motion.div>
               </div>

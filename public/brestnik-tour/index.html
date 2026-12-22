@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brestnik: walk around the houses in 360° — Nasko Terziev</title>
+<meta name="description" content="A 360° walk around a design study for six row houses near Plovdiv, Bulgaria.">
+<style>
+  :root { --ink:#141414; --paper:#f6f5f1; --veil:rgba(20,20,20,.55); --line:rgba(255,255,255,.25); }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:#111; color:#fff;
+    font:15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  #v { position:fixed; inset:0; width:100%; height:100%; display:block; cursor:grab; touch-action:none; }
+  #v.drag { cursor:grabbing; }
+  .top { position:fixed; left:16px; right:16px; top:14px; display:flex; gap:12px; align-items:flex-start;
+    justify-content:space-between; pointer-events:none; }
+  .card { pointer-events:auto; background:var(--veil); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    border:1px solid var(--line); border-radius:10px; padding:10px 14px; max-width:420px; }
+  .card h1 { margin:0; font-size:16px; font-weight:650; }
+  .card p { margin:2px 0 0; font-size:13px; color:rgba(255,255,255,.82); }
+  .sits { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .sits a { font-size:12px; color:#fff; text-decoration:none; border:1px solid var(--line); border-radius:999px;
+    padding:4px 10px; }
+  .sits a[aria-current="page"] { background:#fff; color:var(--ink); }
+  .tools { pointer-events:auto; display:flex; gap:8px; }
+  button { font:inherit; color:#fff; background:var(--veil); border:1px solid var(--line); border-radius:999px;
+    min-width:44px; height:44px; padding:0 14px; cursor:pointer; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+  button:hover { background:rgba(20,20,20,.75); }
+  button[aria-pressed="true"] { background:#fff; color:var(--ink); }
+  .back { pointer-events:auto; display:inline-flex; align-items:center; height:44px; padding:0 14px; color:#fff;
+    text-decoration:none; background:var(--veil); border:1px solid var(--line); border-radius:999px;
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+  .nav { position:fixed; top:50%; transform:translateY(-50%); width:48px; height:48px; border-radius:50%;
+    font-size:22px; padding:0; z-index:2; }
+  #prev { left:16px; } #next { right:16px; }
+  .bottom { position:fixed; left:16px; right:16px; bottom:16px; display:flex; flex-direction:column; align-items:center; gap:10px;
+    pointer-events:none; }
+  .dots { display:flex; gap:8px; pointer-events:auto; }
+  .dots button { height:34px; font-size:13px; }
+  .hint { background:var(--veil); border:1px solid var(--line); border-radius:8px; padding:8px 14px; font-size:13px;
+    transition:opacity .6s; }
+  .hint.gone { opacity:0; }
+  .note { pointer-events:auto; font-size:11.5px; color:rgba(255,255,255,.72); text-align:center; max-width:760px;
+    background:rgba(0,0,0,.35); border-radius:6px; padding:5px 10px; }
+  .note b { color:#fff; font-weight:600; }
+  #load { position:fixed; inset:0; display:grid; place-items:center; background:#111; transition:opacity .5s; pointer-events:none; }
+  #load.gone { opacity:0; }
+  #load span { font-size:13px; color:rgba(255,255,255,.7); }
+  #err { display:none; position:fixed; inset:0; place-items:center; padding:24px; text-align:center; background:#111; }
+  .back, .dots button { white-space:nowrap; flex:none; }
+  @media (max-width:600px) {
+    .dots { flex-wrap:wrap; justify-content:center; overflow:visible; }
+    .dots button { height:40px; font-size:13px; padding:0 12px; }
+    .card { max-width:none; }
+    .tools button.wide { display:none; }
+    .nav { width:44px; height:44px; }
+    .note { font-size:11px; }
+  }
+  .note a { color:inherit; pointer-events:auto; }
+</style>
+</head>
+<body>
+<canvas id="v" aria-label="360° view. Drag to look around"></canvas>
+<div id="load"><span>Loading the view…</span></div>
+<div id="err"><p>This browser can’t show the 360° view, because it has no WebGL.</p></div>
+
+<div class="top">
+  <div class="card"><h1 id="t"></h1><p id="w"></p></div>
+  <div class="tools">
+    <a class="back" href="/brestnik">← Back</a>
+    <button id="spin" aria-pressed="true" title="Turn slowly" aria-label="Turn slowly">⟳</button>
+    <button id="full" class="wide" title="Full screen" aria-label="Full screen">⛶</button>
+  </div>
+</div>
+<button id="prev" class="nav" title="Previous view" aria-label="Previous view">‹</button>
+<button id="next" class="nav" title="Next view" aria-label="Next view">›</button>
+<div class="bottom">
+  <div id="hint" class="hint">Drag to look around. Scroll or pinch to zoom.</div>
+  <div class="dots" id="dots"></div>
+  <div class="note">
+    <b>A design study, not an approved project.</b> Six row houses near Plovdiv, Bulgaria. Materials, furniture and planting are illustrative.
+    Rendered in Blender. Sky: Poly Haven (CC0). Terrain: Copernicus DEM.
+    Cars, repainted: <a href="https://sketchfab.com/3d-models/d76ad5a0495443eda24a9052565ef9a8">Opel Astra</a> by comrade1280 and
+    <a href="https://sketchfab.com/3d-models/f946c79a2e534137a5ffd30aa0173566">VW Passat</a> by ANDREO12,
+    <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+  </div>
+</div>
+
+<script>
+const SCENES = [{"id": "dvor", "title": "The garden", "when": "afternoon", "where": "In the second house’s garden, looking back at it", "file": "assets/dvor.webp"}, {"id": "aleya", "title": "The front door", "when": "morning", "where": "On the lane, facing the second house", "file": "assets/aleya.webp"}, {"id": "vhod", "title": "From the road", "when": "morning", "where": "At the start of the lane, looking down the row", "file": "assets/vhod.webp"}, {"id": "kraina", "title": "The corner garden", "when": "afternoon", "where": "Beside the free wall of the end house", "file": "assets/kraina.webp"}, {"id": "dano", "title": "The end of the lane", "when": "afternoon", "where": "At the turning circle, looking back along the row", "file": "assets/dano.webp"}, {"id": "pokriv", "title": "The roof", "when": "afternoon", "where": "On the roof terrace, facing the Rhodope mountains", "file": "assets/pokriv.webp"}];
+const cv = document.getElementById('v');
+const gl = cv.getContext('webgl', {antialias:false, preserveDrawingBuffer:false})
+        || cv.getContext('experimental-webgl');
+if (!gl) { document.getElementById('err').style.display = 'grid'; throw new Error('no webgl'); }
+
+const VS = 'attribute vec2 p; varying vec2 q; void main(){ q = p; gl_Position = vec4(p, 0.0, 1.0); }';
+// For every pixel: the direction of the look, then longitude and latitude on the sphere, then the photo there.
+// The photo's middle column is the camera's forward (Blender's equirectangular camera), its right half the right.
+const FS = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 q;
+uniform sampler2D img;
+uniform float yaw, pitch, tanh, aspect, fade;
+const float PI = 3.141592653589793;
+void main(){
+  vec3 d = normalize(vec3(q.x * tanh * aspect, q.y * tanh, -1.0));
+  float cp = cos(pitch), sp = sin(pitch);
+  d = vec3(d.x, d.y * cp + d.z * sp, -d.y * sp + d.z * cp);        // look up or down
+  float cy = cos(yaw), sy = sin(yaw);
+  d = vec3(d.x * cy - d.z * sy, d.y, d.x * sy + d.z * cy);          // turn round
+  float lon = atan(d.x, -d.z);
+  float lat = asin(clamp(d.y, -1.0, 1.0));
+  vec2 uv = vec2(0.5 + lon / (2.0 * PI), 0.5 - lat / PI);
+  gl_FragColor = vec4(texture2D(img, uv).rgb * fade, 1.0);
+}`;
+function sh(type, src){ const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+const prog = gl.createProgram();
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+gl.linkProgram(prog); gl.useProgram(prog);
+const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc);
+gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+const U = n => gl.getUniformLocation(prog, n);
+const uYaw = U('yaw'), uPitch = U('pitch'), uTan = U('tanh'), uAsp = U('aspect'), uFade = U('fade');
+const tex = gl.createTexture();
+gl.bindTexture(gl.TEXTURE_2D, tex);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);           // the seam behind you wraps round
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([17,17,17]));
+
+let yaw = 0, pitch = -0.06, fov = 94, spin = true, fade = 0, cur = 0, lastInput = 0;
+
+function size(){
+  const r = Math.min(devicePixelRatio || 1, 2);
+  cv.width = Math.round(innerWidth * r); cv.height = Math.round(innerHeight * r);
+  gl.viewport(0, 0, cv.width, cv.height);
+}
+addEventListener('resize', size); size();
+
+function draw(){
+  const vf = fov * Math.PI / 180;                     // fov is vertical on a wide screen, horizontal on a tall one
+  const aspect = cv.width / cv.height;
+  const t = aspect >= 1 ? Math.tan(vf / 2) : Math.tan(vf / 2) / aspect;
+  gl.uniform1f(uYaw, yaw); gl.uniform1f(uPitch, pitch); gl.uniform1f(uTan, t);
+  gl.uniform1f(uAsp, aspect); gl.uniform1f(uFade, fade);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+
+// A scene change is three phases driven by the frame loop, never by its own animation chain: fade out (250 ms),
+// swap the photo as soon as it is decoded, fade in (350 ms). If the page is in the background the loop pauses and
+// the change simply finishes when it comes back.
+let phase = 'idle', t0 = 0, ready = null, want = 0;
+function show(i){
+  want = (i + SCENES.length) % SCENES.length;
+  const s = SCENES[want];
+  document.getElementById('t').textContent = s.title + ' · ' + s.when;
+  document.getElementById('w').textContent = s.where;
+  [...document.querySelectorAll('#dots button')].forEach((b, k) => b.setAttribute('aria-pressed', k === want));
+  const url = s.file;
+  ready = null; phase = 'out'; t0 = performance.now();
+  const im = new Image();
+  im.onload = () => { if (want === SCENES.indexOf(s)) ready = im; };
+  im.onerror = () => { document.getElementById('load').classList.remove('gone');
+    document.getElementById('load').querySelector('span').textContent =
+    'This view didn’t load. Try the next one.'; };
+  im.src = url;
+}
+function step(now){
+  if (phase === 'out') {
+    fade = Math.max(0, 1 - (now - t0) / 250);
+    if (fade === 0 && ready) {
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      try {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, ready);
+      } catch (err) {                                     // a file:// photo refused by WebGL (Chrome)
+        phase = 'idle'; ready = null;
+        document.getElementById('load').classList.remove('gone');
+        document.getElementById('load').querySelector('span').textContent =
+          'This view didn’t load. Try the next one.';
+        return;
+      }
+      cur = want; ready = null; yaw = 0; pitch = -0.06; fov = 94;
+      document.getElementById('load').classList.add('gone');
+      phase = 'in'; t0 = now;
+    }
+  } else if (phase === 'in') {
+    fade = Math.min(1, (now - t0) / 350);
+    if (fade === 1) phase = 'idle';
+  }
+}
+
+SCENES.forEach((s, k) => {
+  const b = document.createElement('button');
+  b.textContent = s.title; b.onclick = () => show(k);
+  document.getElementById('dots').appendChild(b);
+});
+document.getElementById('prev').onclick = () => show(want - 1);
+document.getElementById('next').onclick = () => show(want + 1);
+const spinBtn = document.getElementById('spin');
+spinBtn.onclick = () => { spin = !spin; spinBtn.setAttribute('aria-pressed', spin); };
+document.getElementById('full').onclick = () => {
+  if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.();
+};
+
+// drag to look, wheel or pinch to zoom
+const pts = new Map(); let pinch0 = 0, fov0 = fov;
+function touched(){ lastInput = performance.now(); document.getElementById('hint').classList.add('gone'); }
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+  cv.classList.add('drag'); touched();
+  if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0]-b[0], a[1]-b[1]); fov0 = fov; } });
+cv.addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId)) return;
+  const [px, py] = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pts.size === 1) {
+    const k = (fov * Math.PI / 180) / Math.min(innerHeight, innerWidth);
+    yaw -= (e.clientX - px) * k; pitch += (e.clientY - py) * k;
+    pitch = Math.max(-1.45, Math.min(1.45, pitch));
+  } else if (pts.size === 2) {
+    const [a, b] = [...pts.values()]; const d = Math.hypot(a[0]-b[0], a[1]-b[1]);
+    if (pinch0) fov = Math.max(35, Math.min(105, fov0 * pinch0 / d));
+  }
+  touched();
+});
+const up = e => { pts.delete(e.pointerId); if (!pts.size) cv.classList.remove('drag'); pinch0 = 0; };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('wheel', e => { e.preventDefault(); fov = Math.max(35, Math.min(105, fov * Math.exp(e.deltaY * 0.001)));
+  touched(); }, {passive:false});
+addEventListener('keydown', e => {
+  const step = 0.08;
+  if (e.key === 'ArrowLeft') yaw -= step; else if (e.key === 'ArrowRight') yaw += step;
+  else if (e.key === 'ArrowUp') pitch = Math.min(1.45, pitch + step); else if (e.key === 'ArrowDown') pitch = Math.max(-1.45, pitch - step);
+  else if (e.key === 'PageDown' || e.key === 'n') show(want + 1); else if (e.key === 'PageUp' || e.key === 'p') show(want - 1);
+  else return;
+  touched();
+});
+
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  step(now);
+  if (spin && !pts.size && now - lastInput > 4000) yaw += 0.06 * dt;     // slow, and only when left alone
+  draw();
+  requestAnimationFrame(frame);
+}
+show(0);
+requestAnimationFrame(frame);
+setTimeout(() => document.getElementById('hint').classList.add('gone'), 9000);
+</script>
+</body>
+</html>

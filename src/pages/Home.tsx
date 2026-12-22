@@ -81,7 +81,6 @@ const TIDE_SCREENS = [
 const OTHER_WORK = [
   { href: '/design#trading-widget', name: 'Extended', what: 'A trading widget, designed and coded', role: 'Design + front-end, 2025' },
   { href: '/design#tide-ai', name: 'Tide AI', what: 'Internal AI search, used by about 350 people a day', role: 'PM, designer, front-end, 2025' },
-  { href: '/design#opaa', name: 'Opaa', what: 'Order and pay at the table, shipped in 2 weeks', role: 'I shipped the MVP in code, 2025' },
   { href: '/design#calliper', name: 'Calliper', what: 'Business data in plain English, later acquired', role: 'Designer, 2022-2023' },
   { href: '/design#insurify', name: 'Insurify', what: 'A clearer quote flow, with sales up 20%', role: 'Design Lead, 2021' }
 ];
@@ -175,10 +174,29 @@ function Home() {
         <section id="own" aria-labelledby="own-heading" className="w-full scroll-mt-16 bg-white py-16 sm:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <HandwrittenTitle id="own-heading">My own projects</HandwrittenTitle>
-            <div className="mt-10">
+            <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+              <CaseCard
+                href="/design#opaa"
+                label="Opaa"
+                title="Order and pay at the table"
+                summary="Scan a QR code, order, pay and leave, without waiting for a waiter. I designed it and wrote the code."
+                stat="2 weeks"
+                statLabel="from idea to working prototype"
+                image="/assets/opaa-card.webp"
+                cover
+              />
+              <CaseCard
+                href="/brestnik"
+                label="Brestnik · Real estate development"
+                title="From farmland to homes"
+                summary="I bought the land and I’m developing it: rezoning, constraints, site layouts, then floor plans."
+                stat="1,800 m²"
+                statLabel="of land near Plovdiv, Bulgaria"
+                image="/assets/brestnik/road.webp"
+                cover
+              />
               <CaseCard
                 href="https://naskoterziev.com/portfolio-health/"
-                wide
                 label="Concept"
                 title="Is my portfolio healthy?"
                 summary="One score for a whole investment portfolio, with suggestions on what to fix. A working prototype."
