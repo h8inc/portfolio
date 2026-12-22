@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Mail } from 'lucide-react';
 import { Footer } from '../components/Footer';
-import { LensHero } from '../components/LensHero';
 import figures from '../data/brestnik-figures.json';
 import { typography } from '../design/typography';
 import { buttonFontFamily, buttonStyles } from '../lib/button-styles';
@@ -177,33 +176,51 @@ const TOURS = [
   { id: 'map', name: '3D map' },
   { id: 'walk', name: '360° walk-around' }
 ] as const;
-const tourFrame = 'h-[70vh] max-h-[640px] min-h-[500px] w-full border-0 bg-[#111]';
+// A little shorter than the window, so there is always some page left to scroll with
+const tourFrame = 'h-[88svh] min-h-[560px] w-full border-0 bg-[#111]';
 
-/** The map opens on its own and stays loaded behind the walk-around, so switching back is instant. */
+/** Move the buttons inside the frame down, clear of the site menu that floats over it. */
+function clearMenu(tour: HTMLIFrameElement) {
+  const style = tour.contentDocument?.createElement('style');
+  if (!style) return;
+  style.textContent = '#top, #opt, .top { margin-top: 72px }';
+  tour.contentDocument?.head.append(style);
+}
+
+/** The map zooms on scroll once it has been dragged. At full width that would hold the page still, so only a pinch gets through. */
+function keepPageScrolling(map: HTMLIFrameElement) {
+  map.contentWindow?.addEventListener('wheel', (e) => !e.ctrlKey && e.stopPropagation(), { capture: true });
+}
+
+/** Edge to edge, starting under the site menu (68px is the room the site leaves for it). The map opens on its own and stays loaded behind the walk-around, so switching back is instant. */
 function Explore() {
   const [tour, setTour] = useState<(typeof TOURS)[number]['id']>('map');
   return (
-    <>
-      <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Choose how to look around">
-        {TOURS.map((x) => (
-          <button key={x.id} type="button" aria-pressed={x.id === tour} onClick={() => setTour(x.id)} className={pill(x.id === tour)}>
-            {x.name}
-          </button>
-        ))}
-      </div>
-      <div className={frame}>
-        <iframe src="/brestnik-map/?embed&lang=en" title="3D map of the homes and the area around them" allow="fullscreen" className={`${tourFrame} ${tour === 'map' ? 'block' : 'hidden'}`} />
-        {tour === 'walk' && <iframe src="/brestnik-tour/?embed" title="360° walk around the homes" allow="fullscreen" className={`block ${tourFrame}`} />}
-      </div>
-      {tour === 'map' && (
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#3F3A2F] text-pretty">
-          Fly in from central Plovdiv, walk the plot or look from the air. The white houses are planned by others, and some of the homes and building sites nearby are illustrative.{' '}
-          <a href="/brestnik-map/?lang=en" target="_blank" rel="noreferrer" className="font-medium text-[#130F25] underline">
-            Open it full screen
-          </a>
+    <section aria-label="Look around" className="-mt-[68px] w-full bg-white">
+      <iframe src="/brestnik-map/?embed&lang=en" title="3D map of the homes and the area around them" allow="fullscreen" onLoad={(e) => { clearMenu(e.currentTarget); keepPageScrolling(e.currentTarget); }} className={`${tourFrame} ${tour === 'map' ? 'block' : 'hidden'}`} />
+      {tour === 'walk' && <iframe src="/brestnik-tour/?embed" title="360° walk around the homes" allow="fullscreen" onLoad={(e) => clearMenu(e.currentTarget)} className={`block ${tourFrame}`} />}
+      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 pt-5 sm:px-6 md:flex-row md:items-start md:justify-between md:gap-10 lg:px-8">
+        <div className="flex shrink-0 flex-wrap gap-2 md:order-last" role="group" aria-label="Choose how to look around">
+          {TOURS.map((x) => (
+            <button key={x.id} type="button" aria-pressed={x.id === tour} onClick={() => setTour(x.id)} className={pill(x.id === tour)}>
+              {x.name}
+            </button>
+          ))}
+        </div>
+        <p className="max-w-2xl text-base leading-relaxed text-[#3F3A2F] text-pretty">
+          {tour === 'map' ? (
+            <>
+              Fly in from central Plovdiv, walk the plot or look from the air. The white houses are planned by others, and some of the homes and building sites nearby are illustrative.{' '}
+              <a href="/brestnik-map/?lang=en" target="_blank" rel="noreferrer" className="font-medium text-[#130F25] underline">
+                Open it full screen
+              </a>
+            </>
+          ) : (
+            'Stand in five spots around the homes and look in any direction.'
+          )}
         </p>
-      )}
-    </>
+      </div>
+    </section>
   );
 }
 
@@ -215,15 +232,10 @@ export default function Brestnik() {
   return (
     <>
       <main>
-        <LensHero title="From farmland to homes" intro="I bought the land and I’m the developer. This is the study: what can be built here, and what should be?" />
+        <h1 className="sr-only">From farmland to homes</h1>
+        <Explore />
 
-        <div className="w-full bg-white pt-8 sm:pt-12">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <Explore />
-          </div>
-        </div>
-
-        <Step n={1} title="An empty plot" text="1,800 m² of farmland near Plovdiv. Nobody can build on farmland, so I’m taking it through rezoning." tone="bg-white">
+        <Step n={1} title="An empty plot" text="I bought 1,800 m² of farmland near Plovdiv, and I’m the developer. Nobody can build on farmland, so I’m taking it through rezoning." tone="bg-white">
           <img src={`${IMG}/plot.svg`} width={886} height={390} loading="lazy" alt="The empty plot, 62.7 by 28.7 metres, next to a road" className={`h-auto w-full ${frame}`} />
         </Step>
 
