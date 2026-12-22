@@ -28,11 +28,12 @@ const LOOK = {
   title: 'Coffee in the garden.\nDinner on the roof.',
   note: 'Renders of the concept. The final design may change.',
   pictures: [
-    { img: 'view-street.webp', alt: 'The two buildings from the road on a spring evening: earth-coloured brick, a pale stone wall over the front doors, tall dark window frames, and peach blossom close to the camera' },
+    { img: 'view-street.webp', alt: 'The two buildings from the road on a spring evening: earth-coloured brick, a pale stone wall over the front doors, tall dark window frames, a clipped laurel hedge, and white cherry blossom close to the camera' },
     { img: 'view-roof.webp', alt: 'A stone table set for six on a roof terrace, under a planted pergola with string lights, with the village and the Rhodopes behind' },
-    { img: 'view-garden.webp', alt: 'Morning coffee on a stone terrace in a private garden with lavender and a hedge, looking out to orchards and the mountains' },
-    { img: 'view-dusk.webp', alt: 'The garden side at dusk, with lamps on beside the balconies and poppies in the field in front' },
-    { img: 'view-air.webp', alt: 'The two buildings from above with their roof gardens, among orchards in blossom, with the village and the mountains behind' }
+    { img: 'view-garden.webp', alt: 'Morning coffee on a stone terrace in a private garden with lavender and a laurel hedge, under a cherry tree in fruit, looking out to orchards and the mountains' },
+    { img: 'view-dusk.webp', alt: 'The garden side at dusk, with lamps on beside the balconies and poppies, St John’s wort and ryegrass in the field in front' },
+    { img: 'view-orchard.webp', alt: 'The balconies of the second building across a meadow of ryegrass and poppies, with a cherry tree in white blossom close to the camera' },
+    { img: 'view-air.webp', alt: 'The two buildings from above with their roof gardens, among cherry orchards in blossom and a flowering meadow, with the village and the mountains behind' }
   ]
 };
 
@@ -199,7 +200,7 @@ function keepPageScrolling(map: HTMLIFrameElement) {
 
 const credit = 'font-medium text-[#130F25] underline';
 
-/** Edge to edge, starting under the site menu (68px is the room the site leaves for it), and a little shorter than the window, so there is always some page left to scroll with. The map opens with the flight from Plovdiv; walking in it replaced the separate 360° tour. */
+/** Edge to edge, starting under the site menu (68px is the room the site leaves for it), and a little shorter than the window, so there is always some page left to scroll with. The map opens from the air; the flight from Plovdiv is on its button. Walking in it replaced the separate 360° tour. */
 function Explore() {
   return (
     <section aria-label="Look around" className="-mt-[68px] w-full bg-white">
@@ -264,7 +265,7 @@ export default function Brestnik() {
         <Step n={2} title={LOOK.title} wide tone="bg-[#FAF7F0]">
           <div className="grid gap-5 md:grid-cols-2">
             {LOOK.pictures.map((v, i) => (
-              <img key={v.img} src={`${IMG}/${v.img}`} width={1920} height={1080} loading="lazy" alt={v.alt} className={`aspect-video h-auto w-full object-cover ${i ? '' : 'md:col-span-2'} ${frame}`} />
+              <img key={v.img} src={`${IMG}/${v.img}`} width={1920} height={1080} loading="lazy" alt={v.alt} className={`aspect-video h-auto w-full object-cover ${i % (LOOK.pictures.length - 1) ? '' : 'md:col-span-2'} ${frame}`} />
             ))}
           </div>
           <p className="mt-5 text-sm text-[#5f5a4f]">{LOOK.note}</p>
@@ -360,8 +361,14 @@ export default function Brestnik() {
             <p className="mt-2">
               The white houses are planned by others, and some of the homes and building sites nearby are illustrative.{' '}
               Roads, places and city buildings: © <a href="https://www.openstreetmap.org/copyright" className={credit}>OpenStreetMap contributors</a>. Buildings around the plot: the public cadastre of АГКК. Terrain: Mapzen Terrain Tiles. Skies: Poly Haven, textures: ambientCG (CC0). Cars, simplified and repainted:{' '}
-              <a href="https://sketchfab.com/3d-models/d76ad5a0495443eda24a9052565ef9a8" className={credit}>Opel Astra</a> by comrade1280 and{' '}
-              <a href="https://sketchfab.com/3d-models/f946c79a2e534137a5ffd30aa0173566" className={credit}>VW Passat</a> by ANDREO12, <a href="https://creativecommons.org/licenses/by/4.0/" className={credit}>CC BY 4.0</a>.
+              <a href="https://sketchfab.com/3d-models/d76ad5a0495443eda24a9052565ef9a8" className={credit}>Opel Astra</a> by comrade1280,{' '}
+              <a href="https://sketchfab.com/3d-models/3e5e14fdb1f94f25a5b572caf518f55d" className={credit}>Peugeot 3008</a> by David_Holiday,{' '}
+              <a href="https://sketchfab.com/3d-models/f15205a444fb42f7a2ebf6765a36026a" className={credit}>Kia Sportage</a> by farhad.Guli,{' '}
+              <a href="https://sketchfab.com/3d-models/2f6aea1435bd4ad093146c019c8e0fb6" className={credit}>Audi A4 Avant</a> by Tomasoo and{' '}
+              <a href="https://sketchfab.com/3d-models/30bc2e09de66426bb67be72c95fa2476" className={credit}>Dacia Duster</a> by razor24,{' '}
+              <a href="https://creativecommons.org/licenses/by/4.0/" className={credit}>CC BY 4.0</a>. Cherry trees made from flowering twigs scanned by{' '}
+              <a href="https://sketchfab.com/3d-models/f5e6f5a985ea4fc2a14ee0b4b37572b5" className={credit}>ffishAsia and floraZia</a> (CC0) and bark from a{' '}
+              <a href="https://sketchfab.com/3d-models/3ce18e309be947ab936b10cd15a553ee" className={credit}>wild cherry trunk</a> by sebastianzander (CC BY 4.0); grass, dandelions and two trees by Poly Haven (CC0). The planting is illustrative, and everything is in flower at once.
             </p>
           </details>
         </div>

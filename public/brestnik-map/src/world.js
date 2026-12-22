@@ -45,15 +45,16 @@ export class World {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); g.setIndex(idx);
     const m = new THREE.MeshStandardMaterial({ roughness: 1 }), T = this.tex, gr = this.d.ground;
     m.onBeforeCompile = s => {
-      Object.assign(s.uniforms, { tG: { value: T.ground }, tN: { value: T.near }, tGr: { value: T.grass }, tSo: { value: T.soil }, g0: { value: new THREE.Vector4(x0, z0, gr[0] * gr[2], gr[1] * gr[2]) }, nh: { value: this.d.near } });
+      Object.assign(s.uniforms, { tG: { value: T.ground }, tN: { value: T.near }, tF: { value: T.field }, tR: { value: T.rye }, tSo: { value: T.soil }, g0: { value: new THREE.Vector4(x0, z0, gr[0] * gr[2], gr[1] * gr[2]) }, nh: { value: this.d.near } });
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = position;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; uniform sampler2D tG, tN, tGr, tSo; uniform vec4 g0; uniform float nh;').replace('#include <map_fragment>', `
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; uniform sampler2D tG, tN, tSo, tF, tR; uniform vec4 g0; uniform float nh;').replace('#include <map_fragment>', `
         vec2 w = vW.xz; vec3 mac = texture2D(tG, (w - g0.xy) / g0.zw).rgb; float e = max(abs(w.x), abs(w.y)) / nh;
-        mac = mix(texture2D(tN, w / (2. * nh) + .5).rgb, mac, smoothstep(.86, .98, e));
-        float dist = length(vViewPosition), gre = smoothstep(.98, 1.22, mac.g / max(mac.r, .001));
-        vec3 dg = mix(texture2D(tGr, w / 2.3).rgb, texture2D(tGr, (w.yx + w.xy * vec2(.3, -.3)) / 7.1).rgb, .45) / vec3(.085, .125, .035);
+        float dist = length(vViewPosition); mac = mix(texture2D(tN, w / (2. * nh) + .5, 2.4 * smoothstep(190., 60., dist)).rgb, mac, smoothstep(.86, .98, e)); float gre = smoothstep(.98, 1.22, mac.g / max(mac.r, .001));
+        // the meadow, photographed from above (twin_plants.py field): ryegrass everywhere, poppies, St John's wort and camomile in drifts; two turned layers so that no repeat shows
+        vec2 f1 = vec2(w.x, -w.y) / 6., f2 = vec2(w.y, w.x) / 6.7 + .37; float n1 = .5 + .5 * sin(w.x * .043 + 1.7 * sin(w.y * .031)) * sin(w.y * .052 + 2.1 * sin(w.x * .027)), n2 = smoothstep(.40, .60, .5 + .5 * sin(w.x * .19 + 2. * sin(w.y * .13)) * sin(w.y * .23 + 1.6 * sin(w.x * .11)));
+        vec3 dg = mix(mix(texture2D(tR, f1).rgb, texture2D(tR, f2).rgb, n2), mix(texture2D(tF, f1).rgb, texture2D(tF, f2).rgb, n2), smoothstep(.36, .66, n1)) / vec3(.0584, .0787, .0249);
         vec3 ds = mix(texture2D(tSo, w / 3.1).rgb, texture2D(tSo, w.yx / 11.3).rgb, .4) / .5;
-        diffuseColor.rgb = mac * .92 * mix(vec3(1.), clamp(mix(ds, dg, gre), .25, 2.2), .85 * smoothstep(420., 30., dist)) * (1. + .18 * (texture2D(tSo, w / 173.).g / .5 - 1.));`);
+        mac = mix(mac * .92, mix(mac, dot(mac, vec3(.3, .6, .1)) * vec3(.80, 1.06, .40), .62) * .66, gre); diffuseColor.rgb = min(mac * mix(vec3(1.), mix(clamp(ds, .25, 2.2), max(dg, .2) * mix(vec3(.50, .60, .52), vec3(1.), smoothstep(6., 48., dist)), gre), .92 * smoothstep(520., 60., dist)), vec3(.82)) * (1. + .18 * (texture2D(tSo, w / 173.).g / .5 - 1.));`);
     };
     const o = this.ground = new THREE.Mesh(g, m); o.receiveShadow = true; this.eng.scene.add(o);
   }
@@ -65,7 +66,11 @@ export class World {
       if (i < nx - 1 && j < nz - 1) { const k = j * nx + i; idx.push(k, k + nx, k + 1, k + 1, k + nx, k + nx + 1); }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(idx); g.computeVertexNormals();
-    const o = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })); o.frustumCulled = false; this.eng.far.add(o);
+    const hm = new THREE.MeshLambertMaterial({ vertexColors: true }), so = this.tex.soil; hm.onBeforeCompile = s => {               // woods and clearings on the slopes, instead of one smooth green
+      s.uniforms.tSo = { value: so }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vF;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvF = position;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vF; uniform sampler2D tSo;').replace('#include <color_fragment>', `#include <color_fragment>
+        vec2 q = vF.xz + vF.y * vec2(.7, -.5); float a = texture2D(tSo, q / 5200.).g, b = texture2D(tSo, q.yx / 1370.).g, c = texture2D(tSo, q / 310.).g, wd = smoothstep(.43, .55, a * .5 + b * .5); diffuseColor.rgb *= mix(vec3(1.34, 1.22, 1.05), vec3(.62, .70, .66), wd) * (.35 + .65 * c / .495);`); };
+    const o = new THREE.Mesh(g, hm); o.frustumCulled = false; this.eng.far.add(o);
   }
   roads() {
     const R = this.d.roads, near = new Map(), key = (x, z) => Math.floor(x / 14) + ',' + Math.floor(z / 14), lines = R.map(([c, q, one]) => { const o = []; for (let i = 0; i < q.length; i += 2) o.push([q[i], q[i + 1]]); return [c, dense(o, 6), one]; });

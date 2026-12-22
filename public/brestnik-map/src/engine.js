@@ -1,7 +1,7 @@
 // Renderer, sky, sun and the picture that comes out of it: HDR scene (4× MSAA) → contact shadows → glow → film curve.
 import * as THREE from 'three';
 
-export const U = { time: { value: 0 }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sun: { value: new THREE.Color() }, amb: { value: new THREE.Color() }, fog: { value: new THREE.Color() }, fogK: { value: 0.00007 } };
+export const U = { eve: { value: 0 }, time: { value: 0 }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sun: { value: new THREE.Color() }, amb: { value: new THREE.Color() }, fog: { value: new THREE.Color() }, fogK: { value: 0.00007 } };
 
 // aerial perspective for every material: distance haze, warmer towards the sun
 THREE.ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG
@@ -48,19 +48,19 @@ export class Engine {
   }
   buildPost() {
     const depthPars = `uniform sampler2D tD; uniform mat4 invP; uniform vec2 px; varying vec2 vUv;
-      vec3 vp(vec2 uv){ float d = texture2D(tD, uv).x; vec4 q = invP * vec4(vec3(uv, d) * 2. - 1., 1.); return q.xyz / q.w; }`;
+      vec3 vp(vec2 uv){ uv = (floor(uv / px) + .5) * px; float d = texture2D(tD, uv).x; vec4 q = invP * vec4(vec3(uv, d) * 2. - 1., 1.); return q.xyz / q.w; }`;
     this.ao = pass(`${depthPars} uniform float focal;
-      void main(){
-        float d0 = texture2D(tD, vUv).x; if (d0 > .99999) { gl_FragColor = vec4(1.); return; }
-        vec3 p = vp(vUv); float z = -p.z; if (z > 260.) { gl_FragColor = vec4(1.); return; }
-        vec3 l = p - vp(vUv - vec2(px.x, 0.)), r = vp(vUv + vec2(px.x, 0.)) - p, b = p - vp(vUv - vec2(0., px.y)), t = vp(vUv + vec2(0., px.y)) - p;
+      void main(){ vec2 U0 = vUv + px * .25;                          // half size: the middle of a pixel here is the border of two there
+        float d0 = texture2D(tD, U0).x; if (d0 > .99999) { gl_FragColor = vec4(1.); return; }
+        vec3 p = vp(U0); float z = -p.z; if (z > 260.) { gl_FragColor = vec4(1.); return; }
+        vec3 l = p - vp(U0 - vec2(px.x, 0.)), r = vp(U0 + vec2(px.x, 0.)) - p, b = p - vp(U0 - vec2(0., px.y)), t = vp(U0 + vec2(0., px.y)) - p;
         vec3 n = normalize(cross(abs(l.z) < abs(r.z) ? l : r, abs(b.z) < abs(t.z) ? b : t));
         float a0 = 6.2831 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
         float sum = 0.;
         for (int i = 0; i < 16; i++) {
           float fi = (float(i) + .5) / 16., R = (i % 2 == 0) ? .45 : 2.4, a = a0 + float(i) * 2.399963;
           float rad = min(R * sqrt(fi) * focal / z, .18);
-          vec2 u = vUv + vec2(cos(a) * px.x / px.y, sin(a)) * rad; if (u.x < 0. || u.y < 0. || u.x > 1. || u.y > 1.) continue;
+          vec2 u = U0 + vec2(cos(a) * px.x / px.y, sin(a)) * rad; if (u.x < 0. || u.y < 0. || u.x > 1. || u.y > 1.) continue;
           vec3 v = vp(u) - p; float vv = dot(v, v), vn = dot(v, n) - .012 - z * .0009;
           float f = max(R * R - vv, 0.) / (R * R);
           sum += f * f * max(vn, 0.) / (vv + .02) * R * .55;
