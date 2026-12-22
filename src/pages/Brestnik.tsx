@@ -13,15 +13,13 @@ const INVEST_URL = 'mailto:hello@atanasterziev.com?subject=Investing%20in%20Bres
 const frame = 'overflow-hidden rounded-[1.75rem] border-[3px] border-black bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]';
 
 /** One step of the study: a line or two of text, then the drawing. */
-function Step({ n, title, text, wide = false, tone, action, children }: {
+function Step({ n, title, text, wide = false, tone, children }: {
   n: number;
   title: string;
   text: string;
   /** Drawing under the text at full width, for detailed drawings */
   wide?: boolean;
   tone: 'bg-white' | 'bg-[#FAF7F0]';
-  /** Shown right under the text */
-  action?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -35,7 +33,6 @@ function Step({ n, title, text, wide = false, tone, action, children }: {
             {title}
           </h2>
           <p className="mt-3 text-base leading-relaxed text-[#3F3A2F] text-pretty sm:text-lg">{text}</p>
-          {action}
         </div>
         {children}
       </div>
@@ -168,12 +165,6 @@ const VIEWS = [
   { img: 'view-roof.webp', alt: 'Evening on a roof terrace, with a table under a planted timber pergola and the hills behind', label: 'Roof terrace' }
 ];
 
-const STAGES = [
-  { name: 'Land', state: 'Bought' },
-  { name: 'Rezoning', state: 'In progress' },
-  { name: 'Layout', state: 'Latest version: 12 homes' },
-  { name: 'Build', state: 'Next' }
-];
 
 /** Move the buttons inside the map down, clear of the site menu that floats over it. On a small screen they sit at the bottom instead. */
 function clearMenu(map: HTMLIFrameElement) {
@@ -195,22 +186,6 @@ function Explore() {
   return (
     <section aria-label="Look around" className="-mt-[68px] w-full bg-white">
       <iframe src="/brestnik-map/?embed&lang=en" title="3D map of the homes and the area around them" allow="fullscreen" onLoad={(e) => { clearMenu(e.currentTarget); keepPageScrolling(e.currentTarget); }} className="block h-[88svh] min-h-[560px] w-full border-0 bg-[#111]" />
-      <div className="mx-auto max-w-6xl px-4 pt-5 sm:px-6 lg:px-8">
-        <p className="max-w-2xl text-base leading-relaxed text-[#3F3A2F] text-pretty">
-          Fly in from central Plovdiv, then walk the plot: tap where you want to go, drag to look around. The white houses are planned by others, and some of the homes and building sites nearby are illustrative.{' '}
-          <a href="/brestnik-map/?lang=en" target="_blank" rel="noreferrer" className={credit}>
-            Open it full screen
-          </a>
-        </p>
-        <details className="mt-3 max-w-2xl text-sm leading-relaxed text-[#3F3A2F]">
-          <summary className="w-fit cursor-pointer underline">Map credits</summary>
-          <p className="mt-2">
-            Roads, places and city buildings: © <a href="https://www.openstreetmap.org/copyright" className={credit}>OpenStreetMap contributors</a>. Buildings around the plot: the public cadastre of АГКК. Terrain: Mapzen Terrain Tiles. Skies: Poly Haven, textures: ambientCG (CC0). Cars, simplified and repainted:{' '}
-            <a href="https://sketchfab.com/3d-models/d76ad5a0495443eda24a9052565ef9a8" className={credit}>Opel Astra</a> by comrade1280 and{' '}
-            <a href="https://sketchfab.com/3d-models/f946c79a2e534137a5ffd30aa0173566" className={credit}>VW Passat</a> by ANDREO12, <a href="https://creativecommons.org/licenses/by/4.0/" className={credit}>CC BY 4.0</a>.
-          </p>
-        </details>
-      </div>
     </section>
   );
 }
@@ -224,16 +199,22 @@ function InvestButton({ where }: { where: 'top' | 'bottom' }) {
   );
 }
 
-/** Short version of the invitation at the bottom of the page. */
-function InvestPrompt() {
+/** Right under the map: where the project is, and the ask. */
+function InvestStrip() {
   return (
-    <div className="mt-7">
-      <h3 className="text-xl font-bold text-[#130F25] sm:text-2xl" style={headFont}>
-        Want to build this with me?
-      </h3>
-      <p className="mt-2 text-base leading-relaxed text-[#3F3A2F] text-pretty sm:text-lg">I’m looking for investors.</p>
-      <InvestButton where="top" />
-    </div>
+    <section aria-labelledby="invest-top" className="w-full bg-[#FAF7F0] py-10 sm:py-14">
+      <div className="mx-auto flex max-w-6xl flex-col items-start gap-x-10 gap-y-2 px-4 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+        <div>
+          <h2 id="invest-top" className={`${typography.h2.className} text-balance`} style={typography.h2.style}>
+            Want to build this with me?
+          </h2>
+          <p className="mt-3 text-base leading-relaxed text-[#3F3A2F] text-pretty sm:text-lg">Land bought. Rezoning in progress. 12 homes next.</p>
+        </div>
+        <div className="shrink-0">
+          <InvestButton where="top" />
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -247,33 +228,21 @@ export default function Brestnik() {
       <main>
         <h1 className="sr-only">From farmland to homes</h1>
         <Explore />
+        <InvestStrip />
 
-        <Step n={1} title="Where it stands" text="I bought the land and I’m the developer. I’m working on the 12 homes while the rezoning runs. None of these layouts is an approved project yet." tone="bg-[#FAF7F0]" action={<InvestPrompt />}>
-          <ol className={`divide-y-2 divide-black/10 px-5 sm:px-7 ${frame}`}>
-            {STAGES.map((s) => (
-              <li key={s.name} className="flex items-baseline justify-between gap-4 py-4 sm:py-5">
-                <span className="text-lg font-bold text-[#130F25]" style={headFont}>
-                  {s.name}
-                </span>
-                <span className="text-base text-[#3F3A2F]">{s.state}</span>
-              </li>
-            ))}
-          </ol>
-        </Step>
-
-        <Step n={2} title="An empty plot" text="1,800 m² of farmland near Plovdiv. Nobody can build on farmland, so I’m taking it through rezoning." tone="bg-white">
+        <Step n={1} title="An empty plot" text="1,800 m² of farmland near Plovdiv. Nobody can build on farmland, so I’m taking it through rezoning." tone="bg-white">
           <img src={`${IMG}/plot.svg`} width={886} height={390} loading="lazy" alt="The empty plot, 62.7 by 28.7 metres, next to a road" className={`h-auto w-full ${frame}`} />
         </Step>
 
-        <Step n={3} title="What the rules leave" text="Take away the strip for the road, the distances to the neighbours and a lane to drive in on. What’s left is where homes can go. At least 40% of the plot also has to stay green." tone="bg-[#FAF7F0]">
+        <Step n={2} title="What the rules leave" text="Take away the strip for the road, the distances to the neighbours and a lane to drive in on. What’s left is where homes can go. At least 40% of the plot also has to stay green." tone="bg-[#FAF7F0]">
           <img src={`${IMG}/limits.svg`} width={886} height={390} loading="lazy" alt="The same plot with the road strip, boundary distances and lane marked, leaving one area to build in" className={`h-auto w-full ${frame}`} />
         </Step>
 
-        <Step n={4} title="Where the sun falls" text="This is the latest version, with a block in front and a building behind. The gap between them lets the sun reach the homes at the back, and from midday on it comes in from the garden side." wide tone="bg-white">
+        <Step n={3} title="Where the sun falls" text="This is the latest version, with a block in front and a building behind. The gap between them lets the sun reach the homes at the back, and from midday on it comes in from the garden side." wide tone="bg-white">
           <Drawing img="sun.svg" width={1707} height={1093} alt="Sun and shade around the two buildings of the latest version at 9:00, 13:00 and 17:00 in December, March and June. At 13:00 the garden side is in the sun on all three dates, and at 17:00 it is in the sun in March and June." />
         </Step>
 
-        <Step n={5} title="Same plot, nine answers" text="This is the latest version. Pick any other layout to see what I tried before it, and its numbers." wide tone="bg-[#FAF7F0]">
+        <Step n={4} title="Same plot, nine answers" text="This is the latest version. Pick any other layout to see what I tried before it, and its numbers." wide tone="bg-[#FAF7F0]">
           <LayoutPicker />
           <h3 className="mt-12 text-xl font-bold text-[#130F25] sm:text-2xl" style={headFont}>
             In the latest version, every home has a garden or a roof
@@ -284,7 +253,7 @@ export default function Brestnik() {
           <Drawing img="gardens.svg" width={1522} height={704} alt="The plot from above with 12 private outdoor spaces: four gardens around each building, and two terraces on each roof." />
         </Step>
 
-        <Step n={6} title="Down to the rooms" text="A layout only works if the homes do. First the back building of the latest version, with every living room on the garden side. Then the apartments in the front block, and the 8.4 m house I started with." wide tone="bg-white">
+        <Step n={5} title="Down to the rooms" text="A layout only works if the homes do. First the back building of the latest version, with every living room on the garden side. Then the apartments in the front block, and the 8.4 m house I started with." wide tone="bg-white">
           <BackBuilding />
           <h3 className="mb-4 mt-12 text-xl font-bold text-[#130F25] sm:text-2xl" style={headFont}>
             The front block
@@ -306,7 +275,7 @@ export default function Brestnik() {
           </div>
         </Step>
 
-        <Step n={7} title="What the plot can hold" text="The zone I’m applying for allows up to about 2,080 m² of built area here. This is how much of it each layout uses, and how much is left inside the homes." wide tone="bg-[#FAF7F0]">
+        <Step n={6} title="What the plot can hold" text="The zone I’m applying for allows up to about 2,080 m² of built area here. This is how much of it each layout uses, and how much is left inside the homes." wide tone="bg-[#FAF7F0]">
           <div className={frame}>
             <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="All layouts compared, scrolls sideways on a small screen">
               <table className="w-full min-w-[760px] text-left text-base text-[#3F3A2F]">
@@ -338,7 +307,7 @@ export default function Brestnik() {
             </div>
           </div>
           <p className="mt-5 max-w-3xl text-sm leading-relaxed text-[#5f5a4f]">
-            Measured from my own plans, December 2026. Net area is the floor space inside the homes, without walls, terraces and gardens. “Per home” is an average.
+            Measured from my own plans, December 2026. Net area is the floor space inside the homes, without walls, terraces and gardens. “Per home” is an average. None of these layouts is an approved project yet.
           </p>
         </Step>
 
@@ -353,6 +322,17 @@ export default function Brestnik() {
             <InvestButton where="bottom" />
           </div>
         </section>
+        <div className="w-full bg-white">
+          <details className="mx-auto max-w-2xl px-4 pb-8 text-sm leading-relaxed text-[#3F3A2F]">
+            <summary className="w-fit cursor-pointer underline">Map credits</summary>
+            <p className="mt-2">
+              The white houses are planned by others, and some of the homes and building sites nearby are illustrative.{' '}
+              Roads, places and city buildings: © <a href="https://www.openstreetmap.org/copyright" className={credit}>OpenStreetMap contributors</a>. Buildings around the plot: the public cadastre of АГКК. Terrain: Mapzen Terrain Tiles. Skies: Poly Haven, textures: ambientCG (CC0). Cars, simplified and repainted:{' '}
+              <a href="https://sketchfab.com/3d-models/d76ad5a0495443eda24a9052565ef9a8" className={credit}>Opel Astra</a> by comrade1280 and{' '}
+              <a href="https://sketchfab.com/3d-models/f946c79a2e534137a5ffd30aa0173566" className={credit}>VW Passat</a> by ANDREO12, <a href="https://creativecommons.org/licenses/by/4.0/" className={credit}>CC BY 4.0</a>.
+            </p>
+          </details>
+        </div>
       </main>
       <Footer backgroundClass="bg-white" />
     </>
