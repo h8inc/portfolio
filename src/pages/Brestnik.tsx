@@ -131,8 +131,8 @@ function LayoutPicker() {
 }
 
 const FLOORS = [
-  { id: 'ground', name: 'Ground floor', note: 'Two apartments with three bedrooms each, open to their gardens. The door next to theirs is for the top apartment, which has the stairs inside.' },
-  { id: 'middle', name: 'Middle floor', note: 'Three bedrooms, with the living room on the garden side. Its stairs are outside, so the way in goes through the apartment’s own garden. I’m still researching how well outside stairs would work here.' },
+  { id: 'ground', name: 'Ground floor', note: 'Two apartments with three bedrooms each, open to their gardens. The door next to theirs leads up to the top apartment. The middle one comes in from the side, through its own garden, to a small entrance, a store and its stairs.' },
+  { id: 'middle', name: 'Middle floor', note: 'Three bedrooms, with the living room on the garden side. Its stairs come up inside, from the door in its own garden. They were outside at first, but building rules don’t allow that as the only way in.' },
   { id: 'top', name: 'Top floor', note: 'Three bedrooms again, a long store, and a second flight of stairs up to the roof.' },
   { id: 'roof', name: 'Roof', note: 'Each top apartment has its own terrace, with its own stairs.' }
 ] as const;
@@ -270,7 +270,7 @@ export default function Brestnik() {
             In the latest version, every home has a garden or a roof
           </h3>
           <p className="mb-6 mt-2 max-w-2xl text-base leading-relaxed text-[#3F3A2F] text-pretty sm:text-lg">
-            Each one is at least 50 m² and belongs to one home only. Ground and middle floor apartments have a garden. In the back building, the middle ones go in through theirs, up their own outside stairs. Top floor apartments have the roof.
+            Each one is at least 50 m² and belongs to one home only. Ground and middle floor apartments have a garden. In the back building, the middle ones go in through theirs, to their own stairs inside. Top floor apartments have the roof.
           </p>
           <Drawing img="gardens.svg" width={1522} height={704} alt="The plot from above with 12 private outdoor spaces: four gardens around each building, and two terraces on each roof." />
         </Step>

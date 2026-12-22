@@ -2,8 +2,8 @@
 
 The front block, the turning head and the size of the back building come from the source project (scripts/turn_28_20.py,
 variant Б: two narrow sections with private stairs). That variant left one apartment without a garden and had 10 parking
-places for 12 homes. Here the second section is mirrored, so its middle-floor door is next to the garden at the far end,
-and two more places fit in front of the building. The rooms are drawn here. Every number is checked below before anything is drawn.
+places for 12 homes. Here the second section is mirrored, so each middle flat has a door from its own garden, with its
+stairs inside the building, and two more places fit in front of it. The rooms are drawn here. Every number is checked below before anything is drawn.
 """
 import os
 import re
@@ -22,16 +22,19 @@ b2, bk = t.b2, t.bk
 L, W, F0, F1 = t.L, t.W, 8.95, 24.95                    # the plot, and the front block along it
 U0, SW, D = tp.U3, nw.W, nw.D                           # 13.86 m from the front block; two sections of 8.32 × 14.00
 UM, U1, Y0 = U0 + SW, U0 + 2 * SW, 11.10                # 1.6 m between the turning head and the front doors
-Y1, SPLIT = Y0 + D, Y0 + 12.30                          # the side gardens change hands here, past the outside stairs
+Y1, SPLIT = Y0 + D, Y0 + 12.30                          # the side gardens change hands here, past the middle flats' doors
 BAYS = t.lane_bays() + [tp.FRONT_BAY] + tp.GAP_BAYS + [(40.35, t.BAND, 46.35, t.BAND + t.PAR_W)]
 PATHS = [(39.15, t.BAND, 40.35, Y0), (40.35, 9.6, U0 + 4.4, Y0), (46.45, t.BAND, 47.65, Y0), (47.65, 9.7, U1, Y0)]
 PA, PB, PE, PT, PF, PN, PG = nw.PA, nw.PB, nw.PE, nw.PT, nw.PF, nw.PN, nw.PG      # the two stair bands, as in the source
 XH, XS, XL, X6 = 2.85, nw.XS, nw.XL, 6.55             # XH: the ground-floor hall ends here, 1.32 m wide
 YF, YC, YM = nw.YF, nw.YC, nw.YM                        # bedrooms | hallway | bathroom | living
 YS, YR = nw.PL + nw.PV, 6.70                            # the store ends here; the flight to the roof starts here
-OUT_W, OUT_TOP, OUT_END = 1.10, 11.30, 12.30            # the middle flat's outside stairs: width, top step, end of the landing
-OUT_FOOT = OUT_TOP - PN * PG                            # its only stairs: from its own garden up along the side wall
-WALKS = [(U0 - OUT_W, 9.6, U0, Y0 + OUT_FOOT), (U0, 9.6, 39.15, Y0), (U1, 9.7, U1 + OUT_W, Y0 + OUT_FOOT)]      # from the lane to those stairs
+# the middle flat's own stairs, in the inner band: in from its garden at the side, up towards the lane, out in its hallway
+SX, TOP, FOOT = (1.60, 2.60), YC, YC + PN * PG          # the flight, its top and its first step
+GX, XV, YU, YT = 2.725, 1.54, 7.05, 8.40                # stairs | ground flat; store | stairs; utility | store | entrance
+YV, WELL = FOOT + 1.125, FOOT - nw.PV + .06             # entrance | ground-floor living; end of the stair opening upstairs
+DOOR, WALK = FOOT + .40, 1.20                           # the middle flat's front door in the side wall; the path to it
+WALKS = [(U0 - WALK, 9.6, U0, Y0 + DOOR + .6), (U0, 9.6, 39.15, Y0), (U1, 9.7, U1 + WALK, Y0 + DOOR + .6)]      # from the lane to those doors
 LEVEL = {'ground': '#7DBB5B', 'middle': '#EBC53A', 'top': '#C78BD6'}
 TINT = {'ground': '#e0edd0', 'middle': '#f7efcb', 'top': '#efdfee'}
 HOME = {1: 'ground', 2: 'middle', 3: 'top'}
@@ -55,7 +58,8 @@ def flat(level):
     lv = 'Living, kitchen, dining'
     rooms = [
         Room('Hallway', {1: XH, 2: PA, 3: PB}[level], X6, YF, YC, (O if level == 1 else DW, I, I, O), 'circ', h, label=False),
-        Room('Hallway', {1: XH, 2: PB, 3: PB}[level], XS, YC, YM, (DW if level == 3 else I, I, O, O), 'circ', h, label=False),
+        *([Room('Hallway', XH, XS, YC, PE, (O, I, O, O), 'circ', h, label=False), Room('Hallway', GX, XS, PE, YM, (DW, I, O, O), 'circ', h, label=False)] if level == 1
+          else [Room('Hallway', PB, XS, YC, YM, (DW if level == 3 else O, I, O, O), 'circ', h, label=False)]),
         Room('Laundry', X6, SW, YF, YC, (I, P, I, I), 'wet', h, at=((X6 + SW) / 2 - .1, YF + .3)),
         Room('Bathroom', XS, SW, YC, YM, (I, P, I, I), 'wet', h, at=(6.75, 6.6)),
         Room('Main bedroom', XL, SW, YM, D, (I, P, I, E), 'dry', h, at=((XL + SW) / 2, D - 1.2)),
@@ -65,8 +69,10 @@ def flat(level):
     furniture = [('bed', SW - 2.35, 9.9, SW - .3, 11.5, 'r'), ('wardrobe', 6.1, YM + .12, SW - .3, YM + .72),
                  ('tub', SW - .97, YC + .1, SW - .3, YM - .1), ('wc', 5.8, YC + .08, 6.2, YC + .68, 't'), ('basin', 6.5, YC + .08, 7.05, YC + .5),
                  ('washer', SW - .9, YF + .5, SW - .3, YF + 1.1),
-                 ('counter', XL - .68, 8.75, XL - .08, 11.35, 'fridge@0.1,sink@0.45,hob@0.78'), ('table', 1.9, 8.6, 3.4, 9.5, '2')]
-    stairs, rails = [], []
+                 ('counter', GX + .20, 7.55, GX + .80, YV - .2, 'fridge@0.06,sink@0.45,hob@0.78') if level == 1 else
+                 ('counter', XL - .68, *{2: (9.0,), 3: (8.75,)}[level], XL - .08, {2: 11.2, 3: 11.35}[level], 'fridge@0.1,sink@0.45,hob@0.78'),
+                 ('table', *{1: (3.45, 11.65, 4.75, 12.45), 2: (1.95, 9.55, 3.35, 10.4), 3: (1.9, 8.6, 3.4, 9.5)}[level], '2')]
+    stairs, rails, over = [], [], []
     x3 = {1: XH, 2: PA, 3: PB}[level]
     rooms += [Room('Bedroom 3', x3, XS, 0, YF, (I if level == 1 else DW, I, E, I), 'dry', h, at=(3.65, {1: 1.2, 2: 2.75, 3: 2.55}[level])),
               Room('Bedroom 2', XS, SW, 0, YF, (I, P, E, I), 'dry', h, at=(6.3, 1.3))]
@@ -78,38 +84,53 @@ def flat(level):
             Room('Stairs', 0, PA, 0, PE, (E, I, E, DW), 'circ', 'top', at=(PA / 2 + .08, 3.9)),
             Room('Hall', PA, XH, 0, YF, (I, I, E, O), 'circ', h, at=((PA + XH) / 2, 2.4)),
             Room('Hallway', PA, XH, YF, PE, (I, O, O, I), 'circ', h, label=False),
-            Room('Utility', 0, XH, PE, YM, (E, I, DW, I), 'wet', h),
-            Room(lv, 0, XL, YM, D, (E, I, O, E), 'dry', h, at=(XL / 2 + .3, D - 1.2)),
+            Room('Utility', 0, GX, PE, YU, (E, DW, DW, DW), 'wet', h, at=(.95, 6.42)),
+            Room(lv, GX, XL, YM, YV, (DW, I, O, O), 'dry', h, label=False),
+            Room(lv, GX, XL, YV, YV + .125, (O, I, O, O), 'dry', h, label=False),
+            Room('', 0, GX, YV, YV + .125, (O, O, O, O), 'void', '', label=False),        # the rest of the wall behind the entrance
+            Room(lv, 0, XL, YV + .125, D, (E, I, O, E), 'dry', h, at=(2.55, D - .75)),
+            Room('Store', 0, XV, YU, YT, (E, I, DW, I), 'dry', 'middle', at=(.9, 7.45)),
+            Room('Stairs', XV, GX, YU, YT, (I, DW, DW, O), 'circ', 'middle', label=False),
+            Room('Stairs', XV, GX, YT, FOOT, (O, DW, O, O), 'circ', 'middle', label=False),
+            Room('Entrance', 0, XV, YT, FOOT, (E, O, I, O), 'circ', 'middle', at=(.93, 9.3)),
+            Room('Entrance', 0, GX, FOOT, YV, (E, DW, O, DW), 'circ', 'middle', label=False),
         ]
         doors += [Door(sum(nw.FA) / 2, .15, 1.0, 'h', .3, 1, -1), Door((PA + XH) / 2, .15, 1.0, 'h', .3, 1, -1),
-                  Door(XH, 6.7, .7, 'v', .12, -1, -1), Door(2.4, D - .15, 2.4, 'h', .3, 1, -1, leaf=False)]
-        windows += [Window(.15, 13.0, 1.3, 'v')]
+                  Door(GX, 6.42, .7, 'v', .25, -1, 1), Door(2.6, D - .15, 2.4, 'h', .3, 1, -1, leaf=False),
+                  Door(.15, DOOR, 1.0, 'v', .3, 1, 1), Door(.9, YT, .7, 'h', .12, -1, -1)]       # the middle flat's front door, and its store
+        windows += [Window(.15, 13.0, 1.3, 'v'), Window(.15, (YT + DOOR - .49) / 2, DOOR - .67 - YT, 'v')]
         furniture += [('wardrobe', XH + .1, 1.75, XH + .7, 3.1), ('bed', 4.45, .5, 5.4, 2.5, 't'),
-                      ('sofa', .35, 10.0, 1.25, 12.0, 'l'), ('coffee', 1.75, 10.5, 2.35, 11.5)]
-        stairs = [Stair(*nw.FA, PF, PN, 1, PG, cut=True, label='to top')]
+                      ('sofa', .35, 11.35, 1.25, 13.35, 'l'), ('coffee', 1.65, 11.8, 2.2, 12.8)]
+        stairs = [Stair(*nw.FA, PF, PN, 1, PG, cut=True, label='to top'), Stair(*SX, FOOT, 10, -1, PG, cut=True, label='')]
+        rails = [(SX[0] - .03, YT + .1, SX[0] - .03, FOOT)]
+        over = [(SX[0], PE + .13, SX[1], YU - .13, '')]                                   # the flight over the utility room
     else:
-        rooms += [
-            Room(lv, PA, XL, YM, D, (O, I, O, E), 'dry', h, at=(2.5, D - .9)),
-            Room('Hall' if level == 2 else lv, 0, PA, PT, D, (E, O, DW if level == 2 else O, E), 'dry', h, label=level == 2, at=(PA / 2 + .1, D - .75)),
-        ]
-        windows += [Window(3.2, D - .15, 2.8, 'h'), Window(.15, 13.0, 1.1, 'v') if level == 2 else Window(.15, 12.5, 2.0, 'v')]
+        rooms.append(Room(lv, 0, PA, PT, D, (E, O, DW if level == 2 else O, E), 'dry', h, label=False))
+        windows += [Window(3.2, D - .15, 2.8, 'h'), Window(.15, 12.5, 2.0, 'v')]
         furniture += [('sofa', XL - .98, 11.7, XL - .08, 13.6, 'r'), ('coffee', 3.3, 11.9, 3.8, 12.7)]
         if level == 2:
             rooms += [Room('Stairs', 0, PA, 0, PT, (E, DW, E, DW), 'circ', 'top', at=(PA / 2 + .08, 9.0)),
-                      Room('Store', PA, PB, YC, YM, (DW, I, I, I), 'dry', h)]
-            stairs = [Stair(*nw.FA, nw.PL, PN, 1, PG, label=''), Stair(*nw.FA, PF, PN, 1, PG, label='')]
-            doors += [Door(.15, 11.8, .9, 'v', .3, 1, -1), Door(PB, 6.4, .7, 'v', .12, -1, -1)]       # its front door, up the outside stairs
+                      Room('Stairs', PA, PB, YC, YM, (DW, O, O, O), 'circ', h, at=(sum(SX) / 2, 6.9)),
+                      Room('Stairs', PA, PB, YM, WELL, (DW, I, O, I), 'circ', h, label=False),
+                      Room(lv, PB, XL, YM, WELL, (I, I, O, O), 'dry', h, label=False),
+                      Room(lv, PB, XL, WELL, WELL + .1, (O, I, O, O), 'dry', h, label=False),
+                      Room(lv, PA, PB, WELL, WELL + .1, (DW, O, I, O), 'dry', h, label=False),      # beside the wall at the end of the stair opening
+                      Room(lv, PA, XL, WELL + .1, PT, (DW, I, O, O), 'dry', h, label=False),
+                      Room(lv, PA, XL, PT, D, (O, I, O, E), 'dry', h, at=(2.5, D - .9))]
+            stairs = [Stair(*nw.FA, nw.PL, PN, 1, PG, label=''), Stair(*nw.FA, PF, PN, 1, PG, label=''), Stair(*SX, TOP + 13 * PG, 13, -1, PG, label='')]
+            rails = [(PB, YC + .02, PB, YM)]
             furniture += [('bed', 1.6, .55, 3.6, 2.15, 'l'), ('wardrobe', 4.8, .9, 5.4, 2.9)]
         else:
             furniture.append(('bed', 4.45, .5, 5.4, 2.5, 't'))
-            rooms += [Room('Store', 0, PA, 0, YS, (E, I, E, I), 'dry', h, at=(PA / 2 + .08, 3.0)),
+            rooms += [Room(lv, PA, XL, YM, D, (O, I, O, E), 'dry', h, at=(2.5, D - .9)),
+                      Room('Store', 0, PA, 0, YS, (E, I, E, I), 'dry', h, at=(PA / 2 + .08, 3.0)),
                       Room('Wardrobe', PA, PB, 0, YR - PN * PG - .06, (I, DW, E, I), 'dry', h),
                       Room('Stairs', PA, PB, YR - PN * PG - .06, YM, (I, DW, I, O), 'circ', h, at=((PA + PB) / 2, 4.4)),
                       Room('Stairs', 0, PA, YS, PT, (E, O, I, O), 'circ', h, at=(PA / 2 + .08, 9.0))]
             doors += [Door(PB, 1.1, .8, 'v', .25, -1, -1), Door(PA, 7.03, .66, 'v', .12, -1, 1)]
             stairs = [Stair(*nw.FA, YS + .06, 13, 1, PG, label=''), Stair(*nw.FB, YR, PN, -1, PG, label='')]
             rails = [(PA, YS, PA, PT)]
-    return Plan('', '', SW, D, rooms, doors, windows, stairs, furniture, dims_x=[0, PA, PB, XS, SW], dims_y=[], rails=rails)
+    return Plan('', '', SW, D, rooms, doors, windows, stairs, furniture, dims_x=[0, PA, PB, XS, SW], dims_y=[], rails=rails, over=over)
 
 
 def terrace():
@@ -162,7 +183,7 @@ def figures():
     net = 2 * sum(r.area for p in plans()[:3] for r in p.rooms if r.name != 'Stairs' and r.kind != 'void')
     head = t.hammer_area()[1]
     v = replace(t.VARIANTS['b'], n=0)                     # the front block's own paths and terraces, as the source counts them
-    paved = t.rect_area(t.paved(v)) + t.rect_area(t.terraces(v)) + b2.STONE * (F0 + t.SIDE_DOOR + .55) + size(PATHS + WALKS) + 2 * 4.2 * 2 + 2 * OUT_W * (OUT_END - OUT_FOOT)
+    paved = t.rect_area(t.paved(v)) + t.rect_area(t.terraces(v)) + b2.STONE * (F0 + t.SIDE_DOOR + .55) + size(PATHS + WALKS) + 2 * 4.2 * 2
     green = t.UPI - 2 * bk.W * bk.D - 2 * SW * D - L * t.LANE - head - .4 * size(BAYS) - paved
     return {'homes': 12, 'gross': round(front + back), 'back_net': net, 'green': round(green / t.UPI * 100, 1), 'parking': len(BAYS)}
 
@@ -189,12 +210,15 @@ def check():
         assert not any(q[0] < u < q[2] and q[1] < y < q[3] for u, y in head), ('path in the turning head', q)
     for p in plans()[:3]:
         check_flat(p)
-    # the outside stairs stay above the middle flat's own garden, from the landing to the last step
-    for (_, rs, _), a in ((ON_GROUND[4], U0 - OUT_W), (ON_GROUND[6], U1)):
-        assert any(q[0] <= a + .01 and q[2] >= a + OUT_W - .01 and q[1] <= Y0 + OUT_FOOT - 1 and q[3] >= Y0 + OUT_END - .01 for q in rs), 'outside stairs over another garden'
-    # no window of a ground-floor home looks straight into a middle-floor garden at the side
+    # the middle flat's stairs: slope, landings, entrance width and headroom under the edge of the floor above
+    rise = 3.0 / (PN + 1)
+    assert PG / rise >= 1.5 and YV - .125 - FOOT >= SX[1] - SX[0] >= .9 and TOP - YF - .06 >= SX[1] - SX[0] and SX[0] - .30 >= 1.3 - .001
+    assert 2.7 - int((FOOT - WELL + .06) / PG + 1e-6) * rise >= 2.1
+    # doors and windows in the side wall open onto the garden of their own flat
     g = plans()[0]
-    assert all(v.y - v.width / 2 >= SPLIT - Y0 for v in g.windows if v.axis == 'v'), 'window on the wrong garden'
+    for o in [o for o in g.doors + g.windows if o.axis == 'v' and o.x == .15]:
+        home = next(r.home for r in g.rooms if r.clear[0] - .01 <= .31 <= r.clear[2] and r.clear[1] <= o.y <= r.clear[3])
+        assert o.y + o.width / 2 <= SPLIT - Y0 if home == 'middle' else o.y - o.width / 2 >= SPLIT - Y0, ('door or window on the wrong garden', o)
 
 
 def english(svg):
@@ -207,13 +231,9 @@ X, Y = (lambda u: t.OX + t.SC * u), (lambda y: t.OY + t.SC * y)
 _text = lambda x, y, s, z=17, w=700, c='#130F25', extra='': f'<text x="{x:.1f}" y="{y:.1f}" font-size="{z}" font-weight="{w}" fill="{c}" text-anchor="middle"{extra}>{s}</text>'
 
 
-def outside(px, py, sc, x):
-    """The outside stairs from the garden to the middle flat, seen from above. x: their left edge."""
-    w = OUT_W * sc
-    o = f'<rect x="{px(x):.1f}" y="{py(OUT_FOOT):.1f}" width="{w:.1f}" height="{(OUT_END - OUT_FOOT) * sc:.1f}" fill="#fff" stroke="#141414" stroke-width="{sc / 28:.1f}"/>'
-    o += ''.join(f'<path d="M{px(x):.1f} {py(OUT_FOOT + k * PG):.1f}h{w:.1f}" stroke="#141414" stroke-width=".7"/>' for k in range(1, PN + 1))
-    m, a = px(x + OUT_W / 2), sc * .13
-    return o + f'<path d="M{m:.1f} {py(OUT_TOP + .4):.1f}V{py(OUT_FOOT + .1):.1f}M{m - a:.1f} {py(OUT_TOP + .4) - a * 1.6:.1f}l{a:.1f} {a * 1.6:.1f}l{a:.1f} {-a * 1.6:.1f}" fill="none" stroke="#C2410C" stroke-width="{sc / 22:.1f}"/>'
+def walls(p):
+    """The rooms to cut out of the solid plan. A void on the ground floor is a piece of wall."""
+    return [r for r in p.rooms if r.kind != 'void']
 
 
 def site(roofs):
@@ -255,11 +275,10 @@ def site(roofs):
         for p, u in ((g, U0), (mirror_plan(g), UM)):
             sub = Canvas(10, 10)
             with t_no_dims():
-                draw_plan(sub, replace(p, dims_x=[], dims_y=[]), X(u), Y(Y0), t.SC)
+                draw_plan(sub, replace(p, dims_x=[], dims_y=[], rooms=walls(p)), X(u), Y(Y0), t.SC)
             cv.add(''.join(sub.out))
-    for u in (U0 - OUT_W, U1):
-        cv.add(outside(lambda v: X(v), lambda y: Y(Y0 + y), t.SC, u))
-        s.arrow_in(u + OUT_W / 2, Y0 + OUT_FOOT - .35, 90, .7)
+    s.arrow_in(U0 - .4, Y0 + DOOR, 0, .7)
+    s.arrow_in(U1 + .4, Y0 + DOOR, 180, .7)
     for o in plans()[0].doors:
         if abs(o.y - .15) < .01:
             for u in (U0 + o.x, U1 - o.x):
@@ -292,11 +311,11 @@ def sheets(out):
             for x0, x1 in ((-1.3, 0), (2 * SW, 2 * SW + 1.3)):
                 body += [box(x0, 0, x1, s, '#f5e9b5'), box(x0, s, x1, D + 1.4, '#d5e6c6')]
             body.append(box(0, D, 2 * SW, D + 1.4, '#d5e6c6') + box(SW - .04, D, SW + .04, D + 1.4, '#fff'))
-        if name in ('ground', 'middle'):
-            body += [outside(px, py, sc, -OUT_W), outside(px, py, sc, 2 * SW)]
+            for x0 in (-WALK, 2 * SW):
+                body.append(box(x0, 0, x0 + WALK, DOOR + .6, '#eeece6'))
         tint = ''
         for q, x in ((p, 0.0), (mirror_plan(p), SW)):
-            draw_plan(cv, replace(q, dims_y=[]), ox + x * sc, oy, sc)
+            draw_plan(cv, replace(q, dims_y=[], rooms=walls(q) if name == 'ground' else q.rooms), ox + x * sc, oy, sc)
             for r in q.rooms:
                 if r.home and r.kind != 'void':
                     a, b, c, d = r.clear
@@ -305,11 +324,10 @@ def sheets(out):
         title = {'ground': 'Ground-floor apartment', 'middle': 'Middle-floor apartment', 'top': 'Top-floor apartment', 'roof': 'Terrace of the top-floor apartment'}[name]
         for i in (0, 1):
             svg += _text(px(SW * (i + .5)), py(-1.2), title, 16)
-            if name == 'middle':
-                x = (-.55, 2 * SW + .75)[i]
-                svg += _text(px(x), py(4.6), 'Up from its own garden', 15, 700, '#130F25', f' transform="rotate(-90 {px(x):.1f} {py(4.6):.1f})"')
             if name == 'ground':
                 svg += _text(px(SW * (i + .5)), py(D + .85), f'Garden, {size(ON_GROUND[(5, 7)[i]][1]):.0f} m²', 15)
+                x, k = (-.15, 1) if i == 0 else (2 * SW + .15, -1)       # in through the side door
+                svg += f'<path d="M{px(x - k * .8):.1f} {py(DOOR):.1f}H{px(x):.1f}m{-9 * k} -7l{9 * k} 7l{-9 * k} 7" fill="none" stroke="#C2410C" stroke-width="3"/>'
                 x = (-.55, 2 * SW + .75)[i]
                 svg += _text(px(x), py(3.3), f'Middle-floor garden, {size(ON_GROUND[(4, 6)[i]][1]):.0f} m²', 14, 700, '#130F25', f' transform="rotate(-90 {px(x):.1f} {py(3.3):.1f})"')
         # each section's own overall width line would clash with the title row
