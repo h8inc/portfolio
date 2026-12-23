@@ -1,7 +1,6 @@
-"""The first 12-apartment site plan and the front block's floor plans, then the latest version (back_building.py)."""
+"""The first 12-apartment site plan."""
 import os
 import re
-import back_building
 SRC=os.environ['BRESTNIK_HOUSES']+'/out/'; OUT='public/assets/brestnik/'
 T=re.compile(r'<text([^>]*)>(.*?)</text>',re.S)
 strip=lambda x:re.sub('<[^>]+>','',x).strip()
@@ -30,21 +29,3 @@ g=''
 for x,y,m in [(224,479,66),(243,785,69),(792,438,50),(792,748,55),(951,484,56),(959,785,68),(1511,390,54),(1511,796,66)]: g+=box(x,y,82,32)+lab(x,y+7,f'{m} m²',20)
 for x in (537,1254): g+=box(x,625,180,44)+lab(x,633,'6 apartments',24)
 done('blocks-12.svg',view(s.replace('</svg>',g+'<rect x="60" y="150" width="68" height="770" fill="#d9d9d3"/>'+road+'</svg>'),VB))
-# apartments, floor by floor
-D={'ПАРТЕР':'GROUND FLOOR','ЕТАЖ 2':'MIDDLE FLOOR','ЕТАЖ 3':'TOP FLOOR','ПОКРИВ':'ROOF','ап. 3':'to top','ап. 2':'to middle','към покрива':'to roof','Коридор':'Hallway','Перално':'Laundry','Баня':'Bathroom','Техн.':'Utility','Килер':'Pantry','Гардероб':'Wardrobe','Баня род.':'En suite','Родителска спалня':'Main bedroom','Дневна, кухня, трапезария':'Living, kitchen, dining','Стълба ап. 3':'Stairs','Стълба ап. 2':'Stairs','Стълба':'Stairs','Зимна градина ап. 2':'Winter garden','Спалня 2':'Bedroom 2','Спалня 3':'Bedroom 3','Склад / винарна':'Store','Кухня':'Kitchen','Антре':'Hall','Към покрива':'To the roof','Стълба към покрива':'Stairs','Килер / преддверие':'Pantry','плъзгащ се капак':'sliding hatch','ФВ':'solar panels','Тераса ап. 3':'Terrace'}
-# net area with the home's own stairs, as in the figures
-Sub={110.0:'Apartment 1 · 108 m² and a garden',569.5:'Apartment 2 · 135 m² and a garden',1029.0:'Apartment 3 · 149 m²',1488.6:'Apartment 3 · its own terrace'}
-def f(m):
-    a,x=m.group(1),strip(m.group(2)); y=float(re.search(r'\by="([\d.-]+)"',a).group(1)); X=float(re.search(r'\bx="([\d.-]+)"',a).group(1))
-    if y>840 or y<140: return ''
-    if abs(y-164)<1: x=Sub[X]
-    elif x in D: x=D[x]
-    elif x.startswith('балкон'): x='balcony'
-    elif re.fullmatch(r'[\d,]+ м²',x): x=x.replace(',','.').replace('м²','m²')
-    elif re.fullmatch(r'[\d,]+',x): x=x.replace(',','.')
-    else: print('drop',x); return ''
-    return f'<text{a}>{x}</text>'
-s=T.sub(f,open(SRC+'2blocks-own-stairs-12homes/28-20-blokove-sektsia.svg').read())
-s=s.replace('</svg>','<rect x="60" y="842" width="1800" height="480" fill="#ffffff"/></svg>')
-done('apartment-plans.svg',view(s,(62,126,1790,714)))
-back_building.sheets(OUT)

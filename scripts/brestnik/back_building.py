@@ -1,4 +1,4 @@
-"""The latest layout: two buildings of 6 apartments, with room for a car to turn.
+"""The version before 12, no longer on the page. Versions 12 to 14 and the sun study still use its measurements: two buildings of 6 apartments, with room for a car to turn.
 
 The front block, the turning head and the size of the back building come from the source project (scripts/turn_28_20.py,
 variant Б: two narrow sections with private stairs). That variant left one apartment without a garden and had 10 parking
@@ -341,5 +341,3 @@ def sheets(out):
 
 
 check()
-if __name__ == '__main__':
-    sheets('public/assets/brestnik/')

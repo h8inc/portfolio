@@ -76,11 +76,11 @@ def plan(name, key):
     write(f'layout-{name}.svg', s.replace('</svg>', g + '</svg>'))
 
 
-def latest_boxes():
-    """The latest version as boxes in plan metres: the front block and the back building."""
+def version_12():
+    """Version 12 as boxes in plan metres: the front block SHIFT closer to the road, the back building wider by as much."""
     b = lambda x0, x1, y0, y1, z1: {'x0': st.STRIP + x0, 'x1': st.STRIP + x1, 'y0': y0, 'y1': y1, 'z1': z1}
-    k = back_building
-    return [b(k.F0, k.F1, 6.5, 25.7, 9.9), b(k.U0, k.U1, k.Y0, k.Y1, 9.9)]
+    k, d = back_building, versions.drawings.SHIFT
+    return [b(k.F0 - d, k.F1 - d, 6.5, 25.7, 9.9), b(k.U0 - d, k.U1, k.Y0, k.Y1, 9.9)]
 
 
 def place():
@@ -89,7 +89,7 @@ def place():
 
 
 def sun_study():
-    boxes = latest_boxes()
+    boxes = version_12()
     lat, lon = place()
     sc, pw, ph = 7.0, st.PARCEL_L * 7.0, st.W * 7.0
     cw, ch, left, top = pw + 130, ph + 150, 65, 92
@@ -136,7 +136,7 @@ def figures():
         green = re.search(r'Озеленяване \| [^|]*\| ([\d,]+) %', readme).group(1).replace(',', '.')
         out[name] = {'homes': m['homes'], 'gross': round(m['rzp']), 'net': round(sum(h.net for h in hs)), 'green': float(green),
                      'parking': m['cars']}
-    # the two block versions are drawn by hand: their totals are printed on their own sheets
+    # the first block version is drawn by hand: its totals are printed on its own sheet
     num = lambda p, s: float(re.search(p, s).group(1).replace('\u00a0', '').replace(' ', '').replace(',', '.'))
     plain = lambda f: re.sub(r'<[^>]+>', ' ', (HOUSES / 'out' / f).read_text(encoding='utf-8'))
     b = plain('2blocks-own-stairs-12homes/28-20-blokove-situatsia.svg')
@@ -144,8 +144,6 @@ def figures():
     sect = sum(r.area for p in back_building.bk.section_plans_a() for r in p.rooms if r.home and r.kind != 'void')
     gross = num(r'РЗП ([\d\s\u00a0]+) м²', b)
     out['blocks-12'] = {'homes': 12, 'gross': round(gross), 'net': round(4 * sect), 'green': num(r'озеленяване ([\d,]+) %', b), 'parking': 12}
-    m = back_building.figures()
-    out['latest-12'] = {'homes': m['homes'], 'gross': m['gross'], 'net': round(2 * sect + m['back_net']), 'green': m['green'], 'parking': m['parking']}
     out.update(versions.figures())
     Path('src/data/brestnik-figures.json').write_text(json.dumps(out, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(out))

@@ -55,13 +55,6 @@
     "green": 42.1,
     "parking": 12
   },
-  "latest-12": {
-    "homes": 12,
-    "gross": 1652,
-    "net": 1371,
-    "green": 43.8,
-    "parking": 12
-  },
   "v12": {
     "homes": 12,
     "gross": 1715,

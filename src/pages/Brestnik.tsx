@@ -13,15 +13,18 @@ const IMG = '/assets/brestnik';
 const INVEST_URL = 'mailto:hello@atanasterziev.com?subject=Investing%20in%20Brestnik';
 const frame = 'overflow-hidden rounded-[1.75rem] border-[3px] border-black bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]';
 
+/** Net area of an average home, to the nearest ten. */
+const tens = (id: 'v12' | 'v14') => Math.round(figures[id].net / figures[id].homes / 10) * 10;
+
 /* Copy and pictures of the first two sections. Pictures live in public/assets/brestnik; the first one is shown at full width. */
 const CONCEPT = {
   title: 'The concept',
   text: 'A house is out of reach for most families. An apartment leaves them without their own space outdoors. This is the in-between: more space and your own place outside, without breaking the bank.',
   points: [
-    // One idea each: outside, the way in, inside, the place. Sizes are the ones on gardens.svg: 8 gardens of 50 to 115 m², 4 terraces of 89 to 122 m²
-    { name: 'A garden or a roof terrace', text: 'Ground and middle floor homes have a private garden of 50 to 115 m², easy to look after, with space for the kids and the dog. Top floor homes have a private roof terrace instead, about 90 to 120 m².' },
+    // One idea each: outside, the way in, inside, the place. Sizes are the ones on the plans of versions 12 to 14: gardens of 50 to 115 m², roof terraces of 98 and 122 m²
+    { name: 'A garden or a roof terrace', text: 'Ground and middle floor homes have a private garden of 50 to 115 m², easy to look after, with space for the kids and the dog. Top floor homes have a private roof terrace instead, about 100 to 120 m².' },
     { name: 'No wasted space', text: 'No shared stairwells. Every home has its own entrance, and the staircase is part of the home. Make it a gallery, a wine cellar or storage.' },
-    { name: 'Space for the whole family', text: `About ${Math.round(figures['latest-12'].net / figures['latest-12'].homes)} m² inside, on average, with two or three bedrooms. Room for a long table, a quiet corner and kids who keep growing.` },
+    { name: 'Space for the whole family', text: `About ${tens('v12')} to ${tens('v14')} m² inside, on average, with three or four bedrooms. Room for a long table, a quiet corner and kids who keep growing.` },
     // Drive times are the map's own, without traffic: winery 2 min, supermarket and bus stop 3, pharmacy and school 4, kindergarten 5, hospital 8, centre 16; the 5 min walk to the supermarket is the owner's
     { name: 'Nature at your front door', text: 'Orchards outside, the Rhodopes behind, in one of the up-and-coming places around Plovdiv. Shops, a school and a hospital are under 10 minutes by car, the city centre about 15.' }
   ]
@@ -84,13 +87,13 @@ function Drawing({ img, width, height, alt, minWidth = 'min-w-[760px]', children
 
 type LayoutId = keyof typeof figures;
 
+const isLatest = (id: LayoutId) => id === 'v12' || id === 'v13' || id === 'v14';
 const num = (n: number) => n.toLocaleString('en-GB');
 const netArea = (id: LayoutId) => `${num(figures[id].net)} m²`;
 
-/** Where the design is now, the three ways to take it further, then what came before. */
+/** The three latest versions, then what came before. */
 const LAYOUTS: { id: LayoutId; name: string; kind: string; note: string; img: string; width: number; height: number }[] = [
-  { id: 'latest-12', name: 'Latest: 12 homes', kind: '2 blocks of 6 apartments, with room to turn', note: 'In the first 12-apartment version, cars had to reverse out of the lane. Here they can turn around at the end of it. The back block is narrower to make room, and works like the front one: three apartments on top of each other, each on one level with its own front door and stairs. This is the ground floor. The top apartments have their terraces on the roof, below.', img: 'latest-12.svg', width: 1522, height: 704 },
-  { id: 'v12', name: 'Version 12', kind: '12 homes, with a wider back building', note: 'The front block moves 1.5 m closer to the road, and the back building grows by the same amount. New floor plans give the rooms what the hallways used to take. Cars can still turn around at the end of the lane.', img: 'layout-v12.svg', width: 1522, height: 704 },
+  { id: 'v12', name: 'Version 12', kind: '2 blocks of 6 apartments, with room to turn', note: 'The back building is a little narrower than the front one, so cars can turn around at the end of the lane. The apartments sit three on top of each other, each on one level with its own front door and stairs. This is the ground floor. The top apartments have their terraces on the roof.', img: 'layout-v12.svg', width: 1522, height: 704 },
   { id: 'v13', name: 'Version 13', kind: 'Version 12, with a two-floor wing', note: 'The back building gets a wing towards the front block. The ground and middle apartments on that side gain a fourth bedroom, and the top one a terrace outside its living room. Green space only just passes.', img: 'layout-v13.svg', width: 1522, height: 704 },
   { id: 'v14', name: 'Version 14', kind: '2 equal blocks, with the new floor plans', note: 'The front block twice, so all 12 homes are big. It has the most space inside of the three new versions, but no room for a car to turn. Cars would have to reverse out of the lane, and the municipality would have to agree to that.', img: 'layout-v14.svg', width: 1522, height: 704 },
   { id: 'blocks-12', name: 'First 12 homes', kind: '2 blocks of 6 apartments', note: 'As big as version 14, with the earlier floor plans. There is no room for a car to turn here either. Each apartment has its own front door and stairs, and at least 50 m² outside: a garden, or the whole roof on the top floor.', img: 'blocks-12.svg', width: 1522, height: 704 },
@@ -145,7 +148,7 @@ function Figures({ id }: { id: LayoutId }) {
 const pill = (on: boolean) => `min-h-11 cursor-pointer rounded-full border-2 border-black px-4 text-base font-medium ${on ? 'bg-[#130F25] text-white' : 'bg-white text-[#130F25] hover:bg-[#EDEAE4]'}`;
 
 function LayoutPicker() {
-  const [id, setId] = useState<LayoutId>('latest-12');
+  const [id, setId] = useState<LayoutId>('v12');
   const l = LAYOUTS.find((x) => x.id === id)!;
   return (
     <>
@@ -166,42 +169,12 @@ function LayoutPicker() {
         <p className="px-5 pb-5 text-base leading-relaxed text-[#3F3A2F] sm:px-6">
           <strong className="text-[#130F25]">{l.kind}.</strong> {l.note}
         </p>
-        {/^v1\d$/.test(id) && (
+        {isLatest(id) && (
           <div className="-mt-3 px-5 pb-4 sm:px-6">
             <DrawingsPdf />
           </div>
         )}
         <Figures id={id} />
-      </Drawing>
-    </>
-  );
-}
-
-const FLOORS = [
-  { id: 'ground', name: 'Ground floor', note: 'Two apartments with three bedrooms each, open to their gardens. The door next to theirs leads up to the top apartment. The middle one comes in from the side, through its own garden, to a small entrance, a store and its stairs.' },
-  { id: 'middle', name: 'Middle floor', note: 'Three bedrooms, with the living room on the garden side. Its stairs come up inside, from the door in its own garden. They were outside at first, but building rules don’t allow that as the only way in.' },
-  { id: 'top', name: 'Top floor', note: 'Three bedrooms again, a long store, and a second flight of stairs up to the roof.' },
-  { id: 'roof', name: 'Roof', note: 'Each top apartment has its own terrace, with its own stairs.' }
-] as const;
-
-/** The back building of the latest version, one floor at a time. */
-function BackBuilding() {
-  const [id, setId] = useState<(typeof FLOORS)[number]['id']>('ground');
-  const f = FLOORS.find((x) => x.id === id)!;
-  return (
-    <>
-      <h3 className="mb-4 text-xl font-bold text-[#130F25] sm:text-2xl" style={headFont}>
-        The back building, 6 apartments
-      </h3>
-      <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Choose a floor">
-        {FLOORS.map((x) => (
-          <button key={x.id} type="button" aria-pressed={x.id === id} onClick={() => setId(x.id)} className={pill(x.id === id)}>
-            {x.name}
-          </button>
-        ))}
-      </div>
-      <Drawing img={`back-${id}.svg`} width={1102} height={960} alt={`Floor plan of the back building, ${f.name.toLowerCase()}. ${f.note}`} minWidth="min-w-[860px]">
-        <p className="px-5 pb-5 text-base leading-relaxed text-[#3F3A2F] sm:px-6">{f.note}</p>
       </Drawing>
     </>
   );
@@ -360,30 +333,15 @@ export default function Brestnik() {
           <img src={`${IMG}/limits.svg`} width={886} height={390} loading="lazy" alt="The same plot with the road strip, boundary distances and lane marked, leaving one area to build in" className={`h-auto w-full ${frame}`} />
         </Step>
 
-        <Step n={5} title="Where the sun falls" text="This is the latest version, with a block in front and a building behind. The gap between them lets the sun reach the homes at the back, and from midday on it comes in from the garden side." wide tone="bg-white">
-          <Drawing img="sun.svg" width={1707} height={1093} alt="Sun and shade around the two buildings of the latest version at 9:00, 13:00 and 17:00 in December, March and June. At 13:00 the garden side is in the sun on all three dates, and at 17:00 it is in the sun in March and June." />
+        <Step n={5} title="Where the sun falls" text="This is version 12, with a block in front and a building behind. The gap between them lets the sun reach the homes at the back, and from midday on it comes in from the garden side." wide tone="bg-white">
+          <Drawing img="sun.svg" width={1707} height={1093} alt="Sun and shade around the two buildings of version 12 at 9:00, 13:00 and 17:00 in December, March and June. At 13:00 the garden side is in the sun on all three dates, and at 17:00 it is in the sun in March and June." />
         </Step>
 
-        <Step n={6} title="Same plot, twelve answers" text="This is the latest version. Versions 12, 13 and 14 are where it could go next: more space inside, and less of it spent on hallways. The others are what I tried before." wide tone="bg-[#FAF7F0]">
+        <Step n={6} title="Same plot, eleven answers" text="Versions 12, 13 and 14 are the latest, with less space spent on hallways. The others are what I tried before." wide tone="bg-[#FAF7F0]">
           <LayoutPicker />
-          <h3 className="mt-12 text-xl font-bold text-[#130F25] sm:text-2xl" style={headFont}>
-            In the latest version, every home has a garden or a roof
-          </h3>
-          <p className="mb-6 mt-2 max-w-2xl text-base leading-relaxed text-[#3F3A2F] text-pretty sm:text-lg">
-            Each one is at least 50 m² and belongs to one home only. Ground and middle floor apartments have a garden. In the back building, the middle ones go in through theirs, to their own stairs inside. Top floor apartments have the roof.
-          </p>
-          <Drawing img="gardens.svg" width={1522} height={704} alt="The plot from above with 12 private outdoor spaces: four gardens around each building, and two terraces on each roof." />
         </Step>
 
-        <Step n={7} title="Down to the rooms" text="A layout only works if the homes do. First the back building of the latest version, with every living room on the garden side. Then the apartments in the front block, the new plans for versions 12 to 14, and the 8.4 m house I started with." wide tone="bg-white">
-          <BackBuilding />
-          <h3 className="mb-4 mt-12 text-xl font-bold text-[#130F25] sm:text-2xl" style={headFont}>
-            The front block
-          </h3>
-          <Drawing img="apartment-plans.svg" width={1790} height={714} alt="Floor plans of the three apartments in a section and the roof terrace, with room names and sizes" minWidth="min-w-[1240px]" />
-          <h3 className="mb-4 mt-12 text-xl font-bold text-[#130F25] sm:text-2xl" style={headFont}>
-            Versions 12, 13 and 14
-          </h3>
+        <Step n={7} title="Down to the rooms" text="A layout only works if the homes do. These are the plans for versions 12, 13 and 14, one floor at a time, and then the 8.4 m house I started with." wide tone="bg-white">
           <NewPlans />
           <h3 className="mb-4 mt-12 text-xl font-bold text-[#130F25] sm:text-2xl" style={headFont}>
             The house I started with
@@ -398,7 +356,7 @@ export default function Brestnik() {
             <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="All layouts compared, scrolls sideways on a small screen">
               <table className="w-full min-w-[760px] text-left text-base text-[#3F3A2F]">
                 <caption className="px-5 pt-5 text-left text-xl font-bold text-[#130F25] sm:px-7 sm:pt-7" style={headFont}>
-                  All twelve layouts
+                  All eleven layouts
                 </caption>
                 <thead>
                   <tr className="border-b-2 border-black text-sm text-[#5f5a4f]">
@@ -412,7 +370,7 @@ export default function Brestnik() {
                     const f = figures[id];
                     const cells = [f.homes, `${num(f.gross)} m²`, netArea(id), `${Math.round(f.net / f.homes)} m²`, `${f.green.toFixed(1)}%`, f.parking];
                     return (
-                      <tr key={id} className={id === 'latest-12' ? 'bg-[#FFE9DB]' : ''}>
+                      <tr key={id} className={isLatest(id) ? 'bg-[#FFE9DB]' : ''}>
                         <th scope="row" className="whitespace-nowrap px-3 py-3 pl-5 font-bold text-[#130F25] sm:pl-7">{name}</th>
                         {cells.map((c, i) => (
                           <td key={i} className="whitespace-nowrap px-3 py-3 text-right tabular-nums last:pr-5 sm:last:pr-7">{c}</td>
