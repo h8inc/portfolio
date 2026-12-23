@@ -16,18 +16,19 @@ const frame = 'overflow-hidden rounded-[1.75rem] border-[3px] border-black bg-wh
 /* Copy and pictures of the first two sections. Pictures live in public/assets/brestnik; the first one is shown at full width. */
 const CONCEPT = {
   title: 'The concept',
-  text: 'A house is out of reach for most families. An apartment leaves them without their own space outdoors. This is the in-between: more space and your own yard, without breaking the bank.',
+  text: 'A house is out of reach for most families. An apartment leaves them without their own space outdoors. This is the in-between: more space and your own place outside, without breaking the bank.',
   points: [
-    { name: 'A yard, not a balcony', text: 'Every home has a private garden. A place for long dinners, for the kids to play, for tomatoes you grew yourself.' },
+    // One idea each: outside, the way in, inside, the place. Sizes are the ones on gardens.svg: 8 gardens of 50 to 115 m², 4 terraces of 89 to 122 m²
+    { name: 'A garden or a roof terrace', text: 'Ground and middle floor homes have a private garden of 50 to 115 m², easy to look after, with space for the kids and the dog. Top floor homes have a private roof terrace instead, about 90 to 120 m².' },
     { name: 'No wasted space', text: 'No shared stairwells. Every home has its own entrance, and the staircase is part of the home. Make it a gallery, a wine cellar or storage.' },
-    { name: 'Space for the whole family', text: `About ${Math.round(figures['latest-12'].net / figures['latest-12'].homes)} m² inside, on average. Room for a long table, a quiet corner and kids who keep growing. Plus 50 to over 100 m² of private garden, easy to look after, with space for the kids and the dog.` },
+    { name: 'Space for the whole family', text: `About ${Math.round(figures['latest-12'].net / figures['latest-12'].homes)} m² inside, on average, with two or three bedrooms. Room for a long table, a quiet corner and kids who keep growing.` },
     // Drive times are the map's own, without traffic: winery 2 min, supermarket and bus stop 3, pharmacy and school 4, kindergarten 5, hospital 8, centre 16; the 5 min walk to the supermarket is the owner's
     { name: 'Nature at your front door', text: 'Orchards outside, the Rhodopes behind, in one of the up-and-coming places around Plovdiv. Shops, a school and a hospital are under 10 minutes by car, the city centre about 15.' }
   ]
 };
 const LOOK = {
-  title: 'Your own garden.\n50 m² or more.',
-  text: 'Every home gets one. On the ground, it’s morning coffee under your own cherry tree. On the top floor it’s up on the roof, for dinner with the mountains in view.',
+  title: 'Your own place outside.\n50 m² or more.',
+  text: 'On the ground and middle floors, that’s morning coffee in your own garden. On the top floor, it’s dinner on your own roof, with the mountains in view.',
   note: 'Renders of the concept. The final design may change.',
   pictures: [
     { img: 'view-street.webp', alt: 'The two buildings from the road on a spring evening: earth-coloured brick, a pale stone wall over the front doors, tall dark window frames, a clipped laurel hedge, and white cherry blossom close to the camera' },
