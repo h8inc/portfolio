@@ -32,7 +32,8 @@ for x in (537,1254): g+=box(x,625,180,44)+lab(x,633,'6 apartments',24)
 done('blocks-12.svg',view(s.replace('</svg>',g+'<rect x="60" y="150" width="68" height="770" fill="#d9d9d3"/>'+road+'</svg>'),VB))
 # apartments, floor by floor
 D={'ПАРТЕР':'GROUND FLOOR','ЕТАЖ 2':'MIDDLE FLOOR','ЕТАЖ 3':'TOP FLOOR','ПОКРИВ':'ROOF','ап. 3':'to top','ап. 2':'to middle','към покрива':'to roof','Коридор':'Hallway','Перално':'Laundry','Баня':'Bathroom','Техн.':'Utility','Килер':'Pantry','Гардероб':'Wardrobe','Баня род.':'En suite','Родителска спалня':'Main bedroom','Дневна, кухня, трапезария':'Living, kitchen, dining','Стълба ап. 3':'Stairs','Стълба ап. 2':'Stairs','Стълба':'Stairs','Зимна градина ап. 2':'Winter garden','Спалня 2':'Bedroom 2','Спалня 3':'Bedroom 3','Склад / винарна':'Store','Кухня':'Kitchen','Антре':'Hall','Към покрива':'To the roof','Стълба към покрива':'Stairs','Килер / преддверие':'Pantry','плъзгащ се капак':'sliding hatch','ФВ':'solar panels','Тераса ап. 3':'Terrace'}
-Sub={110.0:'Apartment 1 · 108 m² and a garden',569.5:'Apartment 2 · 119 m² and a garden',1029.0:'Apartment 3 · 131 m²',1488.6:'Apartment 3 · its own terrace'}
+# net area with the home's own stairs, as in the figures
+Sub={110.0:'Apartment 1 · 108 m² and a garden',569.5:'Apartment 2 · 135 m² and a garden',1029.0:'Apartment 3 · 149 m²',1488.6:'Apartment 3 · its own terrace'}
 def f(m):
     a,x=m.group(1),strip(m.group(2)); y=float(re.search(r'\by="([\d.-]+)"',a).group(1)); X=float(re.search(r'\bx="([\d.-]+)"',a).group(1))
     if y>840 or y<140: return ''

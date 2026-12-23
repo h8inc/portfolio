@@ -1,10 +1,11 @@
 #!/bin/sh
 # Pull the latest Brestnik drawings, figures and 360° pictures into the site.
-# Expects the two source projects next to this repo, or set BRESTNIK_HOUSES / BRESTNIK_APP. Pack its 3D map first (scripts/twin_pack.py there).
+# Expects the source projects next to this repo, or set BRESTNIK_HOUSES / BRESTNIK_APP / BRESTNIK_PROJECTS. Pack its 3D map first (scripts/twin_pack.py there).
 set -e
 cd "$(dirname "$0")/../.."
 export BRESTNIK_HOUSES="${BRESTNIK_HOUSES:-$(cd ../brestnik-houses && pwd)}"
 export BRESTNIK_APP="${BRESTNIK_APP:-$(cd ../brestnik-app && pwd)}"
+export BRESTNIK_PROJECTS="${BRESTNIK_PROJECTS:-$(cd ../brestnik-projects && pwd)}"
 export PYTHONDONTWRITEBYTECODE=1
 PY="$BRESTNIK_HOUSES/.venv/bin/python"
 "$PY" scripts/brestnik/plot.py

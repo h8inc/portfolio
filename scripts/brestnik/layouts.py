@@ -20,6 +20,7 @@ from bh.rowland import landscape_sheet  # noqa: E402
 from bh.sheets28 import S  # noqa: E402
 from site_28_20 import SITES  # noqa: E402
 import back_building  # noqa: E402
+import versions  # noqa: E402
 
 OUT = Path('public/assets/brestnik')
 INK = '#130F25'
@@ -139,13 +140,13 @@ def figures():
     num = lambda p, s: float(re.search(p, s).group(1).replace('\u00a0', '').replace(' ', '').replace(',', '.'))
     plain = lambda f: re.sub(r'<[^>]+>', ' ', (HOUSES / 'out' / f).read_text(encoding='utf-8'))
     b = plain('2blocks-own-stairs-12homes/28-20-blokove-situatsia.svg')
-    sect = [float(v.replace(',', '.')) for v in re.findall(r'Общо ([\d,]+) м² чисти', plain('2blocks-own-stairs-12homes/28-20-blokove-sektsia.svg'))]
-    assert len(sect) == 3
+    # one section of the front block, with each home's own stairs, as homes() counts every other layout
+    sect = sum(r.area for p in back_building.bk.section_plans_a() for r in p.rooms if r.home and r.kind != 'void')
     gross = num(r'РЗП ([\d\s\u00a0]+) м²', b)
-    out['blocks-12'] = {'homes': 12, 'gross': round(gross), 'net': round(4 * sum(sect)), 'green': num(r'озеленяване ([\d,]+) %', b), 'parking': 12}
-    # the front block's sections and the back building's rooms, both measured without the stairs
+    out['blocks-12'] = {'homes': 12, 'gross': round(gross), 'net': round(4 * sect), 'green': num(r'озеленяване ([\d,]+) %', b), 'parking': 12}
     m = back_building.figures()
-    out['latest-12'] = {'homes': m['homes'], 'gross': m['gross'], 'net': round(2 * sum(sect) + m['back_net']), 'green': m['green'], 'parking': m['parking']}
+    out['latest-12'] = {'homes': m['homes'], 'gross': m['gross'], 'net': round(2 * sect + m['back_net']), 'green': m['green'], 'parking': m['parking']}
+    out.update(versions.figures())
     Path('src/data/brestnik-figures.json').write_text(json.dumps(out, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(out))
 
@@ -153,4 +154,5 @@ def figures():
 for n, (k, _) in LAYOUTS.items():
     plan(n, k)
 sun_study()
+versions.sheets()
 figures()

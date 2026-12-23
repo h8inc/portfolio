@@ -87,10 +87,13 @@ type LayoutId = keyof typeof figures;
 const num = (n: number) => n.toLocaleString('en-GB');
 const netArea = (id: LayoutId) => `${num(figures[id].net)} m²`;
 
-/** Newest first: the page leads with where the design is now. */
+/** Where the design is now, the three ways to take it further, then what came before. */
 const LAYOUTS: { id: LayoutId; name: string; kind: string; note: string; img: string; width: number; height: number }[] = [
   { id: 'latest-12', name: 'Latest: 12 homes', kind: '2 blocks of 6 apartments, with room to turn', note: 'In the first 12-apartment version, cars had to reverse out of the lane. Here they can turn around at the end of it. The back block is narrower to make room, and works like the front one: three apartments on top of each other, each on one level with its own front door and stairs. This is the ground floor. The top apartments have their terraces on the roof, below.', img: 'latest-12.svg', width: 1522, height: 704 },
-  { id: 'blocks-12', name: 'First 12 homes', kind: '2 blocks of 6 apartments', note: 'The most space inside of the two block versions, but no room for a car to turn. Each apartment has its own front door and stairs, and at least 50 m² outside: a garden, or the whole roof on the top floor.', img: 'blocks-12.svg', width: 1522, height: 704 },
+  { id: 'v12', name: 'Version 12', kind: '12 homes, with a wider back building', note: 'The front block moves 1.5 m closer to the road, and the back building grows by the same amount. New floor plans give the rooms what the hallways used to take. Cars can still turn around at the end of the lane.', img: 'layout-v12.svg', width: 1522, height: 704 },
+  { id: 'v13', name: 'Version 13', kind: 'Version 12, with a two-floor wing', note: 'The back building gets a wing towards the front block. The ground and middle apartments on that side gain a fourth bedroom, and the top one a terrace outside its living room. Green space only just passes.', img: 'layout-v13.svg', width: 1522, height: 704 },
+  { id: 'v14', name: 'Version 14', kind: '2 equal blocks, with the new floor plans', note: 'The front block twice, so all 12 homes are big. It has the most space inside of the three new versions, but no room for a car to turn. Cars would have to reverse out of the lane, and the municipality would have to agree to that.', img: 'layout-v14.svg', width: 1522, height: 704 },
+  { id: 'blocks-12', name: 'First 12 homes', kind: '2 blocks of 6 apartments', note: 'As big as version 14, with the earlier floor plans. There is no room for a car to turn here either. Each apartment has its own front door and stairs, and at least 50 m² outside: a garden, or the whole roof on the top floor.', img: 'blocks-12.svg', width: 1522, height: 704 },
   ...(
     [
       ['mix-16', '16 homes', '5 small blocks and a house', 'The most homes, and the smallest ones. Green space and parking are both at the limit.'],
@@ -189,6 +192,67 @@ function BackBuilding() {
   );
 }
 
+const NEW_FLOORS = ['ground', 'middle', 'top', 'roof'] as const;
+const NEW_FLOOR_NAMES = { ground: 'Ground floor', middle: 'Middle floor', top: 'Top floor', roof: 'Roof' };
+
+/** The buildings of versions 12 to 14. The front block is the same in all three. */
+const NEW_PLANS = [
+  {
+    id: 'back-v12', name: 'Version 12, back', height: 960,
+    notes: {
+      ground: 'Two apartments with three bedrooms each, open to their gardens. The doors in the middle lead up to the top apartments, and the ones on the sides to the middle apartments.',
+      middle: 'Three bedrooms each. The stairs have a landing halfway up, and the living room gets light from two sides.',
+      top: 'Three bedrooms and a study each, with stairs up to the roof.',
+      roof: 'Each top apartment has its own terrace, with its own stairs.'
+    }
+  },
+  {
+    id: 'back-v13', name: 'Version 13, back', height: 960,
+    notes: {
+      ground: 'The wing is on the left. It gives the ground apartment there a fourth bedroom, and the middle one a winter garden by its front door.',
+      middle: 'In the wing, the middle apartment gets a fourth bedroom, a study and a bigger living room.',
+      top: 'The wing stops one floor lower, so the top apartment has a terrace outside its living room and a green roof next to it.',
+      roof: 'The same two roof terraces as in version 12. The roof of the wing is one floor below.'
+    }
+  },
+  {
+    id: 'front-new', name: 'Front block, all three', height: 1100,
+    notes: {
+      ground: 'The same block in versions 12, 13 and 14. In version 14, the building at the back is this one too. The ground apartments have three bedrooms, and the middle ones a winter garden by their front door.',
+      middle: 'Three bedrooms, a study and two bathrooms each, with a balcony over the garden.',
+      top: 'Four bedrooms, a study and two bathrooms each, with a balcony and stairs up to the roof.',
+      roof: 'Each top apartment has its own terrace, with its own stairs.'
+    }
+  }
+] as const;
+
+function NewPlans() {
+  const [id, setId] = useState<(typeof NEW_PLANS)[number]['id']>('back-v12');
+  const [floor, setFloor] = useState<(typeof NEW_FLOORS)[number]>('ground');
+  const b = NEW_PLANS.find((x) => x.id === id)!;
+  return (
+    <>
+      <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Choose a building">
+        {NEW_PLANS.map((x) => (
+          <button key={x.id} type="button" aria-pressed={x.id === id} onClick={() => setId(x.id)} className={pill(x.id === id)}>
+            {x.name}
+          </button>
+        ))}
+      </div>
+      <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Choose a floor in this building">
+        {NEW_FLOORS.map((x) => (
+          <button key={x} type="button" aria-pressed={x === floor} onClick={() => setFloor(x)} className={pill(x === floor)}>
+            {NEW_FLOOR_NAMES[x]}
+          </button>
+        ))}
+      </div>
+      <Drawing img={`${id}-${floor}.svg`} width={1270} height={b.height} alt={`Floor plan. ${b.name}, ${NEW_FLOOR_NAMES[floor].toLowerCase()}. ${b.notes[floor]}`} minWidth="min-w-[980px]">
+        <p className="px-5 pb-5 text-base leading-relaxed text-[#3F3A2F] sm:px-6">{b.notes[floor]}</p>
+      </Drawing>
+    </>
+  );
+}
+
 const credit = 'font-medium text-[#130F25] underline';
 
 /** Up to the map, and off from Plovdiv once it is in view. */
@@ -282,7 +346,7 @@ export default function Brestnik() {
           <Drawing img="sun.svg" width={1707} height={1093} alt="Sun and shade around the two buildings of the latest version at 9:00, 13:00 and 17:00 in December, March and June. At 13:00 the garden side is in the sun on all three dates, and at 17:00 it is in the sun in March and June." />
         </Step>
 
-        <Step n={6} title="Same plot, nine answers" text="This is the latest version. Pick any other layout to see what I tried before it, and its numbers." wide tone="bg-[#FAF7F0]">
+        <Step n={6} title="Same plot, twelve answers" text="This is the latest version. Versions 12, 13 and 14 are where it could go next: more space inside, and less of it spent on hallways. The others are what I tried before." wide tone="bg-[#FAF7F0]">
           <LayoutPicker />
           <h3 className="mt-12 text-xl font-bold text-[#130F25] sm:text-2xl" style={headFont}>
             In the latest version, every home has a garden or a roof
@@ -293,12 +357,16 @@ export default function Brestnik() {
           <Drawing img="gardens.svg" width={1522} height={704} alt="The plot from above with 12 private outdoor spaces: four gardens around each building, and two terraces on each roof." />
         </Step>
 
-        <Step n={7} title="Down to the rooms" text="A layout only works if the homes do. First the back building of the latest version, with every living room on the garden side. Then the apartments in the front block, and the 8.4 m house I started with." wide tone="bg-white">
+        <Step n={7} title="Down to the rooms" text="A layout only works if the homes do. First the back building of the latest version, with every living room on the garden side. Then the apartments in the front block, the new plans for versions 12 to 14, and the 8.4 m house I started with." wide tone="bg-white">
           <BackBuilding />
           <h3 className="mb-4 mt-12 text-xl font-bold text-[#130F25] sm:text-2xl" style={headFont}>
             The front block
           </h3>
           <Drawing img="apartment-plans.svg" width={1790} height={714} alt="Floor plans of the three apartments in a section and the roof terrace, with room names and sizes" minWidth="min-w-[1240px]" />
+          <h3 className="mb-4 mt-12 text-xl font-bold text-[#130F25] sm:text-2xl" style={headFont}>
+            Versions 12, 13 and 14
+          </h3>
+          <NewPlans />
           <h3 className="mb-4 mt-12 text-xl font-bold text-[#130F25] sm:text-2xl" style={headFont}>
             The house I started with
           </h3>
@@ -312,7 +380,7 @@ export default function Brestnik() {
             <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="All layouts compared, scrolls sideways on a small screen">
               <table className="w-full min-w-[760px] text-left text-base text-[#3F3A2F]">
                 <caption className="px-5 pt-5 text-left text-xl font-bold text-[#130F25] sm:px-7 sm:pt-7" style={headFont}>
-                  All nine layouts
+                  All twelve layouts
                 </caption>
                 <thead>
                   <tr className="border-b-2 border-black text-sm text-[#5f5a4f]">
@@ -339,7 +407,7 @@ export default function Brestnik() {
             </div>
           </div>
           <p className="mt-5 max-w-3xl text-sm leading-relaxed text-[#5f5a4f]">
-            Measured from my own plans, December 2026. Net area is the floor space inside the homes, without walls, terraces and gardens. “Per home” is an average. None of these layouts is an approved project yet.
+            Measured from my own plans, December 2026. Net area is the floor space inside the homes, including each home’s own stairs, without walls, terraces and gardens. “Per home” is an average. None of these layouts is an approved project yet.
           </p>
         </Step>
 

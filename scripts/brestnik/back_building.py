@@ -177,10 +177,10 @@ def check_flat(p):
 
 
 def figures():
-    """Everything the page says about this layout, measured from the plans. Stairs are left out of the net area."""
+    """Everything the page says about this layout, measured from the plans. Each home's own stairs are part of its net area."""
     front = 2 * (3 * bk.W * bk.D + 2 * bk.balcony_area())
     back = 2 * 3 * SW * D
-    net = 2 * sum(r.area for p in plans()[:3] for r in p.rooms if r.name != 'Stairs' and r.kind != 'void')
+    net = 2 * sum(r.area for p in plans()[:3] for r in p.rooms if r.kind != 'void')
     head = t.hammer_area()[1]
     v = replace(t.VARIANTS['b'], n=0)                     # the front block's own paths and terraces, as the source counts them
     paved = t.rect_area(t.paved(v)) + t.rect_area(t.terraces(v)) + b2.STONE * (F0 + t.SIDE_DOOR + .55) + size(PATHS + WALKS) + 2 * 4.2 * 2

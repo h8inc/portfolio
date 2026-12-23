@@ -51,15 +51,36 @@
   "blocks-12": {
     "homes": 12,
     "gross": 1907,
-    "net": 1436,
+    "net": 1570,
     "green": 42.1,
     "parking": 12
   },
   "latest-12": {
     "homes": 12,
     "gross": 1652,
-    "net": 1240,
+    "net": 1371,
     "green": 43.8,
+    "parking": 12
+  },
+  "v12": {
+    "homes": 12,
+    "gross": 1715,
+    "net": 1426,
+    "green": 42.4,
+    "parking": 12
+  },
+  "v13": {
+    "homes": 12,
+    "gross": 1785,
+    "net": 1489,
+    "green": 40.2,
+    "parking": 12
+  },
+  "v14": {
+    "homes": 12,
+    "gross": 1907,
+    "net": 1566,
+    "green": 42.1,
     "parking": 12
   }
 }
