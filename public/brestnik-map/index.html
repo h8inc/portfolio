@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Brestnik, from Plovdiv to the front door</title>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/","./src/engine.js":"./src/engine.js?v=34","./src/world.js":"./src/world.js?v=34","./src/plants.js":"./src/plants.js?v=34","./src/site.js":"./src/site.js?v=34","./src/drive.js":"./src/drive.js?v=34","./src/pins.js":"./src/pins.js?v=34","./src/flight.js":"./src/flight.js?v=34","./src/around.js":"./src/around.js?v=34","./src/walk.js":"./src/walk.js?v=34","./src/phone.js":"./src/phone.js?v=34"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/","./src/engine.js":"./src/engine.js?v=35","./src/world.js":"./src/world.js?v=35","./src/plants.js":"./src/plants.js?v=35","./src/site.js":"./src/site.js?v=35","./src/drive.js":"./src/drive.js?v=35","./src/pins.js":"./src/pins.js?v=35","./src/words.js":"./src/words.js?v=35","./src/flight.js":"./src/flight.js?v=35","./src/around.js":"./src/around.js?v=35","./src/walk.js":"./src/walk.js?v=35","./src/phone.js":"./src/phone.js?v=35"}}</script>
 <style>
 :root{--ink:#f3efe6;--dim:#f3efe6b0;--pane:#17160fcc;--line:#f3efe629;--clay:#e8975f;--f:"Avenir Next","Avenir","Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#17160f;color:var(--ink);font:500 14px/1.4 var(--f);-webkit-font-smoothing:antialiased}
@@ -16,7 +16,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 body.embed canvas#c{touch-action:pan-y}
 #go button[aria-pressed=true]{background:#f3efe6;color:#17160f}body[data-mode=walk] canvas#c{cursor:pointer}
 .tag{position:fixed;left:0;top:0;z-index:1;pointer-events:none;white-space:nowrap;text-align:center;text-shadow:0 1px 6px #000c;font-weight:600;font-size:13px;will-change:transform}.tag b{display:block;font-weight:500;font-size:12px;color:#fffc}.tag:after{content:"";display:block;width:1px;height:34px;margin:3px auto 0;background:#fffc}.tag.home{color:#ffd9bd}.tag.plan{font-weight:500;font-size:12px;color:#fffd}.tag.plan b{font-size:11px}.tag.plan:after{height:16px}.tag.spot{pointer-events:auto;cursor:pointer;padding-top:4px}.tag.spot{color:#17160f;text-shadow:none;background:#f3efe6;border-radius:99px;padding:7px 13px}.tag.spot b,.tag.spot:after{display:none}.tag.spot:hover{background:#ffd9bd}
-#load{position:fixed;inset:0;z-index:9;background:#17160f url(public/cover.webp?v=34) center/cover;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:24px;transition:opacity .9s}#load h1{font:600 30px/1.1 var(--f);letter-spacing:-.015em;text-shadow:0 1px 14px #0008}#load p{text-shadow:0 1px 8px #000a}#load small{font-size:11px;color:#fffc;text-shadow:0 1px 6px #000a}#load.off{opacity:0;pointer-events:none}
+#load{position:fixed;inset:0;z-index:9;background:#17160f url(public/cover.webp?v=35) center/cover;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:24px;transition:opacity .9s}#load h1{font:600 30px/1.1 var(--f);letter-spacing:-.015em;text-shadow:0 1px 14px #0008}#load p{text-shadow:0 1px 8px #000a}#load small{font-size:11px;color:#fffc;text-shadow:0 1px 6px #000a}#load.off{opacity:0;pointer-events:none}
 #cred{position:fixed;inset:auto 20px 20px auto;max-width:460px;max-height:70vh;overflow:auto;padding:18px;z-index:6;font-size:13px}#cred h2{font:600 16px var(--f);margin-bottom:8px}#cred p{color:var(--dim);margin-bottom:8px}#cred a{color:var(--ink)}
 [hidden]{display:none!important}body.embed #near,body:not([data-mode=aerial]) #near,body.quiet #near,body.quiet #go,body.quiet #top,body.quiet #opt{display:none}
 @media (max-width:1500px){body:not([data-mode=aerial]) #where{bottom:88px}}
@@ -44,6 +44,10 @@ body.quiet .pin{display:none}
 .pin,#go.places,#near{transition:opacity .3s}body:not(.engaged) .pin,body:not(.engaged) #go.places,body:not(.engaged) #near{opacity:0;visibility:hidden!important;transition:opacity .3s,visibility 0s .3s}
 #where{transition:bottom .3s}body.embed[data-mode=aerial]:not(.engaged) #where{bottom:20px}@media (max-width:820px){body[data-mode=aerial]:not(.engaged) #where,body.embed[data-mode=aerial]:not(.engaged) #where{bottom:calc(76px + env(safe-area-inset-bottom))}}
 @media (prefers-reduced-motion:reduce){.pin,#go.places,#near,#where{transition:none!important}}
+/* the map on phones (src/lite.js) */
+.lite #map,.lite #near,.lite #tod{display:none}.lite canvas#c{z-index:0}#fly{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .4s}#fly.on{opacity:1}
+.room{position:fixed;inset:0;overflow:hidden;opacity:0;transition:opacity .5s;background:#17160f}.room.on{opacity:1}.room div{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}.room img{position:absolute;left:-512px;top:-512px;width:1024px;height:1024px;backface-visibility:hidden;-webkit-user-select:none;user-select:none}
+.lite[data-mode=walk] canvas#c{opacity:0}
 </style></head><body>
 <canvas id="c" tabindex="0" aria-label="3D view"></canvas>
 <nav id="top" class="pane"><button data-m="drive"></button><button data-m="walk"></button><button data-m="aerial"></button></nav>
@@ -53,4 +57,8 @@ body.quiet .pin{display:none}
 <section id="near" class="pane"></section>
 <section id="cred" class="pane" hidden></section>
 <div id="load"><h1>Brestnik</h1><p id="lp">Loading the land</p><small>Map data © OpenStreetMap contributors. Cars by comrade1280, David_Holiday, farhad.Guli, Tomasoo and razor24, cherry bark by sebastianzander, CC BY 4.0.</small></div>
-<script type="module" src="./src/main.js?v=34"></script></body></html>
+<script>
+// a phone or a tablet gets views made beforehand from this same model (src/lite.js): building the model there took about 1 GB, and on the owner's iPhone only the still picture came up (2026-12-23). ?light=0 or 1 opens the model itself.
+var M = matchMedia, phone = !/[?&]light=/.test(location.search) && (M('(max-width:820px)').matches || M('(pointer:coarse)').matches); if (phone) document.body.className = 'lite';
+import(phone ? './src/lite.js?v=35' : './src/main.js?v=35').catch(function (e) { document.getElementById('lp').textContent = String(e && e.message || e); });
+</script></body></html>

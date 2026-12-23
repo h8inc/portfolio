@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Mail } from 'lucide-react';
 import { Footer } from '../components/Footer';
 import figures from '../data/brestnik-figures.json';
@@ -20,7 +20,7 @@ const CONCEPT = {
     { name: 'A yard, not a balcony', text: 'Every home has a private garden. A place for long dinners, for the kids to play, for tomatoes you grew yourself.' },
     { name: 'No wasted space', text: 'No shared stairwells. Every home has its own entrance, and the staircase is part of the home. Make it a gallery, a wine cellar or storage.' },
     { name: 'Space for the whole family', text: `About ${Math.round(figures['latest-12'].net / figures['latest-12'].homes)} m² inside, on average. Room for a long table, a quiet corner and kids who keep growing.` },
-    // Drive times are the map's own, without traffic: winery 2 min, supermarket and bus stop 3, school 4, kindergarten 5, hospital 8, centre 16; the 5 min walk to the supermarket is the owner's
+    // Drive times are the map's own, without traffic: winery 2 min, supermarket and bus stop 3, pharmacy and school 4, kindergarten 5, hospital 8, centre 16; the 5 min walk to the supermarket is the owner's
     { name: 'Nature at your front door', text: 'Orchards outside, the Rhodopes behind, in one of the up-and-coming places around Plovdiv. Shops, a school and a hospital are under 10 minutes by car, the city centre about 15.' }
   ]
 };
@@ -202,33 +202,11 @@ function keepPageScrolling(map: HTMLIFrameElement) {
 const credit = 'font-medium text-[#130F25] underline';
 
 /** Edge to edge, starting under the site menu (68px is the room the site leaves for it), and a little shorter than the window, so there is always some page left to scroll with. The map opens from the air; the flight from Plovdiv is on its button. Walking in it replaced the separate 360° tour.
- *  Phones and tablets get the light version of the map (about 180 MB of graphics memory instead of 1,000). If a phone still closes the page over it, the page
- *  comes back with a picture of the same view: the mark set before the map opens is only still there when the page never got to say goodbye. */
-const OPENING = 'brestnik-map-opening';
-function store(f: (s: Storage) => string | null | void) {
-  try { return f(window.sessionStorage) ?? null; } catch { return null; }
-}
-
+ *  Phones and tablets get the same map as views made beforehand from the same model (src/lite.js in the map): building the model there took about 1 GB and did not work on an iPhone. */
 function Explore() {
-  const [closed] = useState(() => window.matchMedia('(pointer: coarse)').matches && store((s) => s.getItem(OPENING)) === '1');
-  useEffect(() => {
-    if (closed) return;
-    const fine = () => store((s) => s.removeItem(OPENING));
-    store((s) => s.setItem(OPENING, '1'));
-    window.addEventListener('pagehide', fine);
-    const t = window.setTimeout(fine, 60000);
-    return () => { window.removeEventListener('pagehide', fine); window.clearTimeout(t); fine(); };
-  }, [closed]);
-  if (closed) {
-    return (
-      <section aria-label="The homes from the air" className="-mt-[68px] w-full bg-white">
-        <img src="/brestnik-map/public/cover.webp" width={1920} height={1080} alt="The two buildings from above with their roof gardens, among cherry orchards in blossom, with the village and the mountains behind" className="block h-[66svh] min-h-[420px] w-full object-cover object-[52%_50%]" />
-      </section>
-    );
-  }
   return (
     <section aria-label="Look around" className="-mt-[68px] w-full bg-white">
-      <iframe src="/brestnik-map/?embed&lang=en" title="3D map of the homes and the area around them" allow="fullscreen" onLoad={(e) => { clearMenu(e.currentTarget); keepPageScrolling(e.currentTarget); }} className="block h-[88svh] min-h-[560px] w-full border-0 bg-[#111]" />
+      <iframe src="/brestnik-map/?embed&lang=en" title="3D map of the homes and the area around them" allow="fullscreen" onLoad={(e) => { clearMenu(e.currentTarget); keepPageScrolling(e.currentTarget); }} className="block h-[88svh] min-h-[560px] [@media(max-height:500px)]:min-h-[94svh] w-full border-0 bg-[#111]" />
     </section>
   );
 }

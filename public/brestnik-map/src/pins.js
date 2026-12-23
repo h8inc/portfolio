@@ -1,17 +1,16 @@
 // The places close by, as pins on the map (owner, 2026-12-23: school, winery, supermarket, kindergarten, bus stop). A pin stands over its place;
 // when the place is out of the view it waits at that edge of the screen, so all of them are there from the first view. A tap flies towards the place.
-import * as THREE from 'three';
 const ICON = {                                                         // 24 x 24, drawn with one line
-  winery: ['#9c2f4f', 'M7 3h10l-.6 5.2a4.4 4.4 0 0 1-8.8 0zM12 12.8V20M8.5 20.5h7M7.6 7.5h8.8'], shop: ['#3f7f4c', 'M4 9h16l-1.6 10.5H5.6zM8 9l3-5.5M16 9l-3-5.5M9.5 12.5v4M14.5 12.5v4'],
+  winery: ['#9c2f4f', 'M7 3h10l-.6 5.2a4.4 4.4 0 0 1-8.8 0zM12 12.8V20M8.5 20.5h7M7.6 7.5h8.8'], pharmacy: ['#3f8f55', 'M10.2 20.3a4.6 4.6 0 0 1-6.5-6.5L13.8 3.7a4.6 4.6 0 0 1 6.5 6.5zM8.7 8.8l6.5 6.5'],
   bus: ['#2f6db3', 'M5 5.5h14V17H5zM5 11.5h14M8 17v2.5M16 17v2.5M8 14.3h.01M16 14.3h.01'], super: ['#2f7f77', 'M3 4.5h2.6l2.2 10.2h9.6L19.5 8H6.4M9 19h.01M16.5 19h.01'],
   school: ['#b9801c', 'M2.5 9.5 12 5l9.5 4.5L12 14zM6.5 11.6v4.6c3 2.4 8 2.4 11 0v-4.6M21.5 9.5V15'], kindergarten: ['#cf6242', 'M4 13h7v7H4zM13 13h7v7h-7zM8.5 4.5h7v7h-7z'],
   fuel: ['#59636f', 'M5 20.5V4h8.5v16.5M4 20.5h10.5M7.5 7h3.5v3.5H7.5M13.5 12h2v5a1.7 1.7 0 0 0 3.4 0V9L16.5 6.5'], hospital: ['#c23b4e', 'M9.3 4h5.4v5.3H20v5.4h-5.3V20H9.3v-5.3H4V9.3h5.3z'], centre: ['#6a5a9a', 'M4 20.5V9.5h6v11M10 20.5V4h10v16.5M3 20.5h18M13.5 8h3M13.5 12h3M13.5 16h3'] };
 export const icon = k => `<i style="background:${ICON[k][0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k][1]}"/></svg></i>`;
 export const howFar = (o, T) => o[4] ? `${o[4]} ${T.walkMin}` : `${o[5]} ${T.driveMin}`;                      // on foot where that is known
-const NEAR = 2000, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), p = new THREE.Vector3(), q = new THREE.Vector3();
+const NEAR = 2000, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), far = (a, c) => Math.hypot(a.x - c.x, a.y - c.y, a.z - c.z);
 
 export class Pins {
-  constructor(places, H, tap) { this.all = places.map((o, i) => ({ o, i, at: new THREE.Vector3(o[2], H(o[2], o[3]) + 7, o[3]), near: Math.hypot(o[2], o[3]) < NEAR, waits: o[6] !== 'fuel', tap: () => tap(i) })).sort((a, b) => a.at.x ** 2 + a.at.z ** 2 - b.at.x ** 2 - b.at.z ** 2); this.on = null; }
+  constructor(places, H, tap) { this.all = places.map((o, i) => ({ o, i, at: { x: o[2], y: H(o[2], o[3]) + 7, z: o[3] }, near: Math.hypot(o[2], o[3]) < NEAR, waits: o[6] !== 'fuel', tap: () => tap(i) })).sort((a, b) => a.at.x ** 2 + a.at.z ** 2 - b.at.x ** 2 - b.at.z ** 2); this.on = null; }
   label(lang, T) {                                                   // the words, and how much room each pin takes with and without its name
     const bg = lang === 'bg'; for (const a of this.all.slice().reverse()) {              // the nearest last, so it lies over the sticks of those pushed up behind it
       a.e?.remove(); const e = a.e = document.createElement('button'), o = a.o, time = howFar(o, T); e.type = 'button'; e.className = 'pin'; e.innerHTML = `${icon(o[6])}<span><u>${o[bg ? 7 : 8]}</u><b>${time}</b></span>`; e.setAttribute('aria-label', `${o[bg ? 0 : 1]}, ${time}`); e.onclick = a.tap; document.body.append(e);
@@ -22,10 +21,10 @@ export class Pins {
   place(c, dt, rule, edge, taken, floor, top) {
     const W = innerWidth, Hh = innerHeight, k = 1 - Math.exp(-dt * 7), t = Math.tan(c.fov * Math.PI / 360), room = 8, L = [];
     for (const a of this.all) {
-      const d = a.at.distanceTo(c.position); let s = rule(a, d); if (s) {
-        p.copy(a.at).applyMatrix4(c.matrixWorldInverse); const front = p.z < -1, x = front ? (p.x / -p.z / (t * c.aspect) * .5 + .5) * W : p.x < 0 ? -1e4 : 1e4, half = a.w / 2 + room; let y = front ? (.5 - p.y / -p.z / t * .5) * Hh : NaN;
+      const d = far(a.at, c.position); let s = rule(a, d); if (s) {
+        const { x: X, y: Y, z: Z } = a.at, m = c.matrixWorldInverse.elements, p = { x: m[0] * X + m[4] * Y + m[8] * Z + m[12], y: m[1] * X + m[5] * Y + m[9] * Z + m[13], z: m[2] * X + m[6] * Y + m[10] * Z + m[14] }, front = p.z < -1, x = front ? (p.x / -p.z / (t * c.aspect) * .5 + .5) * W : p.x < 0 ? -1e4 : 1e4, half = a.w / 2 + room; let y = front ? (.5 - p.y / -p.z / t * .5) * Hh : NaN;
         a.side = x < half - 14 ? -1 : x > W - half + 14 ? 1 : 0; if (a.side && !(edge && a.near && a.waits || this.on === a.i)) s = false; else {
-          if (a.side) { q.copy(a.at).sub(c.position); const far = Math.hypot(q.x, q.z); c.getWorldDirection(p); y = (.5 - Math.tan(Math.atan2(q.y, far) - Math.asin(p.y)) / t * .5) * Hh; }       // at the side it keeps the height it has in the landscape
+          if (a.side) { y = (.5 - Math.tan(Math.atan2(Y - c.position.y, Math.hypot(X - c.position.x, Z - c.position.z)) - Math.asin(clamp(-m[6], -1, 1))) / t * .5) * Hh; }       // at the side it keeps the height it has in the landscape
           if (!a.side && (y < 30 || y > floor + 60)) s = false; a.ax = a.side ? a.side < 0 ? a.we / 2 : W - a.we / 2 : x; a.ay = clamp(y, top + a.h, floor);
         }
       }
