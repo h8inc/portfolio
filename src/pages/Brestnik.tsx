@@ -74,12 +74,18 @@ function Step({ n, title, text, wide = false, tone, children }: {
 }
 
 /** A detailed plan: full width, and scrolls sideways where the screen is too small to read it. */
-function Drawing({ img, width, height, alt, minWidth = 'min-w-[760px]', children }: { img: string; width: number; height: number; alt: string; minWidth?: string; children?: ReactNode }) {
+function Plan({ img, width, height, alt, minWidth = 'min-w-[760px]' }: { img: string; width: number; height: number; alt: string; minWidth?: string }) {
+  return (
+    <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Plan, scrolls sideways on a small screen">
+      <img src={`${IMG}/${img}`} width={width} height={height} loading="lazy" alt={alt} className={`h-auto w-full p-4 sm:p-6 ${minWidth}`} />
+    </div>
+  );
+}
+
+function Drawing({ children, ...plan }: Parameters<typeof Plan>[0] & { children?: ReactNode }) {
   return (
     <div className={frame}>
-      <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Plan, scrolls sideways on a small screen">
-        <img src={`${IMG}/${img}`} width={width} height={height} loading="lazy" alt={alt} className={`h-auto w-full p-4 sm:p-6 ${minWidth}`} />
-      </div>
+      <Plan {...plan} />
       {children}
     </div>
   );
@@ -87,16 +93,21 @@ function Drawing({ img, width, height, alt, minWidth = 'min-w-[760px]', children
 
 type LayoutId = keyof typeof figures;
 
-const isLatest = (id: LayoutId) => id === 'v12' || id === 'v13' || id === 'v14';
 const num = (n: number) => n.toLocaleString('en-GB');
 const netArea = (id: LayoutId) => `${num(figures[id].net)} m²`;
 
-/** The three latest versions, then what came before. */
-const LAYOUTS: { id: LayoutId; name: string; kind: string; note: string; img: string; width: number; height: number }[] = [
-  { id: 'v12', name: 'Version 12', kind: '2 blocks of 6 apartments, with room to turn', note: 'The back building is a little narrower than the front one, so cars can turn around at the end of the lane. The apartments sit three on top of each other, each on one level with its own front door and stairs. This is the ground floor. The top apartments have their terraces on the roof.', img: 'layout-v12.svg', width: 1522, height: 704 },
+type Layout = { id: LayoutId; name: string; kind: string; note: string; img: string; width: number; height: number };
+
+/** Section 6. The front building is the one by the road, on the left of the site plan. */
+const LATEST: Layout[] = [
+  { id: 'v12', name: 'Version 12', kind: '2 blocks of 6 apartments, with room to turn', note: 'The back building is a little narrower than the front one, so cars can turn around at the end of the lane. The apartments sit three on top of each other, each on one level with its own front door and stairs.', img: 'layout-v12.svg', width: 1522, height: 704 },
   { id: 'v13', name: 'Version 13', kind: 'Version 12, with a two-floor wing', note: 'The back building gets a wing towards the front block. The ground and middle apartments on that side gain a fourth bedroom, and the top one a terrace outside its living room. Green space only just passes.', img: 'layout-v13.svg', width: 1522, height: 704 },
-  { id: 'v14', name: 'Version 14', kind: '2 equal blocks, with the new floor plans', note: 'The front block twice, so all 12 homes are big. It has the most space inside of the three new versions, but no room for a car to turn. Cars would have to reverse out of the lane, and the municipality would have to agree to that.', img: 'layout-v14.svg', width: 1522, height: 704 },
-  { id: 'blocks-12', name: 'First 12 homes', kind: '2 blocks of 6 apartments', note: 'As big as version 14, with the earlier floor plans. There is no room for a car to turn here either. Each apartment has its own front door and stairs, and at least 50 m² outside: a garden, or the whole roof on the top floor.', img: 'blocks-12.svg', width: 1522, height: 704 },
+  { id: 'v14', name: 'Version 14', kind: '2 equal blocks', note: 'The front block twice, so all 12 homes are big. It has the most space inside of the three, but no room for a car to turn. Cars would have to reverse out of the lane, and the municipality would have to agree to that.', img: 'layout-v14.svg', width: 1522, height: 704 }
+];
+
+/** Section 7: what came before, as site plans only. */
+const EARLIER: Layout[] = [
+  { id: 'blocks-12', name: 'First 12 homes', kind: '2 blocks of 6 apartments', note: 'As big as version 14, with more space spent on hallways. There is no room for a car to turn here either. Each apartment has its own front door and stairs, and at least 50 m² outside: a garden, or the whole roof on the top floor.', img: 'blocks-12.svg', width: 1522, height: 704 },
   ...(
     [
       ['mix-16', '16 homes', '5 small blocks and a house', 'The most homes, and the smallest ones. Green space and parking are both at the limit.'],
@@ -144,23 +155,118 @@ function Figures({ id }: { id: LayoutId }) {
   );
 }
 
-/** One plan at a time, with its figures. */
 const pill = (on: boolean) => `min-h-11 cursor-pointer rounded-full border-2 border-black px-4 text-base font-medium ${on ? 'bg-[#130F25] text-white' : 'bg-white text-[#130F25] hover:bg-[#EDEAE4]'}`;
 
-function LayoutPicker() {
-  const [id, setId] = useState<LayoutId>('v12');
-  const l = LAYOUTS.find((x) => x.id === id)!;
+const FLOORS = [
+  { id: 'plot', name: 'Whole plot' },
+  { id: 'ground', name: 'Ground floor' },
+  { id: 'middle', name: 'Middle floor' },
+  { id: 'top', name: 'Top floor' },
+  { id: 'roof', name: 'Roof' }
+] as const;
+type Floor = Exclude<(typeof FLOORS)[number]['id'], 'plot'>;
+type Building = { name: string; img: string; height: number; notes: Record<Floor, string> };
+
+const FRONT: Building = {
+  name: 'Front building', img: 'front-new', height: 1100,
+  notes: {
+    ground: 'Two apartments with three bedrooms each, open to their gardens. The other doors lead up to the middle and top apartments. The middle ones have a winter garden by their front door.',
+    middle: 'Two apartments with three bedrooms, a study and two bathrooms each, and a balcony over the garden.',
+    top: 'Two apartments with four bedrooms, a study and two bathrooms each, a balcony, and stairs up to the roof.',
+    roof: 'A private terrace for each top apartment, with its own stairs.'
+  }
+};
+/** The buildings of each latest version, front one first. */
+const BUILDINGS: Record<'v12' | 'v13' | 'v14', Building[]> = {
+  v12: [FRONT, {
+    name: 'Back building', img: 'back-v12', height: 960,
+    notes: {
+      ground: 'Two apartments with three bedrooms each, open to their gardens. The doors in the middle lead up to the top apartments, and the ones on the sides to the middle apartments.',
+      middle: 'Two apartments with three bedrooms each. The living room gets light from two sides.',
+      top: 'Two apartments with three bedrooms and a study each, and stairs up to the roof.',
+      roof: 'A private terrace for each top apartment, with its own stairs.'
+    }
+  }],
+  v13: [FRONT, {
+    name: 'Back building, with the wing', img: 'back-v13', height: 960,
+    notes: {
+      ground: 'The wing is on the left. It gives the ground apartment there a fourth bedroom, and the middle one a winter garden by its front door.',
+      middle: 'In the wing, the middle apartment gets a fourth bedroom, a study and a bigger living room.',
+      top: 'The wing stops one floor lower, so the top apartment has a terrace outside its living room and a green roof next to it.',
+      roof: 'A private terrace for each top apartment, with its own stairs. The roof of the wing is one floor below.'
+    }
+  }],
+  v14: [{ ...FRONT, name: 'Both buildings, they are the same' }]
+};
+
+/** The latest versions: pick a version, then the whole plot or one floor of both its buildings. */
+function LatestPlans() {
+  const [id, setId] = useState<keyof typeof BUILDINGS>('v12');
+  const [floor, setFloor] = useState<(typeof FLOORS)[number]['id']>('plot');
+  const l = LATEST.find((x) => x.id === id)!;
   return (
     <>
-      <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Choose a layout">
-        {LAYOUTS.map((x) => (
-          <button
-            key={x.id}
-            type="button"
-            aria-pressed={x.id === id}
-            onClick={() => setId(x.id)}
-            className={pill(x.id === id)}
-          >
+      <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Choose a version">
+        {LATEST.map((x) => (
+          <button key={x.id} type="button" aria-pressed={x.id === id} onClick={() => setId(x.id as keyof typeof BUILDINGS)} className={pill(x.id === id)}>
+            {x.name}
+          </button>
+        ))}
+      </div>
+      <div className={frame}>
+        <div className="flex flex-wrap gap-x-6 border-b-[3px] border-black px-5 sm:px-6" role="group" aria-label={`Choose what to see of ${l.name}`}>
+          {FLOORS.map((x) => (
+            <button
+              key={x.id}
+              type="button"
+              aria-pressed={x.id === floor}
+              onClick={() => setFloor(x.id)}
+              className={`min-h-12 cursor-pointer border-b-4 pt-1 text-base font-medium ${x.id === floor ? 'border-[#FF6B00] text-[#130F25]' : 'border-transparent text-[#5f5a4f] hover:text-[#130F25]'}`}
+            >
+              {x.name}
+            </button>
+          ))}
+        </div>
+        {floor === 'plot' ? (
+          <>
+            <Plan img={l.img} width={l.width} height={l.height} alt={`Site plan: ${l.name}, ${l.kind}`} />
+            <p className="px-5 pb-5 text-base leading-relaxed text-[#3F3A2F] sm:px-6">
+              <strong className="text-[#130F25]">{l.kind}.</strong> {l.note}
+            </p>
+          </>
+        ) : (
+          <div className="divide-y-2 divide-black/10">
+            {BUILDINGS[id].map((b) => (
+              <div key={b.img}>
+                <div className="px-5 pt-6 sm:px-6">
+                  <h3 className="text-lg font-bold text-[#130F25] sm:text-xl" style={headFont}>
+                    {b.name}
+                  </h3>
+                  <p className="mt-1 text-base leading-relaxed text-[#3F3A2F]">{b.notes[floor]}</p>
+                </div>
+                <Plan img={`${b.img}-${floor}.svg`} width={1270} height={b.height} alt={`Floor plan: ${l.name}, ${b.name.toLowerCase()}, ${floor === 'roof' ? 'roof' : `${floor} floor`}`} minWidth="min-w-[980px]" />
+              </div>
+            ))}
+          </div>
+        )}
+        <Figures id={id} />
+      </div>
+      <div className="mt-4">
+        <DrawingsPdf />
+      </div>
+    </>
+  );
+}
+
+/** The layouts before those, one site plan at a time. */
+function EarlierPlans() {
+  const [id, setId] = useState<LayoutId>('blocks-12');
+  const l = EARLIER.find((x) => x.id === id)!;
+  return (
+    <>
+      <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Choose an earlier layout">
+        {EARLIER.map((x) => (
+          <button key={x.id} type="button" aria-pressed={x.id === id} onClick={() => setId(x.id)} className={pill(x.id === id)}>
             {x.name}
           </button>
         ))}
@@ -169,76 +275,7 @@ function LayoutPicker() {
         <p className="px-5 pb-5 text-base leading-relaxed text-[#3F3A2F] sm:px-6">
           <strong className="text-[#130F25]">{l.kind}.</strong> {l.note}
         </p>
-        {isLatest(id) && (
-          <div className="-mt-3 px-5 pb-4 sm:px-6">
-            <DrawingsPdf />
-          </div>
-        )}
         <Figures id={id} />
-      </Drawing>
-    </>
-  );
-}
-
-const NEW_FLOORS = ['ground', 'middle', 'top', 'roof'] as const;
-const NEW_FLOOR_NAMES = { ground: 'Ground floor', middle: 'Middle floor', top: 'Top floor', roof: 'Roof' };
-
-/** The buildings of versions 12 to 14. The front block is the same in all three. */
-const NEW_PLANS = [
-  {
-    id: 'back-v12', name: 'Version 12, back', height: 960,
-    notes: {
-      ground: 'Two apartments with three bedrooms each, open to their gardens. The doors in the middle lead up to the top apartments, and the ones on the sides to the middle apartments.',
-      middle: 'Three bedrooms each. The stairs have a landing halfway up, and the living room gets light from two sides.',
-      top: 'Three bedrooms and a study each, with stairs up to the roof.',
-      roof: 'Each top apartment has its own terrace, with its own stairs.'
-    }
-  },
-  {
-    id: 'back-v13', name: 'Version 13, back', height: 960,
-    notes: {
-      ground: 'The wing is on the left. It gives the ground apartment there a fourth bedroom, and the middle one a winter garden by its front door.',
-      middle: 'In the wing, the middle apartment gets a fourth bedroom, a study and a bigger living room.',
-      top: 'The wing stops one floor lower, so the top apartment has a terrace outside its living room and a green roof next to it.',
-      roof: 'The same two roof terraces as in version 12. The roof of the wing is one floor below.'
-    }
-  },
-  {
-    id: 'front-new', name: 'Front block, all three', height: 1100,
-    notes: {
-      ground: 'The same block in versions 12, 13 and 14. In version 14, the building at the back is this one too. The ground apartments have three bedrooms, and the middle ones a winter garden by their front door.',
-      middle: 'Three bedrooms, a study and two bathrooms each, with a balcony over the garden.',
-      top: 'Four bedrooms, a study and two bathrooms each, with a balcony and stairs up to the roof.',
-      roof: 'Each top apartment has its own terrace, with its own stairs.'
-    }
-  }
-] as const;
-
-function NewPlans() {
-  const [id, setId] = useState<(typeof NEW_PLANS)[number]['id']>('back-v12');
-  const [floor, setFloor] = useState<(typeof NEW_FLOORS)[number]>('ground');
-  const b = NEW_PLANS.find((x) => x.id === id)!;
-  return (
-    <>
-      <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Choose a building">
-        {NEW_PLANS.map((x) => (
-          <button key={x.id} type="button" aria-pressed={x.id === id} onClick={() => setId(x.id)} className={pill(x.id === id)}>
-            {x.name}
-          </button>
-        ))}
-      </div>
-      <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Choose a floor in this building">
-        {NEW_FLOORS.map((x) => (
-          <button key={x} type="button" aria-pressed={x === floor} onClick={() => setFloor(x)} className={pill(x === floor)}>
-            {NEW_FLOOR_NAMES[x]}
-          </button>
-        ))}
-      </div>
-      <Drawing img={`${id}-${floor}.svg`} width={1270} height={b.height} alt={`Floor plan. ${b.name}, ${NEW_FLOOR_NAMES[floor].toLowerCase()}. ${b.notes[floor]}`} minWidth="min-w-[980px]">
-        <p className="px-5 pb-5 text-base leading-relaxed text-[#3F3A2F] sm:px-6">{b.notes[floor]}</p>
-        <div className="-mt-3 px-5 pb-4 sm:px-6">
-          <DrawingsPdf />
-        </div>
       </Drawing>
     </>
   );
@@ -333,22 +370,16 @@ export default function Brestnik() {
           <img src={`${IMG}/limits.svg`} width={886} height={390} loading="lazy" alt="The same plot with the road strip, boundary distances and lane marked, leaving one area to build in" className={`h-auto w-full ${frame}`} />
         </Step>
 
-        <Step n={5} title="Where the sun falls" text="This is version 12, with a block in front and a building behind. The gap between them lets the sun reach the homes at the back, and from midday on it comes in from the garden side." wide tone="bg-white">
+        <Step n={5} title="Where the sun falls" text="This is version 12, one of the three latest, with a block in front and a building behind. The gap between them lets the sun reach the homes at the back, and from midday on it comes in from the garden side." wide tone="bg-white">
           <Drawing img="sun.svg" width={1707} height={1093} alt="Sun and shade around the two buildings of version 12 at 9:00, 13:00 and 17:00 in December, March and June. At 13:00 the garden side is in the sun on all three dates, and at 17:00 it is in the sun in March and June." />
         </Step>
 
-        <Step n={6} title="Same plot, eleven answers" text="Versions 12, 13 and 14 are the latest, with less space spent on hallways. The others are what I tried before." wide tone="bg-[#FAF7F0]">
-          <LayoutPicker />
+        <Step n={6} title="The latest plans" text="Three ways to build 12 homes. Pick a version, then a floor. You always see both buildings of that version." wide tone="bg-[#FAF7F0]">
+          <LatestPlans />
         </Step>
 
-        <Step n={7} title="Down to the rooms" text="A layout only works if the homes do. These are the plans for versions 12, 13 and 14, one floor at a time, and then the 8.4 m house I started with." wide tone="bg-white">
-          <NewPlans />
-          <h3 className="mb-4 mt-12 text-xl font-bold text-[#130F25] sm:text-2xl" style={headFont}>
-            The house I started with
-          </h3>
-          <div>
-            <Drawing img="floor-plans.svg" width={1150} height={672} alt="Floor plans of the house: ground floor, upper floor and roof terrace, with room names and sizes" minWidth="min-w-[860px]" />
-          </div>
+        <Step n={7} title="What I tried before" text="Eight earlier layouts for the same plot, from 6 houses to 16 homes." wide tone="bg-white">
+          <EarlierPlans />
         </Step>
 
         <Step n={8} title="What the plot can hold" text="The zone I’m applying for allows up to about 2,080 m² of built area here. This is how much of it each layout uses, and how much is left inside the homes." wide tone="bg-[#FAF7F0]">
@@ -366,11 +397,11 @@ export default function Brestnik() {
                   </tr>
                 </thead>
                 <tbody className="divide-y-2 divide-black/10">
-                  {LAYOUTS.map(({ id, name }) => {
+                  {[...LATEST, ...EARLIER].map(({ id, name }) => {
                     const f = figures[id];
                     const cells = [f.homes, `${num(f.gross)} m²`, netArea(id), `${Math.round(f.net / f.homes)} m²`, `${f.green.toFixed(1)}%`, f.parking];
                     return (
-                      <tr key={id} className={isLatest(id) ? 'bg-[#FFE9DB]' : ''}>
+                      <tr key={id} className={LATEST.some((x) => x.id === id) ? 'bg-[#FFE9DB]' : ''}>
                         <th scope="row" className="whitespace-nowrap px-3 py-3 pl-5 font-bold text-[#130F25] sm:pl-7">{name}</th>
                         {cells.map((c, i) => (
                           <td key={i} className="whitespace-nowrap px-3 py-3 text-right tabular-nums last:pr-5 sm:last:pr-7">{c}</td>
