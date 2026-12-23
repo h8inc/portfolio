@@ -58,7 +58,7 @@ body.quiet .pin{display:none}
 <section id="cred" class="pane" hidden></section>
 <div id="load"><h1>Brestnik</h1><p id="lp">Loading the land</p><small>Map data © OpenStreetMap contributors. Cars by comrade1280, David_Holiday, farhad.Guli, Tomasoo and razor24, cherry bark by sebastianzander, CC BY 4.0.</small></div>
 <script>
-// a phone or a tablet gets views made beforehand from this same model (src/lite.js): building the model there took about 1 GB, and on the owner's iPhone only the still picture came up (2026-12-23). ?light=0 or 1 opens the model itself.
-var M = matchMedia, phone = !/[?&]light=/.test(location.search) && (M('(max-width:820px)').matches || M('(pointer:coarse)').matches); if (phone) document.body.className = 'lite';
+// a phone or a tablet gets views made beforehand from this same model (src/lite.js): building the model there took about 1 GB, and on the owner's iPhone only the still picture came up (2026-12-23). ?light=0 or 1 opens the model itself. ?lite opens the views on a computer too: the page uses them as the opening while the model loads behind.
+var M = matchMedia, phone = /[?&]lite\b/.test(location.search) || !/[?&]light=/.test(location.search) && (M('(max-width:820px)').matches || M('(pointer:coarse)').matches); if (phone) document.body.className = 'lite';
 import(phone ? './src/lite.js?v=35' : './src/main.js?v=35').catch(function (e) { document.getElementById('lp').textContent = String(e && e.message || e); });
 </script></body></html>

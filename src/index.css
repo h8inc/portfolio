@@ -455,3 +455,17 @@ img.broken-image-fallback {
 .phone-screen *::-webkit-scrollbar {
   display: none !important;
 }
+
+/* "Drag me" over the Brestnik map. Only transform moves, so it keeps going while the map is being built. */
+.brestnik-drag {
+  animation: brestnik-drag 2.4s ease-in-out infinite;
+}
+
+@keyframes brestnik-drag {
+  0%, 100% { transform: translateX(-28px); }
+  50% { transform: translateX(28px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brestnik-drag { animation: none; }
+}

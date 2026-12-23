@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { Mail } from 'lucide-react';
+import { Mail, Plane } from 'lucide-react';
+import { BrestnikMap } from '../components/BrestnikMap';
 import { Footer } from '../components/Footer';
 import figures from '../data/brestnik-figures.json';
 import { typography } from '../design/typography';
@@ -19,13 +20,14 @@ const CONCEPT = {
   points: [
     { name: 'A yard, not a balcony', text: 'Every home has a private garden. A place for long dinners, for the kids to play, for tomatoes you grew yourself.' },
     { name: 'No wasted space', text: 'No shared stairwells. Every home has its own entrance, and the staircase is part of the home. Make it a gallery, a wine cellar or storage.' },
-    { name: 'Space for the whole family', text: `About ${Math.round(figures['latest-12'].net / figures['latest-12'].homes)} m² inside, on average. Room for a long table, a quiet corner and kids who keep growing.` },
+    { name: 'Space for the whole family', text: `About ${Math.round(figures['latest-12'].net / figures['latest-12'].homes)} m² inside, on average. Room for a long table, a quiet corner and kids who keep growing. Plus 50 to over 100 m² of private garden, easy to look after, with space for the kids and the dog.` },
     // Drive times are the map's own, without traffic: winery 2 min, supermarket and bus stop 3, pharmacy and school 4, kindergarten 5, hospital 8, centre 16; the 5 min walk to the supermarket is the owner's
     { name: 'Nature at your front door', text: 'Orchards outside, the Rhodopes behind, in one of the up-and-coming places around Plovdiv. Shops, a school and a hospital are under 10 minutes by car, the city centre about 15.' }
   ]
 };
 const LOOK = {
-  title: 'Coffee in the garden.\nDinner on the roof.',
+  title: 'Your own garden.\n50 m² or more.',
+  text: 'Every home gets one. On the ground, it’s morning coffee under your own cherry tree. On the top floor it’s up on the roof, for dinner with the mountains in view.',
   note: 'Renders of the concept. The final design may change.',
   pictures: [
     { img: 'view-street.webp', alt: 'The two buildings from the road on a spring evening: earth-coloured brick, a pale stone wall over the front doors, tall dark window frames, a clipped laurel hedge, and white cherry blossom close to the camera' },
@@ -186,32 +188,21 @@ function BackBuilding() {
   );
 }
 
-/** Move the buttons inside the map down, clear of the site menu that floats over it. On a small screen they sit at the bottom instead. */
-function clearMenu(map: HTMLIFrameElement) {
-  const style = map.contentDocument?.createElement('style');
-  if (!style) return;
-  style.textContent = '#top, #opt { margin-top: 72px }';
-  map.contentDocument?.head.append(style);
-}
-
-/** The map zooms on scroll once it has been dragged. At full width that would hold the page still, so only a pinch gets through. */
-function keepPageScrolling(map: HTMLIFrameElement) {
-  map.contentWindow?.addEventListener('wheel', (e) => !e.ctrlKey && e.stopPropagation(), { capture: true });
-}
-
 const credit = 'font-medium text-[#130F25] underline';
 
-/** Edge to edge, starting under the site menu (68px is the room the site leaves for it), and a little shorter than the window, so there is always some page left to scroll with. The map opens from the air; the flight from Plovdiv is on its button. Walking in it replaced the separate 360° tour.
- *  Phones and tablets get the same map as views made beforehand from the same model (src/lite.js in the map): building the model there took about 1 GB and did not work on an iPhone. */
-function Explore() {
-  return (
-    <section aria-label="Look around" className="-mt-[68px] w-full bg-white">
-      <iframe src="/brestnik-map/?embed&lang=en" title="3D map of the homes and the area around them" allow="fullscreen" onLoad={(e) => { clearMenu(e.currentTarget); keepPageScrolling(e.currentTarget); }} className="block h-[88svh] min-h-[560px] [@media(max-height:500px)]:min-h-[94svh] w-full border-0 bg-[#111]" />
-    </section>
-  );
+/** Up to the map, and off from Plovdiv once it is in view. */
+function flyOver() {
+  const map = document.getElementById('map');
+  if (!map) return;
+  new IntersectionObserver((seen, o) => {
+    if (!seen.some((e) => e.isIntersecting)) return;
+    o.disconnect();
+    map.querySelector<HTMLIFrameElement>('iframe[data-active]')?.contentDocument?.querySelector<HTMLButtonElement>('#top button[data-m=drive]')?.click();
+  }, { threshold: 0.75 }).observe(map);
+  map.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
-function InvestButton({ where }: { where: 'top' | 'bottom' }) {
+function InvestButton({ where }: { where: 'middle' | 'bottom' }) {
   return (
     <a href={INVEST_URL} onClick={() => trackOutboundLink(INVEST_URL, `Brestnik investors, ${where}`)} className={`mt-5 ${buttonStyles.primary}`} style={buttonFontFamily.primary}>
       <Mail className="h-4 w-4" aria-hidden="true" />
@@ -220,19 +211,19 @@ function InvestButton({ where }: { where: 'top' | 'bottom' }) {
   );
 }
 
-/** Right under the map: where the project is, and the ask. */
+/** After the pictures: where the project is, and the ask. */
 function InvestStrip() {
   return (
-    <section aria-labelledby="invest-top" className="w-full bg-[#FAF7F0] py-10 sm:py-14">
+    <section aria-labelledby="invest-middle" className="w-full bg-[#FAF7F0] py-10 sm:py-14">
       <div className="mx-auto flex max-w-6xl flex-col items-start gap-x-10 gap-y-2 px-4 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
         <div>
-          <h2 id="invest-top" className={`${typography.h2.className} text-balance`} style={typography.h2.style}>
+          <h2 id="invest-middle" className={`${typography.h2.className} text-balance`} style={typography.h2.style}>
             Want to build this with me?
           </h2>
           <p className="mt-3 text-base leading-relaxed text-[#3F3A2F] text-pretty sm:text-lg">Land bought. Rezoning in progress. 12 homes next.</p>
         </div>
         <div className="shrink-0">
-          <InvestButton where="top" />
+          <InvestButton where="middle" />
         </div>
       </div>
     </section>
@@ -248,10 +239,9 @@ export default function Brestnik() {
     <>
       <main>
         <h1 className="sr-only">From farmland to homes</h1>
-        <Explore />
-        <InvestStrip />
+        <BrestnikMap />
 
-        <Step n={1} title={CONCEPT.title} text={CONCEPT.text} wide tone="bg-white">
+        <Step n={1} title={CONCEPT.title} text={CONCEPT.text} wide tone="bg-[#FAF7F0]">
           <ul className="grid gap-x-12 gap-y-7 sm:grid-cols-2">
             {CONCEPT.points.map((p) => (
               <li key={p.name}>
@@ -264,7 +254,11 @@ export default function Brestnik() {
           </ul>
         </Step>
 
-        <Step n={2} title={LOOK.title} wide tone="bg-[#FAF7F0]">
+        <Step n={2} title={LOOK.title} text={LOOK.text} wide tone="bg-white">
+          <button type="button" onClick={flyOver} className={`mb-8 ${buttonStyles.secondary}`} style={buttonFontFamily.secondary}>
+            <Plane className="h-4 w-4" aria-hidden="true" />
+            Fly over it
+          </button>
           <div className="grid gap-5 md:grid-cols-2">
             {LOOK.pictures.map((v, i) => (
               <img key={v.img} src={`${IMG}/${v.img}`} width={1920} height={1080} loading="lazy" alt={v.alt} className={`aspect-video h-auto w-full object-cover ${i % 3 ? '' : 'md:col-span-2'} ${frame}`} />
@@ -272,6 +266,8 @@ export default function Brestnik() {
           </div>
           <p className="mt-5 text-sm text-[#5f5a4f]">{LOOK.note}</p>
         </Step>
+
+        <InvestStrip />
 
         <Step n={3} title="An empty plot" text="1,800 m² of farmland near Plovdiv. Nobody can build on farmland, so I’m taking it through rezoning. The road to it is a municipal project, in planning right now. The map and the pictures show it already paved." tone="bg-white">
           <img src={`${IMG}/plot.svg`} width={886} height={390} loading="lazy" alt="The empty plot, 62.7 by 28.7 metres, next to a road" className={`h-auto w-full ${frame}`} />
