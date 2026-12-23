@@ -18,11 +18,13 @@ async function parts(root: string) {
   if (/\bexport\b/.test(life) || !/\bLife\b/.test(life)) throw new Error('brestnik-first: src/life.js looks different from what this expects');
   const at = '/brestnik-map/public/';
   const pic = (k: string) => `${at}lite/${data.views[k].u}?v=${v}`;
+  // A big screen stretches that picture to three times its size: there a sharp one is laid over it as soon as it has come (changing the picture itself would leave the blue behind it bare for a moment)
+  const sharp = JSON.parse(read('public/lite/lite.json')).wide.sharp as string;
   const people = (k: string) => `${at}life/first-${k}.webp?v=${v}`;
   // life.js is one class; the few lines below run it over the picture until the map takes over
   const run = `(()=>{${life};
 const D=${JSON.stringify(data)},k=matchMedia('${TALL}').matches?'tall':'wide',V=D.views[k],box=document.getElementById('first'),pic=box.querySelector('img'),c=box.querySelector('canvas'),g=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches,s=new Image;
-window.__lifeT0=Date.now();window.__lifeFirst=true;const seen=pic.decode().catch(()=>{});window.__firstSeen=Promise.race([seen,new Promise(r=>setTimeout(r,1500))]);seen.then(()=>performance.mark('first-picture'));s.src=k==='tall'?'${people('tall')}':'${people('wide')}';
+window.__lifeT0=Date.now();window.__lifeFirst=true;const seen=pic.decode().catch(()=>{});window.__firstSeen=Promise.race([seen,new Promise(r=>setTimeout(r,1500))]);seen.then(()=>{performance.mark('first-picture');if(k==='wide'&&box.clientWidth*devicePixelRatio>V.w*1.25){const b=new Image;b.src='${at}lite/${sharp}?v=${v}';b.alt='';b.decoding='sync';b.decode().then(()=>{if(window.__lifeFirst&&pic.currentSrc.includes(V.u))pic.parentNode.after(b)}).catch(()=>{})}});s.src=k==='tall'?'${people('tall')}':'${people('wide')}';
 Promise.all([seen,s.decode()]).then(()=>{const L=new Life(D,[s,D.first[k]]);let last=0;performance.mark('first-people');requestAnimationFrame(function draw(t){if(!window.__lifeFirst)return;requestAnimationFrame(draw);if(t-last<30)return;last=t;
 const r=Math.min(devicePixelRatio||1,2),w=Math.round(box.clientWidth*r),h=Math.round(box.clientHeight*r);if(c.width!==w||c.height!==h){c.width=w;c.height=h}g.clearRect(0,0,w,h);if(pic.currentSrc.includes(V.u))L.draw(g,w,h,V,[V.w,V.h],V.u,still?6:(Date.now()-window.__lifeT0)/1000)})}).catch(()=>{})})()`;
   const head = `<link rel="preload" as="image" href="${pic('tall')}" media="${TALL}" fetchpriority="high"><link rel="preload" as="image" href="${pic('wide')}" media="not all and ${TALL}" fetchpriority="high">

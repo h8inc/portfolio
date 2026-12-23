@@ -23,8 +23,16 @@ export class List {                                                     // numbe
   take(size) { return new THREE.BufferAttribute(this.t.slice(0, this.length), size); }
   index() { const i = this.t.slice(0, this.length); return new THREE.BufferAttribute(i.some(v => v >= 65535) ? i : Uint16Array.from(i), 1); }
 }
-export const breath = () => new Promise(r => { const t = setTimeout(r, 150); requestAnimationFrame(() => { clearTimeout(t); setTimeout(r); }); });      // let the phone finish what it was given
-export const share = t => { if (!t) return null; const n = t.source.version, m = t.clone(); if (LIGHT) { t.source.version = n; m.version = 1; } else m.needsUpdate = true; return m; };   // the same picture at another scale; on a phone it is already up and its copy is gone
+let own = false; export const apart = v => { own = v; };               // true once the page has seen that this frame runs in a process of its own (page.js): then nothing done here can stop the page, and there is no need to wait for the screen
+export const breath = () => own ? new Promise(r => setTimeout(r, 2)) : new Promise(r => { const t = setTimeout(r, 150); requestAnimationFrame(() => { clearTimeout(t); setTimeout(r); }); });      // let the phone finish what it was given
+// The map is built while someone is already looking at, or dragging, the light one, so nothing here may take the page away for long: it works for a few thousandths of a
+// second, lets the page draw a frame, and goes on (the owner, 23.12.2026: "Fix the freeze"). One builder at a time: whoever waits here goes on with a fresh piece.
+const BIT = /[?&]embed\b/.test(location.search) ? 8 : 20; let began = 0;
+export const due = () => performance.now() - began > BIT;
+let gl = null;                                                       // the graphics chip works behind the page: on a big screen it can be a quarter of a second late, and the next question to it then stops the page until it has caught up
+export const drained = async () => { if (!gl || gl.isContextLost()) return; const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t = performance.now(); if (!f) return; gl.flush(); do await breath(); while (gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED && !gl.isContextLost() && performance.now() - t < 1500); gl.deleteSync(f); };      // so wait for it without holding anything up
+export const rest = async all => { if (all || due()) { await drained(); if (!gl) await breath(); began = performance.now(); } };
+export const share = t => { if (!t) return null; const n = t.source.version, m = t.clone(); t.source.version = n; m.version = 1; return m; };   // the same picture at another scale: it is already on the graphics chip and its copy here is gone
 
 export const U = { eve: { value: 0 }, time: { value: 0 }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sun: { value: new THREE.Color() }, amb: { value: new THREE.Color() }, fog: { value: new THREE.Color() }, fogK: { value: 0.00007 } };
 
@@ -58,10 +66,11 @@ export const bearing = (b, alt = 0) => { const r = b * Math.PI / 180, a = alt * 
 const FS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`;
 const pass = (frag, uniforms, defines = {}) => new THREE.ShaderMaterial({ vertexShader: FS, fragmentShader: frag, uniforms, defines, depthTest: false, depthWrite: false, toneMapped: false });
 
+const UA = navigator.userAgent, OLD = !('createImageBitmap' in self) || /^((?!chrome|android).)*safari/i.test(UA) && +(UA.match(/Version\/(\d+)/)?.[1] || 99) < 17 || +(UA.match(/Firefox\/(\d+)/)?.[1] || 999) < 98;      // these turn pictures the wrong way round when they unpack them on the side
 export class Engine {
   constructor(canvas) {
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, depth: !LIGHT, powerPreference: 'high-performance', preserveDrawingBuffer: false });
-    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.info.autoReset = false; r.toneMapping = THREE.NoToneMapping;
+    gl = r.getContext(); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.info.autoReset = false; r.debug.checkShaderErrors = !/[?&]embed\b/.test(location.search); r.toneMapping = THREE.NoToneMapping;
     this.scene = new THREE.Scene(); this.far = new THREE.Scene();
     this.scene.fog = new THREE.FogExp2(0xffffff, 0.00007); this.far.fog = this.scene.fog;
     this.camera = new THREE.PerspectiveCamera(60, 1, 0.12, 9000); this.farCam = new THREE.PerspectiveCamera(60, 1, 300, 60000);
@@ -153,6 +162,29 @@ export class Engine {
     for (const k of [1, 2.6]) { this.gauss.uniforms.tC.value = this.b0.texture; this.gauss.uniforms.dir.value.set(px.x * 4 * k, 0); this.draw(this.gauss, this.b1); this.gauss.uniforms.tC.value = this.b1.texture; this.gauss.uniforms.dir.value.set(0, px.y * 4 * k); this.draw(this.gauss, this.b0); }
     const u = this.final.uniforms; u.tC.value = this.rt.texture; u.tA.value = this.a0.texture; u.tB.value = this.b0.texture; this.draw(this.final, null);
   }
+  // a picture from the network straight to the graphics chip: unpacked on the side, sent up one at a time, and its copy here let go
+  async photo(u, set, flip = true) {
+    if (OLD) { const i = new Image(); i.src = u; await i.decode(); await rest(); const t = new THREE.Texture(i); t.flipY = flip; Object.assign(t, set); t.size = [i.width, i.height]; t.needsUpdate = true; this.renderer.initTexture(t); return t; }
+    const r = await fetch(u); if (!r.ok) throw new Error(u.split('?')[0] + ' ' + r.status); const b = await createImageBitmap(await r.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none', imageOrientation: flip ? 'flipY' : 'from-image' });
+    const p = (this.line || Promise.resolve()).then(async () => { await rest(); const w = b.width, h = b.height, big = w * h > 2.2e6, t = new THREE.Texture(big ? { width: w, height: h } : b); t.flipY = false; Object.assign(t, set); t.size = [w, h]; t.needsUpdate = true;
+      if (big) t.source.dataReady = false; this.renderer.initTexture(t); if (big) for (let y = 0, n = Math.max(64, Math.floor(8e5 / w)), last = !t.generateMipmaps; y < h; y += n) {      // the large ones in strips
+        const s = await createImageBitmap(b, 0, y, w, Math.min(n, h - y), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), q = new THREE.Texture(s); await rest(); t.generateMipmaps = !last && y + n >= h; this.renderer.copyTextureToTexture(q, t, null, new THREE.Vector2(0, y)); t.generateMipmaps = !last; s.close(); }
+      b.close(); return t; }); this.line = p.catch(() => { }); return p;
+  }
+  async ready() { while (this.renderer.info.programs.some(p => !p.isReady())) await breath(); await rest(); }      // the browser translates the drawing programs on the side; asking for one too early would stop the page until it is done
+  async warm(list, scene, cam, target, layer = 7) {                    // shapes, pictures and drawing programs go up to the graphics chip one by one, onto a scrap nobody sees; the first whole frame then finds everything there
+    const r = this.renderer, lights = [this.sun, this.farSun], seen = new Set(), was = r.getRenderTarget(), auto = r.autoClear, bg = scene.background; scene.background = null; r.autoClear = true;
+    for (const o of list) { r.setRenderTarget(target); r.compile(o, cam, scene); r.setRenderTarget(was); if (due()) await rest(); } await this.ready();
+    cam = cam.clone(); cam.layers.set(layer); for (const l of lights) l.layers.enable(layer);
+    for (const o of list) { const m = o.material, k = [o.isInstancedMesh, m.alphaTest > 0, m.side].join(), v = [], cull = o.frustumCulled; for (let p = o; p; p = p.parent) if (!p.visible) { v.push(p); p.visible = true; }
+      o.frustumCulled = false; o.layers.enable(layer); if (o.castShadow && !seen.has(k)) { seen.add(k); r.shadowMap.needsUpdate = true; } r.setRenderTarget(target); r.render(scene, cam); r.setRenderTarget(was); r.shadowMap.needsUpdate = false; o.layers.disable(layer); o.frustumCulled = cull; for (const p of v) p.visible = false; if (due()) await rest(); }
+    for (const l of lights) l.layers.disable(layer); scene.background = bg; r.autoClear = auto;
+  }
+  async warmAll(pick, end) {                                          // end: the last few, and the passes that finish the picture
+    const all = s => { const L = []; s.traverse(o => { if (o.isMesh || o.isLine || o.isPoints) L.push(o); }); return L.filter(pick); }, t = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4 }); t.depthTexture = new THREE.DepthTexture(16, 16, THREE.UnsignedIntType);
+    await this.warm(all(this.scene), this.scene, this.camera, t); if (!end) { await this.warm(all(this.far).filter(o => o !== this.skyBox), this.far, this.farCam, t); t.dispose(); return; }
+    const P = [[this.ao, t], [this.blur, t], [this.bright, t], [this.gauss, t], [this.final, null]]; for (const [m, to] of P) { this.quad.material = m; this.renderer.setRenderTarget(to); this.renderer.compile(this.qs, this.qc); await rest(); } this.renderer.setRenderTarget(null); await this.ready(); t.dispose();
+  }
   dome(t, k, sh) {                                                     // the sky read straight from its photograph, turned by sh; three.js would first copy it six times over
     this.skyMat ||= new THREE.ShaderMaterial({ uniforms: { tS: { value: null }, k: { value: 1 }, sh: { value: 0 } }, side: THREE.BackSide, depthTest: false, depthWrite: false, toneMapped: false, fog: false,
       vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww; }',
@@ -165,14 +197,17 @@ export class Engine {
     const [az] = sunAt(hour), turn = (((az - 90) / 360 + .5 - info.sunU) % 1 + 1) % 1; let t = img; if (!LIGHT) { const w = img.width, h = img.height, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     const sh = turn * w, g = cv.getContext('2d'); g.drawImage(img, sh, 0); g.drawImage(img, sh - w, 0);
     t = new THREE.CanvasTexture(cv); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; }
+    const gd = new THREE.Mesh(new THREE.CircleGeometry(400, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(...preset.ground) })); gd.position.y = -2;
+    if (!LIGHT) { const r = this.renderer, s = new THREE.Scene(), c = new THREE.PerspectiveCamera(), scrap = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }), was = r.getRenderTarget(), on = f => { r.setRenderTarget(scrap); f(); r.setRenderTarget(was); };      // the photograph up, its cube, the programs: one at a time, or the light below asks for all of it at once (0.3 s in Safari)
+      r.initTexture(t); await rest(true); s.background = t; on(() => r.render(s, c)); await rest(true); s.add(gd); on(() => r.compile(s, c)); await this.ready(); on(() => r.render(s, c)); await rest(true); scrap.dispose(); }
     U.sunDir.value.copy(bearing(az, alt)); const S = new THREE.Color(...preset.sun);
     this.sun.color.copy(S); this.farSun.color.copy(S); this.sun.intensity = this.farSun.intensity = preset.power; this.farSun.position.copy(U.sunDir.value).multiplyScalar(1000);
     U.sun.value.copy(S).multiplyScalar(preset.power / Math.PI);
     const old = this.far.background, es = new THREE.Scene(); this.scene.background = null; if (LIGHT) es.add(this.dome(t, info.scale * preset.sky, turn)); else { this.far.background = es.background = t; this.far.backgroundIntensity = es.backgroundIntensity = info.scale * preset.sky; }
-    const gd = new THREE.Mesh(new THREE.CircleGeometry(400, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(...preset.ground) })); gd.position.y = -2; es.add(gd);
+    es.add(gd);
     const pm = new THREE.PMREMGenerator(this.renderer), was = this.envRT; this.envRT = pm.fromScene(es, 0, .1, 1000); this.env = this.envRT.texture; pm.dispose(); was?.dispose(); old?.dispose();
     this.scene.environment = this.env; this.far.environment = this.env; this.scene.environmentIntensity = this.far.environmentIntensity = preset.env;
     U.amb.value.setRGB(...preset.amb); U.fog.value.setRGB(...preset.fog); this.scene.fog.color.copy(U.fog.value); this.scene.fog.density = preset.haze; U.fogK.value = preset.haze; this.final.uniforms.expo.value = preset.expo; this.final.uniforms.warm.value = preset.warm;
-    this.hour = hour; this.preset = preset; return hour;
+    this.hour = hour; this.preset = preset; if (!LIGHT) img.close?.(); return hour;
   }
 }

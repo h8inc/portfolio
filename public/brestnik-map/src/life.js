@@ -3,7 +3,7 @@
 const RAD = Math.PI / 180, PX = 32, SLICE = 7.73, mix = (a, b, m) => a + (b - a) * m, mod = (a, n) => (a % n + n) % n;
 export class Life {
   constructor(d, sheets) {                                              // d: { tracks, cast, figures, seen: { picture: bytes } }, sheets: [picture, { figure: [x, y, width and height of a cell, its sides] }]
-    this.d = d; this.sheet = sheets[0]; this.where = sheets[1]; this.seen = {}; let n = 0; const b = this.dark = document.createElement('canvas'), g = b.getContext('2d'); b.width = this.sheet.width; b.height = this.sheet.height; g.drawImage(this.sheet, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#0b1210'; g.fillRect(0, 0, b.width, b.height);
+    this.d = d; this.sheet = sheets[0]; this.where = sheets[1]; this.seen = {}; let n = 0; if (this.sheet) { const b = this.dark = document.createElement('canvas'), g = b.getContext('2d'); b.width = this.sheet.width; b.height = this.sheet.height; g.drawImage(this.sheet, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#0b1210'; g.fillRect(0, 0, b.width, b.height); }                                             // the full model draws them itself and needs no shadows here
     for (const t of d.tracks) { const p = t.p, s = [0]; for (let i = 1; i < p.length; i++) s.push(s[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][2] - p[i - 1][2])); t.s = s; t.len = s[s.length - 1]; t.at = n; t.n = Math.round(t.len / d.ds) + 1; n += t.n; } this.n = n;
   }
   row(f, side) { const r = this.where[f]; if (!r) return null; let i = 0, m = 99; r[4].forEach((s, j) => { const d = Math.abs(mod(s - side + 12, 24) - 12); if (d < m) { m = d; i = j; } }); return [r[0], r[1] + i * r[3], r[2], r[3], m]; }
