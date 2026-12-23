@@ -16,6 +16,7 @@ PICTURES = {
     "view-street": ("ulitsa", 0.00, 0.00, 1.04), "view-roof": ("pokriv", 0.03, 0.02, 1.05), "view-garden": ("gradina", 0.04, 0.02, 1.04),
     "view-dusk": ("zdrach", 0.14, 0.02, 1.12), "view-air": ("otgore", 0.02, 0.01, 1.03), "view-meadow": ("livada", 0.02, 0.01, 1.04),
     "view-orchard": ("ovoshtna", 0.03, 0.01, 1.04), "view-jacuzzi": ("dzhakuzi", 0.05, 0.01, 1.10),
+    "view-jasmine": ("zhasmin", 0.04, 0.02, 1.04),
 }
 
 

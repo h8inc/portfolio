@@ -1,0 +1,4 @@
+# The map's full model runs in a sandboxed frame, so that building it cannot stop the page (src/components/BrestnikMap.tsx).
+# Such a frame may only read files that are open to everyone.
+/brestnik-map/*
+  Access-Control-Allow-Origin: *

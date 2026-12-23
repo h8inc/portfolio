@@ -1,13 +1,14 @@
 // What stands and what is coming round the plot: the petrol station at the turn, houses going up, and the homes filed for the parcels nearby.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { rnd } from './world.js';
+import { rnd } from './world.js'; import { rest } from './engine.js';
 
 const box = (w, h, d, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z), std = o => new THREE.MeshStandardMaterial({ roughness: .9, ...o });
 
 const wire = () => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#fff'; for (let i = 0; i < 256; i += 8) g.fillRect(i, 0, 1.6, 256); for (let i = 0; i < 256; i += 32) g.fillRect(0, i, 256, 1.6); g.fillRect(0, 0, 256, 7); g.fillRect(0, 249, 256, 7); g.fillRect(0, 0, 5, 256); g.fillRect(251, 0, 5, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };   // a site fence panel
 export class Around {
-  constructor(eng, world, tex) { this.eng = eng; this.w = world; this.tex = tex; this.planned(); this.sites(); this.near(); this.station(); }
+  constructor(eng, world, tex) { this.eng = eng; this.w = world; this.tex = tex; }
+  async build() { for (const k of ['planned', 'sites', 'near', 'station']) { this[k](); await rest(); } return this; }
   add(g, m, parent = this.eng.scene) { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; parent.add(o); return o; }
   put(g, x, z, a, dy = 0) { return g.rotateY(-a).translate(x, this.low(x, z) + dy, z); }
   low(x, z) { let y = 1e9; for (const [a, b] of [[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5]]) y = Math.min(y, this.w.H(x + a, z + b)); return y; }

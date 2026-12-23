@@ -20,6 +20,18 @@ const staticFolderIndex = (prefixes: string[]): Plugin => ({
   },
 });
 
+// The map's full model runs in a sandboxed frame (src/components/BrestnikMap.tsx), which may only read files that are open to everyone.
+// Netlify does the same through public/_headers.
+const mapIsOpen = (): Plugin => {
+  const open = (server: { middlewares: { use: (f: (req: { url?: string }, res: { setHeader: (k: string, v: string) => void }, next: () => void) => void) => void } }) => {
+    server.middlewares.use((req, res, next) => {
+      if (req.url?.startsWith('/brestnik-map/')) res.setHeader('Access-Control-Allow-Origin', '*');
+      next();
+    });
+  };
+  return { name: 'map-is-open', configureServer: open, configurePreviewServer: open };
+};
+
 // Working copies that stay in public/ for the local preview and the deck builders,
 // but must not be published. netlify.toml sends their old URLs to /strike/.
 const LOCAL_ONLY = ['strike/jack', 'strike/v1', 'strike/v2', 'strike/models'];
@@ -40,7 +52,7 @@ const dropLocalOnly = (dirs: string[]): Plugin => {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), staticFolderIndex(['/strike', '/brestnik-tour', '/brestnik-map']), dropLocalOnly(LOCAL_ONLY), brestnikFirst()],
+  plugins: [react(), tailwindcss(), staticFolderIndex(['/strike', '/brestnik-tour', '/brestnik-map']), mapIsOpen(), dropLocalOnly(LOCAL_ONLY), brestnikFirst()],
   optimizeDeps: {
     exclude: ['@h8inc/perp-ui'],
   },

@@ -40,7 +40,8 @@ const LOOK = {
     { img: 'view-jacuzzi.webp', alt: 'A jacuzzi lit from inside on a roof terrace at dusk, with two glasses on its edge, beside a table under a pergola with string lights, and the lights of the village below the Rhodopes' },
     { img: 'view-dusk.webp', alt: 'The garden side at dusk, with lamps on beside the balconies and poppies, St John’s wort and ryegrass in the field in front' },
     { img: 'view-orchard.webp', alt: 'The balconies of the second building across a meadow of ryegrass and poppies, with a cherry tree in white blossom close to the camera' },
-    { img: 'view-air.webp', alt: 'The two buildings from above with their roof gardens, among cherry orchards in blossom and a flowering meadow, with the village and the mountains behind' }
+    { img: 'view-air.webp', alt: 'The two buildings from above with their roof gardens, among cherry orchards in blossom and a flowering meadow, with the village and the mountains behind' },
+    { img: 'view-jasmine.webp', alt: 'The side wall seen through a cherry tree in fruit on a June morning: brick with a bay of pale stone from the ground to the roof, and white star jasmine climbing a black trellis up to the top floor' }
   ]
 };
 
@@ -376,7 +377,7 @@ export default function Brestnik() {
           </button>
           <div className="grid gap-5 md:grid-cols-2">
             {LOOK.pictures.map((v, i) => (
-              <img key={v.img} src={`${IMG}/${v.img}`} width={1920} height={1080} loading="lazy" alt={v.alt} className={`aspect-video h-auto w-full object-cover ${i % 3 ? '' : 'md:col-span-2'} ${frame}`} />
+              <img key={v.img} src={`${IMG}/${v.img}`} width={1920} height={1080} loading="lazy" alt={v.alt} className={`aspect-video h-auto w-full object-cover ${i % 3 === 0 || (i % 3 === 1 && i === LOOK.pictures.length - 1) ? 'md:col-span-2' : ''} ${frame}`} />
             ))}
           </div>
           <p className="mt-5 text-sm text-[#5f5a4f]">{LOOK.note}</p>
