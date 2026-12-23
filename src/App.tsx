@@ -26,6 +26,9 @@ const DemoBitcoin = lazy(() => import('./pages/Bitcoin'));
 const DEMO_PATHS = ['/demo/upsell', '/demo/security', '/demo/sell', '/demo/receive', '/demo/admin-evolution', '/demo/bitcoin'];
 const OVERLAY_PATHS = ['/tide', '/tide/build', '/tide/grow', '/tide/acquire', '/design', '/growth', '/about', '/extended', '/blockstream', '/brestnik'];
 
+/** /brestnik opens with its first picture already in the page (brestnik-first.ts), so there the page appears in place instead of sliding up. */
+const OPENED_WITH_PICTURE = !!document.getElementById('first');
+
 function App() {
   const location = useLocation();
   const isDemo = DEMO_PATHS.includes(location.pathname);
@@ -113,7 +116,7 @@ function App() {
       </div>
       
       {/* Overlay slides in from Home and back; pages inside it fade in place */}
-      <AnimatePresence>
+      <AnimatePresence initial={!OPENED_WITH_PICTURE}>
         {isOverlay && (
           <>
             {/* Background layer sits between Home and overlay content - fades with overlay */}

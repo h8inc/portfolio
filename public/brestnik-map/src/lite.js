@@ -1,6 +1,6 @@
 // The map on phones and tablets: views made beforehand from the full model (scripts/twin_lite.mjs), so nothing has to be built on the phone. Building it there took about
 // 1 GB, and on the owner's iPhone only the still picture came up (2026-12-23). The same three ways to look, the same pins: turning is a ring of pictures, the flight a film, walking a room of six pictures.
-import { Pins, icon, howFar } from './pins.js'; import { EMBED, TXT, credits } from './words.js';
+import { Pins, icon, howFar } from './pins.js'; import { EMBED, TXT, credits } from './words.js'; import { Life } from './life.js';
 const v = new URL(import.meta.url).search, DIR = 'public/lite/', $ = q => document.querySelector(q), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), angle = a => Math.atan2(Math.sin(a), Math.cos(a));
 const SMALL = matchMedia('(max-width:820px)'), STILL = matchMedia('(prefers-reduced-motion:reduce)').matches, canvas = $('#c'), g = canvas.getContext('2d', { alpha: false });
 let lang = new URLSearchParams(location.search).get('lang') === 'bg' ? 'bg' : 'en', T = TXT[lang], L, S, mode = 'aerial', pins, seen = true, home;
@@ -8,7 +8,7 @@ let lang = new URLSearchParams(location.search).get('lang') === 'bg' ? 'bg' : 'e
 // ---- pictures: fetched a few at a time, unpacked only when they are about to be shown, and only a handful kept unpacked --------------
 const KEEP = 14, files = new Map(), ready = new Map(), queue = []; let busy = 0;
 const file = u => { if (!files.has(u)) { const p = new Promise((ok, no) => queue.push([u, ok, no])); p.catch(() => files.delete(u)); files.set(u, p); next(); } return files.get(u); };
-async function next() { if (busy > 5 || !queue.length) return; busy++; const [u, ok, no] = queue.shift(); try { const r = await fetch(DIR + u + v); if (!r.ok) throw new Error(u + ' ' + r.status); const b = await r.blob(); have.add(u); ok(b); } catch (e) { no(e); } busy--; next(); }
+async function next() { if (busy > 5 || !queue.length) return; busy++; const [u, ok, no] = queue.shift(); try { const r = await fetch(DIR + u + v, have.size ? { priority: 'low' } : {}); if (!r.ok) throw new Error(u + ' ' + r.status); const b = await r.blob(); have.add(u); ok(b); } catch (e) { no(e); } busy--; next(); }
 const have = new Set(), opening = new Set();
 async function unpack(b) { if (window.createImageBitmap) try { return await createImageBitmap(b); } catch { } const i = new Image(), u = URL.createObjectURL(b); i.src = u; await new Promise((ok, no) => { i.onload = ok; i.onerror = no; }); URL.revokeObjectURL(u); return i; }
 async function picture(u) {
@@ -19,25 +19,37 @@ const ask = u => { if (ready.has(u) || opening.has(u)) return; opening.add(u); p
 
 // ---- what is on the screen: up to two pictures, one fading into the other --------------------------------------------------------------
 let shown = [], over = 0, dirty = true, cam = null, yaw = 0, spin = 0, sway = 0, turned = false, spot = null, from = null, fade = 1;
+const over2 = document.createElement('canvas'), g2 = over2.getContext('2d'); over2.id = 'life'; canvas.after(over2);
 const put = (u, a, z = 1) => { const b = ready.get(u); if (!b) return false; const w = canvas.width, h = canvas.height, k = Math.max(w / b.width, h / b.height) * z; g.globalAlpha = a; g.drawImage(b, (w - b.width * k) / 2, (h - b.height * k) / 2, b.width * k, b.height * k); g.globalAlpha = 1; return true; };
 const near = y => { let b = 0, m = 9; S.ring.forEach((f, i) => { const d = Math.abs(angle(f.yaw - y)); if (d < m) { m = d; b = i; } }); return b; };
-function fit() { const k = Math.min(devicePixelRatio || 1, 2), set = innerWidth < innerHeight ? 'tall' : 'wide'; canvas.width = innerWidth * k; canvas.height = innerHeight * k; dirty = true; if (L && (!S || S.name !== set)) { S = { ...L[set], name: set }; shown = []; from = null; S.ring.sort((a, b) => a.yaw - b.yaw); if (mode === 'aerial') pins?.on != null ? show(pins.on, true) : load(); else if (mode === 'drive') setMode('drive'); } }
+function fit() { const k = Math.min(devicePixelRatio || 1, 2), set = innerWidth < innerHeight ? 'tall' : 'wide'; canvas.width = over2.width = innerWidth * k; canvas.height = over2.height = innerHeight * k; dirty = true; if (L && (!S || S.name !== set)) { S = { ...L[set], name: set }; shown = []; from = null; S.ring.sort((a, b) => a.yaw - b.yaw); if (mode === 'aerial') pins?.on != null ? show(pins.on, true) : load(); else if (mode === 'drive') setMode('drive'); } }
 let asked = null; function load() {                                    // the opening view, then every fourth, then the rest once somebody turns it
   const by = S.ring.map(f => [Math.abs(angle(f.yaw - S.ring[near(L.yaw)].yaw)), f]).sort((a, b) => a[0] - b[0]).map(a => a[1]); for (const f of by) if (f.fine) file(f.u); by.filter((f, i) => !f.fine && f.n % 4 === 0).forEach(f => file(f.u)); if (engaged) rest();
 }
 function rest() { if (asked === S.name) return; asked = S.name; for (const f of S.ring.filter(f => f.n % 2 === 0).concat(S.ring)) file(f.u); }
 function aerial(dt) {
-  if (spot !== null) { const p = S.places[spot + 1]; cam = p; if (!ready.has(p.u)) ask(p.u); blend(p.u, dt); return; }
-  if (!turned && !STILL && seen && !engaged) { sway += dt; yaw = L.yaw + Math.sin(sway * .22) * L.sway; } else if (Math.abs(spin) > .01 && !drag.on) { yaw += spin * dt; spin *= Math.exp(-dt * 3.2); dirty = true; }
+  if (spot !== null) { const p = S.places[spot + 1]; cam = p; between = null; if (!ready.has(p.u)) ask(p.u); blend(p.u, dt); return; }
+  if (!turned && !STILL && seen && !engaged && !covered()) { sway += dt; yaw = L.yaw + Math.sin(sway * .22) * L.sway; } else if (Math.abs(spin) > .01 && !drag.on) { yaw += spin * dt; spin *= Math.exp(-dt * 3.2); dirty = true; }
   const i = near(yaw), f = S.ring[i], fine = f.fine && !turned; let j = i, m = 0; if (fine) { const q = S.ring[i + (angle(yaw - f.yaw) > 0 ? 1 : -1)]; if (q?.fine) { m = clamp(Math.abs(angle(yaw - f.yaw) / angle(q.yaw - f.yaw)), 0, 1); j = S.ring.indexOf(q); } }
   let a = f; if (!ready.has(f.u)) { ask(f.u); a = S.ring.filter(q => ready.has(q.u)).sort((x, y) => Math.abs(angle(x.yaw - yaw)) - Math.abs(angle(y.yaw - yaw)))[0]; }
   if (!a) return; if (turned && have.size) for (const s of [1, -1, 2, -2]) { const q = S.ring[(i + s + S.ring.length) % S.ring.length]; if (have.has(q.u)) ask(q.u); }
-  cam = a; if (fine && a === f && m > 0) { const q = S.ring[j]; if (ready.has(q.u)) { if (from && fade < 1) return blend(f.u, dt); shown = [f.u, q.u]; put(f.u, 1); put(q.u, m); return; } ask(q.u); } blend(a.u, dt);
+  cam = a; between = null; if (fine && a === f && m > 0) { const q = S.ring[j]; if (ready.has(q.u)) { if (from && fade < 1) return blend(f.u, dt); between = [q, m]; shown = [f.u, q.u]; put(f.u, 1); put(q.u, m); return; } ask(q.u); } blend(a.u, dt);
 }
 function blend(u, dt) {                                                // straight on while turning; from one place to another the old view dissolves
   if (!ready.has(u)) { if (from) put(from, 1); return; } if (from && from !== u && fade < 1 && ready.has(from)) { fade = Math.min(1, fade + dt * 2.2); const e = fade * fade * (3 - 2 * fade); shown = [from, u]; put(from, 1, 1 + e * .06); put(u, e, 1.05 - e * .05); dirty = true; } else { from = null; fade = 1; shown = [u]; put(u, 1); }
 }
 const leave = () => { from = shown[shown.length - 1] || null; fade = from ? 0 : 1; };
+
+// ---- the people: over the pictures of the ring, each where the picture's own camera sees them ------------------------------------------------
+let life = null, between = null, clear = 0, drawn = 0; const T0 = (() => { try { return parent.__lifeT0 ||= Date.now(); } catch { return Date.now(); } })();                 // the website's first page starts the same clock, so nobody jumps when the map takes over
+async function people() { const at = 'public/life/', soon = { priority: 'high' }, d = await (await fetch(at + 'life.json' + v, soon)).json(), get = async u => createImageBitmap(await (await fetch(at + u + v, soon)).blob()), sets = {}; life = { set: null, n: 0 };
+  life.want = async (set, all) => { const k = set + (all ? '+' : ''); if (sets[k]) return; sets[k] = true; try { const b = await get(`${all ? 'all' : 'first'}-${set}.webp`); if (S.name !== set) { b.close(); sets[k] = false; return; } life.l = new Life(d, [b, d[all ? 'all' : 'first'][set]]); life.set = set; } catch (e) { sets[k] = false; } }; }
+const covered = () => { try { return parent !== window && !!parent.__lifeFirst; } catch { return false; } };                     // the website's first picture is still in front: keep the same view behind it
+function living(t, dt) {
+  if (!life) return; if (life.set !== S.name) { life.want(S.name); if (!life.l) return; } if (turned || engaged) life.want(S.name, true); const on = mode === 'aerial' && spot === null && cam && !from && life.set === S.name; clear = clamp(clear + (on ? dt * 2.5 : -dt * 6), 0, 1); if (!on && !clear && !life.n) return; if (!dirty && !drag.on && Math.abs(spin) < .01 && t - drawn < 30) return; drawn = t;
+  g2.clearRect(0, 0, over2.width, over2.height); life.n = 0; if (!on || !clear) return; const c = between ? { p: cam.p.map((x, i) => x + (between[0].p[i] - x) * between[1]), m: cam.m.map((x, i) => x + (between[0].m[i] - x) * between[1]), fov: cam.fov } : cam;
+  life.n = life.l.draw(g2, over2.width, over2.height, c, [S.w, S.h], between && between[1] > .5 ? between[0].u : cam.u, STILL ? 6 : (Date.now() - T0) / 1000, clear);
+}
 
 // ---- the camera a picture was taken with, seen through this screen -----------------------------------------------------------------------
 function lens(c) { const t = Math.tan(c.fov * Math.PI / 360), A = innerWidth / innerHeight, I = S.w / S.h; return { position: { x: c.p[0], y: c.p[1], z: c.p[2] }, matrixWorldInverse: { elements: c.m }, fov: 2 * Math.atan(A > I ? t * I / A : t) * 180 / Math.PI, aspect: A }; }
@@ -107,15 +119,15 @@ function labels() {
   const y = new Map(L.pois.map(p => [p[2] + ',' + p[3], p[9]])); pins ||= new Pins(L.pois, (x, z) => y.get(x + ',' + z) - 7, show); pins.label(lang, T); home?.remove(); home = document.createElement('div'); home.className = 'tag home'; home.textContent = T.home; const b = document.createElement('b'); b.textContent = T.homeSub; home.append(b); document.body.append(home);
 }
 let last = 0; function loop(t) {
-  requestAnimationFrame(loop); if (!seen || document.hidden) { last = t; return; } const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; if (mode !== 'aerial') { if (dirty) { place(dt); dirty = false; } return; }
-  const live = dirty || drag.on || Math.abs(spin) > .01 || !turned && !engaged && spot === null && !STILL; if (live) { dirty = false; aerial(dt); still = 40; } if (live || still-- > 0) place(dt);          // at rest nothing is drawn, so nothing is spent
+  requestAnimationFrame(loop); if (!seen || document.hidden) { last = t; return; } const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; if (mode !== 'aerial') { if (dirty) { place(dt); dirty = false; } living(t, dt); return; }
+  const live = dirty || drag.on || Math.abs(spin) > .01 || !turned && !engaged && spot === null && !STILL; if (live) { dirty = false; aerial(dt); still = 40; } if (live || still-- > 0) place(dt); living(t, dt);          // at rest the picture itself is not drawn again; only the people move, thirty times a second
 }
 let still = 0;
 new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; if (!seen) { calm(); fly?.pause(); } else if (fly) buttons(); }).observe(canvas);
 
 async function boot() {
   document.body.classList.add('embed'); const r = await fetch(DIR + 'lite.json' + v); if (!r.ok) throw new Error('lite.json ' + r.status); L = await r.json(); yaw = L.yaw; labels(); fit(); addEventListener('resize', () => { fit(); look(); if (mode === 'aerial') buttons(); }); SMALL.addEventListener?.('change', buttons);
-  document.body.dataset.mode = 'aerial'; for (const b of document.querySelectorAll('#top button')) b.setAttribute('aria-pressed', b.dataset.m === 'aerial'); buttons(); say(); await picture(S.ring[near(yaw)].u); requestAnimationFrame(loop); setTimeout(() => $('#load').classList.add('off'), 120);
+  document.body.dataset.mode = 'aerial'; for (const b of document.querySelectorAll('#top button')) b.setAttribute('aria-pressed', b.dataset.m === 'aerial'); buttons(); say(); if (covered()) $('#load').style.transition = 'none'; const first = picture(S.ring[near(yaw)].u); first.then(people).catch(() => { }); await first; requestAnimationFrame(loop); setTimeout(() => $('#load').classList.add('off'), 120);
 }
-window.__twin = { lite: true, site: true, ORBIT: { get yaw() { return yaw; }, get pitch() { return 0; } }, stat: { fps: 60 }, get state() { return { mode, at, spot, turned, shown: shown.slice(), unpacked: ready.size, fetched: have.size }; } };
+window.__twin = { lite: true, site: true, ORBIT: { get yaw() { return yaw; }, get pitch() { return 0; } }, stat: { fps: 60 }, get state() { return { mode, at, spot, turned, shown: shown.slice(), unpacked: ready.size, people: life?.n || 0, fetched: have.size }; } };
 boot().catch(e => { console.error(e); $('#lp').textContent = String(e.message || e); });

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Hand } from 'lucide-react';
 
 /** What the page uses of the map inside the frame (window.__twin, set by src/main.js and src/lite.js in the map). */
@@ -7,8 +7,14 @@ type Twin = {
   HOME?: { yaw: number };
   homeR?: () => number;
   /** Only on the light map */
-  state?: { mode: string; spot: number | null; turned: boolean };
+  state?: { mode: string; spot: number | null; turned: boolean; people?: number };
 };
+declare global {
+  interface Window {
+    /** The page's first picture is still in front; the light map keeps still behind it (src/lite.js in the map). */
+    __lifeFirst?: boolean;
+  }
+}
 type MapWindow = Window & { __twin?: Twin; __hold?: boolean };
 
 /** The map picks its own version by screen. A new frame can have no width for a moment and pass for a phone, so on a computer the page asks by name: `lite` for the views, `light=0` for the full model. */
@@ -63,6 +69,8 @@ export function BrestnikMap() {
   const held = useRef(false);
   const touched = useRef(0);
   const openedAt = useRef(0);
+  const slot = useRef<HTMLDivElement>(null);
+  const [first] = useState(() => document.getElementById('first'));
 
   const ready = (map: HTMLIFrameElement) => {
     clearMenu(map);
@@ -76,6 +84,31 @@ export function BrestnikMap() {
     const s = inside(light.current)?.__twin?.state;
     return !held.current && Date.now() - touched.current > QUIET && Date.now() - openedAt.current > FIRST && (!s || (s.mode === 'aerial' && s.spot === null));
   };
+
+  // The first picture came with the page (brestnik-first.ts). Take it into the page, so it scrolls along
+  useLayoutEffect(() => {
+    if (!first || !slot.current) return;
+    first.classList.add('held');
+    slot.current.append(first);
+  }, [first]);
+
+  // The light map behind it shows the same view with the same people in the same places: let go of the picture
+  useEffect(() => {
+    if (!first) return;
+    let up = 0;
+    const t = setInterval(() => {
+      const d = light.current?.contentDocument?.querySelector('#load');
+      if (!opened(light.current) || !d || Number(getComputedStyle(d).opacity) > 0.02) return;
+      if (!touched.current && !inside(light.current)?.__twin?.state?.people && ++up < 15) return; // somebody dragging wants to see it turn
+      clearInterval(t);
+      first.style.opacity = '0';
+      setTimeout(() => { window.__lifeFirst = false; first.remove(); }, 380);
+    }, 100);
+    return () => {
+      clearInterval(t);
+      setTimeout(() => { if (!first.isConnected) window.__lifeFirst = false; }); // left the page before the map opened
+    };
+  }, [first]);
 
   // The light map is up: show the hint, and start on the full one
   useEffect(() => {
@@ -140,7 +173,8 @@ export function BrestnikMap() {
       {stage !== 'full' && (
         <iframe key="light" ref={light} src={phone ? SRC : `${SRC}&lite`} title="Map of the homes and the area around them" allow="fullscreen" data-active={stage === 'light' || stage === 'both' || undefined} inert={stage === 'swap'} onLoad={(e) => ready(e.currentTarget)} style={{ transition: `opacity ${FADE}ms` }} className={`${frame} ${stage === 'swap' ? 'pointer-events-none opacity-0' : ''}`} />
       )}
-      <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-[60%] sm:top-[76%] flex justify-center transition-opacity duration-300 ${hint === 'on' ? 'opacity-100' : 'opacity-0'}`}>
+      <div ref={slot} className="pointer-events-none absolute inset-0" />
+      <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-[66%] sm:top-[76%] flex justify-center transition-opacity duration-300 ${hint === 'on' ? 'opacity-100' : 'opacity-0'}`}>
         <span className="brestnik-drag flex items-center gap-2 rounded-full border-[3px] border-black bg-[#FAF7F0] px-5 py-2.5 text-base font-bold text-[#130F25] shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]" style={{ fontFamily: 'Aeonik Extended' }}>
           <Hand className="h-5 w-5" />
           Drag me

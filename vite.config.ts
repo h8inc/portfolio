@@ -3,6 +3,7 @@ import path from 'path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { brestnikFirst } from './brestnik-first';
 
 // Static pages in public/ (e.g. /strike/) are served by Netlify as folder index.html files.
 // Vite dev doesn't do that, so map folder URLs to their index.html locally.
@@ -39,7 +40,7 @@ const dropLocalOnly = (dirs: string[]): Plugin => {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), staticFolderIndex(['/strike', '/brestnik-tour', '/brestnik-map']), dropLocalOnly(LOCAL_ONLY)],
+  plugins: [react(), tailwindcss(), staticFolderIndex(['/strike', '/brestnik-tour', '/brestnik-map']), dropLocalOnly(LOCAL_ONLY), brestnikFirst()],
   optimizeDeps: {
     exclude: ['@h8inc/perp-ui'],
   },
