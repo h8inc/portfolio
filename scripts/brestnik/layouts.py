@@ -76,6 +76,46 @@ def plan(name, key):
     write(f'layout-{name}.svg', s.replace('</svg>', g + '</svg>'))
 
 
+FLOORS = {'parter': 'ground', 'etaj2': 'middle', 'pokriv': 'top'}
+PARTS = {'twins': (339, 474, 706, 716), 'houses': (1038, 474, 987, 716)}  # the two twin buildings, and the four town houses beside them
+WORDS = {
+    'Антре': 'Hall', 'Коридор': 'Hallway', 'Техн.': 'Utility', 'Гардеробна': 'Wardrobe', 'Дрешник': 'Wardrobe', 'Перално': 'Laundry', 'Баня': 'Bathroom',
+    'Баня род.': 'En suite', 'WC и душ': 'WC, shower', 'WC': 'WC', 'Кабинет': 'Study', 'Килер': 'Pantry', 'Склад': 'Store', 'Дневна': 'Living room',
+    'Дневна, кухня, трапезария': 'Living, kitchen, dining', 'Кухня и трапезария': 'Kitchen, dining', 'Родителска спалня': 'Main bedroom', 'Спалня 2': 'Bedroom 2',
+    'Спалня 3': 'Bedroom 3', 'Зимна градина': 'Winter garden', 'Тераса': 'Terrace', 'пергола': 'pergola', 'фотоволтаици': 'solar panels',
+    'стъклен покрив': 'glass roof', 'покрив': 'roof', 'нагоре': 'up', 'надолу': 'down', 'ТВ': 'TV', 'Вход М1': 'Entry M1', 'Вход М2': 'Entry M2',
+}
+
+
+def twins_and_houses():
+    """Every floor of the layout with 2 twin buildings and 4 town houses, from the sheets in its own folder."""
+    folder = next((HOUSES / 'out').glob(LAYOUTS['mix-10'][1]))
+
+    def english(m):
+        a, t = m.group(1), re.sub('<[^>]+>', '', m.group(2)).strip()
+        x, y = (float(re.search(rf'\b{k}="([\d.]+)"', a).group(1)) for k in 'xy')
+        if not any(x0 < x < x0 + w and y0 < y < y0 + h for x0, y0, w, h in PARTS.values()):
+            return ''
+        if t in WORDS:
+            t = WORDS[t]
+        elif n := re.match(r'СЕКЦИЯ (\d)', t):
+            t = f'Building {n.group(1)}'
+        elif n := re.match(r'КЪЩА (\d)', t):
+            t = f'House {n.group(1)}'
+        elif n := re.match(r'двор .*= (\d+) м²', t):
+            t = f'Garden, {n.group(1)} m²'
+        elif re.fullmatch(r'[\d,]+( м²)?|(ниша )?h [\d,]+', t):
+            t = t.replace(',', '.').replace('м²', 'm²').replace('ниша', 'niche')
+        else:
+            raise ValueError(t)
+        return f'<text{a}>{t}</text>'
+
+    for sheet, floor in FLOORS.items():
+        s = TEXT.sub(english, (folder / f'28-20-situatsia-s2k4-{sheet}.svg').read_text(encoding='utf-8'))
+        for part, (x, y, w, h) in PARTS.items():
+            write(f'mix-10-{part}-{floor}.svg', re.sub(r'<svg [^>]*>', f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="{x} {y} {w} {h}" {FONT}>', s, count=1))
+
+
 def version_12():
     """Version 12 as boxes in plan metres: the front block SHIFT closer to the road, the back building wider by as much."""
     b = lambda x0, x1, y0, y1, z1: {'x0': st.STRIP + x0, 'x1': st.STRIP + x1, 'y0': y0, 'y1': y1, 'z1': z1}
@@ -151,6 +191,7 @@ def figures():
 
 for n, (k, _) in LAYOUTS.items():
     plan(n, k)
+twins_and_houses()
 sun_study()
 versions.sheets()
 figures()
