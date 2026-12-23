@@ -1,7 +1,7 @@
 """Versions 12, 13 and 14: their site plans, floor plans and figures.
 
 The plans, the checks and the drawing live with the project (brestnik-projects, folder 2026-12-23-varianti-12-13-14).
-This only writes them into the site, in English. Nothing is written unless every check there passes.
+This only writes them into the site, in English, plus one PDF with every drawing in Bulgarian. Nothing is written unless every check there passes.
 """
 import os
 import sys
@@ -25,12 +25,13 @@ def figures():
 
 
 def sheets():
-    drawings.check()
+    figs = drawings.check()
     for name, (draw, *a) in drawings.sheets():
         old = next(k for k in NAMES if name.startswith(k))
         target = OUT / f'{name.replace(old, NAMES[old], 1)}.svg'
         target.write_text(draw(*a, lang='en'), encoding='utf-8')
         print(target.name, target.stat().st_size // 1024, 'KB')
+    drawings.pdf(OUT / 'versions-12-14-bg.pdf', figs)
 
 
 if __name__ == '__main__':

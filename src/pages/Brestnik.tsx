@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Mail, Plane } from 'lucide-react';
+import { FileText, Mail, Plane } from 'lucide-react';
 import { BrestnikMap } from '../components/BrestnikMap';
 import { Footer } from '../components/Footer';
 import figures from '../data/brestnik-figures.json';
@@ -107,6 +107,16 @@ const LAYOUTS: { id: LayoutId; name: string; kind: string; note: string; img: st
   ).map(([id, name, kind, note]) => ({ id, name, kind, note, img: `layout-${id}.svg`, width: 2150, height: 1008 }))
 ];
 
+/** Every drawing of versions 12 to 14 in one file, for people here who read plans in Bulgarian. */
+function DrawingsPdf() {
+  return (
+    <a href={`${IMG}/versions-12-14-bg.pdf`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-2 text-base font-medium text-[#130F25] underline">
+      <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
+      Versions 12 to 14, all drawings in Bulgarian (PDF)
+    </a>
+  );
+}
+
 /** The figures under a plan. */
 function Figures({ id }: { id: LayoutId }) {
   const f = figures[id];
@@ -156,6 +166,11 @@ function LayoutPicker() {
         <p className="px-5 pb-5 text-base leading-relaxed text-[#3F3A2F] sm:px-6">
           <strong className="text-[#130F25]">{l.kind}.</strong> {l.note}
         </p>
+        {/^v1\d$/.test(id) && (
+          <div className="-mt-3 px-5 pb-4 sm:px-6">
+            <DrawingsPdf />
+          </div>
+        )}
         <Figures id={id} />
       </Drawing>
     </>
@@ -248,6 +263,9 @@ function NewPlans() {
       </div>
       <Drawing img={`${id}-${floor}.svg`} width={1270} height={b.height} alt={`Floor plan. ${b.name}, ${NEW_FLOOR_NAMES[floor].toLowerCase()}. ${b.notes[floor]}`} minWidth="min-w-[980px]">
         <p className="px-5 pb-5 text-base leading-relaxed text-[#3F3A2F] sm:px-6">{b.notes[floor]}</p>
+        <div className="-mt-3 px-5 pb-4 sm:px-6">
+          <DrawingsPdf />
+        </div>
       </Drawing>
     </>
   );
