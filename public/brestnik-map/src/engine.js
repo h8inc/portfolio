@@ -1,6 +1,31 @@
 // Renderer, sky, sun and the picture that comes out of it: HDR scene (4× MSAA) → contact shadows → glow → film curve.
 import * as THREE from 'three';
 
+// a phone closes a page that takes too much memory, and this map took over 1 GB of it (measured 23.12.2026). On a phone or a tablet it is built lighter: compressed
+// pictures, one sky instead of five copies, packed shapes, a smaller shadow. ?light=1 shows that version on a computer, ?light=0 the full one on a phone.
+const ask = new URLSearchParams(location.search).get('light');
+export const LIGHT = ask ? ask === '1' : matchMedia('(max-width:820px)').matches || matchMedia('(pointer:coarse)').matches;
+const gone = function () { this.array = null; };                       // once it is on the graphics chip the page need not keep its own copy
+export function pack(g, fine, dice) {                                  // the same shape in half the memory; fine: smooth, shiny things; dice: numbers that choose colours and must stay exact
+  if (!LIGHT || g.packed) return g; g.packed = true; g.computeBoundingSphere(); g.computeBoundingBox();
+  for (const [k, a] of Object.entries(g.attributes)) { if (a.isInstancedBufferAttribute || a.isInterleavedBufferAttribute || !(a.array instanceof Float32Array)) continue; const n = a.count, s = a.itemSize, src = a.array; let lo = Infinity, hi = -Infinity; if (k === 'uv' || k === 'color') for (const v of src) { if (v < lo) lo = v; if (v > hi) hi = v; } let b = a;
+    const four = (T, f) => { const o = new T(n * 4); for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) o[i * 4 + j] = f(j < s ? src[i * s + j] : 1); return o; };
+    if (k === 'normal') b = fine ? new THREE.BufferAttribute(four(Int16Array, v => Math.round(v * 32767)), 4, true) : new THREE.BufferAttribute(four(Int8Array, v => Math.round(v * 127)), 4, true);
+    else if (k === 'color') b = hi <= 1 ? new THREE.BufferAttribute(four(Uint8Array, v => Math.round(v * 255)), 4, true) : new THREE.Float16BufferAttribute(four(Uint16Array, v => THREE.DataUtils.toHalfFloat(v)), 4);
+    else if (k === 'aR' && !dice) b = new THREE.Float16BufferAttribute(four(Uint16Array, v => THREE.DataUtils.toHalfFloat(v)), 4);
+    else if (k === 'uv' && lo >= 0 && hi <= 1) b = new THREE.BufferAttribute(Uint16Array.from(src, v => Math.round(v * 65535)), s, true);
+    g.setAttribute(k, b); b.onUpload(gone); }
+  if (g.index) { if (g.attributes.position.count < 65536 && g.index.array instanceof Uint32Array) g.setIndex(new THREE.BufferAttribute(Uint16Array.from(g.index.array), 1)); g.index.onUpload(gone); } return g;
+}
+export class List {                                                     // numbers for the graphics chip, kept tight while they are gathered: ordinary lists took 400 MB of a phone
+  constructor(T) { this.t = new T(256); this.length = 0; }
+  push(a, b, c, d, e, f) { let n = this.length; const k = arguments.length, m = n + k; if (k > 6) throw new Error('six at a time'); if (m > this.t.length) { const t = new this.t.constructor(this.t.length * 2); t.set(this.t); this.t = t; } const t = this.t; t[n++] = a; if (k > 1) t[n++] = b; if (k > 2) t[n++] = c; if (k > 3) t[n++] = d; if (k > 4) t[n++] = e; if (k > 5) t[n] = f; this.length = m; }
+  take(size) { return new THREE.BufferAttribute(this.t.slice(0, this.length), size); }
+  index() { const i = this.t.slice(0, this.length); return new THREE.BufferAttribute(i.some(v => v >= 65535) ? i : Uint16Array.from(i), 1); }
+}
+export const breath = () => new Promise(r => { const t = setTimeout(r, 150); requestAnimationFrame(() => { clearTimeout(t); setTimeout(r); }); });      // let the phone finish what it was given
+export const share = t => { if (!t) return null; const n = t.source.version, m = t.clone(); if (LIGHT) { t.source.version = n; m.version = 1; } else m.needsUpdate = true; return m; };   // the same picture at another scale; on a phone it is already up and its copy is gone
+
 export const U = { eve: { value: 0 }, time: { value: 0 }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sun: { value: new THREE.Color() }, amb: { value: new THREE.Color() }, fog: { value: new THREE.Color() }, fogK: { value: 0.00007 } };
 
 // aerial perspective for every material: distance haze, warmer towards the sun
@@ -35,12 +60,13 @@ const pass = (frag, uniforms, defines = {}) => new THREE.ShaderMaterial({ vertex
 
 export class Engine {
   constructor(canvas) {
-    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
+    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, depth: !LIGHT, powerPreference: 'high-performance', preserveDrawingBuffer: false });
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.info.autoReset = false; r.toneMapping = THREE.NoToneMapping;
     this.scene = new THREE.Scene(); this.far = new THREE.Scene();
     this.scene.fog = new THREE.FogExp2(0xffffff, 0.00007); this.far.fog = this.scene.fog;
     this.camera = new THREE.PerspectiveCamera(60, 1, 0.12, 9000); this.farCam = new THREE.PerspectiveCamera(60, 1, 300, 60000);
-    this.sun = new THREE.DirectionalLight(0xffffff, 3.4); this.sun.castShadow = true; this.sun.shadow.mapSize.set(4096, 4096); this.sun.shadow.bias = -0.0002; this.sun.shadow.normalBias = 0.03;
+    this.sun = new THREE.DirectionalLight(0xffffff, 3.4); this.sun.castShadow = true; this.sm = LIGHT ? 2048 : 4096; this.sun.shadow.mapSize.set(this.sm, this.sm); this.sun.shadow.bias = -0.0002; this.sun.shadow.normalBias = 0.03;
+    if (LIGHT) { const m = this.sun.shadow.map = new THREE.WebGLRenderTarget(this.sm, this.sm, { format: THREE.RedFormat }), d = m.depthTexture = new THREE.DepthTexture(this.sm, this.sm, THREE.UnsignedShortType); d.format = THREE.DepthFormat; d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; }
     this.scene.add(this.sun, this.sun.target);
     this.farSun = new THREE.DirectionalLight(0xffffff, 3.4); this.far.add(this.farSun);
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.qs = new THREE.Scene(); this.qs.add(this.quad); this.qc = new THREE.Camera();
@@ -110,8 +136,8 @@ export class Engine {
   }
   place(center, half) {                                               // one sharp map that follows the viewer, snapped so it never swims
     const s = this.sun.shadow, c = s.camera, d = U.sunDir.value;
-    if (half !== this.half2) { this.half2 = half; this.half = half / 1.15; Object.assign(c, { left: -half, right: half, top: half, bottom: -half, near: 1, far: half * 4 + 400 }); c.updateProjectionMatrix(); s.normalBias = Math.max(.02, half / 2048 * 1.6); s.bias = -.00012; }
-    const t = half * 2 / 4096, x = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), d).normalize(), y = new THREE.Vector3().crossVectors(d, x);
+    if (half !== this.half2) { this.half2 = half; this.half = half / 1.15; Object.assign(c, { left: -half, right: half, top: half, bottom: -half, near: 1, far: half * 4 + 400 }); c.updateProjectionMatrix(); s.normalBias = Math.max(.02, half * 2 / this.sm * 1.6); s.bias = -.00012; }
+    const t = half * 2 / this.sm, x = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), d).normalize(), y = new THREE.Vector3().crossVectors(d, x);
     const a = Math.round(center.dot(x) / t) * t, b = Math.round(center.dot(y) / t) * t, p = x.multiplyScalar(a).addScaledVector(y, b).addScaledVector(d, center.dot(d));
     this.sun.target.position.copy(p); this.sun.position.copy(p).addScaledVector(d, half * 2 + 150); this.sun.target.updateMatrixWorld(); this.sun.updateMatrixWorld();
   }
@@ -127,18 +153,24 @@ export class Engine {
     for (const k of [1, 2.6]) { this.gauss.uniforms.tC.value = this.b0.texture; this.gauss.uniforms.dir.value.set(px.x * 4 * k, 0); this.draw(this.gauss, this.b1); this.gauss.uniforms.tC.value = this.b1.texture; this.gauss.uniforms.dir.value.set(0, px.y * 4 * k); this.draw(this.gauss, this.b0); }
     const u = this.final.uniforms; u.tC.value = this.rt.texture; u.tA.value = this.a0.texture; u.tB.value = this.b0.texture; this.draw(this.final, null);
   }
+  dome(t, k, sh) {                                                     // the sky read straight from its photograph, turned by sh; three.js would first copy it six times over
+    this.skyMat ||= new THREE.ShaderMaterial({ uniforms: { tS: { value: null }, k: { value: 1 }, sh: { value: 0 } }, side: THREE.BackSide, depthTest: false, depthWrite: false, toneMapped: false, fog: false,
+      vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww; }',
+      fragmentShader: 'uniform sampler2D tS; uniform float k, sh; varying vec3 vD; void main(){ vec3 d = normalize(vD); gl_FragColor = vec4(texture2D(tS, vec2(atan(d.z, d.x) * .15915494 + .5 - sh, asin(clamp(d.y, -1., 1.)) * .31830989 + .5)).rgb * k, 1.); }' });
+    Object.assign(this.skyMat.uniforms, { tS: { value: t }, k: { value: k }, sh: { value: sh } }); this.skyMat.uniformsNeedUpdate = true;
+    const box = () => { const o = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), this.skyMat); o.frustumCulled = false; o.renderOrder = -1000; return o; }; if (!this.skyBox) { this.skyBox = box(); this.far.add(this.skyBox); } return box();
+  }
   async sky(key, info, img, preset) {                                  // turn the photographed sky until its sun stands where the real one does
     const alt = info.sunAlt; let hour = preset.from; for (let h = preset.from; h < preset.to; h += .02) if (Math.abs(sunAt(h)[1] - alt) < Math.abs(sunAt(hour)[1] - alt)) hour = h;
-    const [az] = sunAt(hour), w = img.width, h = img.height, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-    const sh = (((az - 90) / 360 + .5 - info.sunU) * w % w + w) % w, g = cv.getContext('2d'); g.drawImage(img, sh, 0); g.drawImage(img, sh - w, 0);
-    const t = new THREE.CanvasTexture(cv); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const [az] = sunAt(hour), turn = (((az - 90) / 360 + .5 - info.sunU) % 1 + 1) % 1; let t = img; if (!LIGHT) { const w = img.width, h = img.height, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const sh = turn * w, g = cv.getContext('2d'); g.drawImage(img, sh, 0); g.drawImage(img, sh - w, 0);
+    t = new THREE.CanvasTexture(cv); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; }
     U.sunDir.value.copy(bearing(az, alt)); const S = new THREE.Color(...preset.sun);
     this.sun.color.copy(S); this.farSun.color.copy(S); this.sun.intensity = this.farSun.intensity = preset.power; this.farSun.position.copy(U.sunDir.value).multiplyScalar(1000);
     U.sun.value.copy(S).multiplyScalar(preset.power / Math.PI);
-    this.far.background = t; this.far.backgroundIntensity = info.scale * preset.sky; this.scene.background = null;
-    const es = new THREE.Scene(); es.background = t; es.backgroundIntensity = info.scale * preset.sky;
+    const old = this.far.background, es = new THREE.Scene(); this.scene.background = null; if (LIGHT) es.add(this.dome(t, info.scale * preset.sky, turn)); else { this.far.background = es.background = t; this.far.backgroundIntensity = es.backgroundIntensity = info.scale * preset.sky; }
     const gd = new THREE.Mesh(new THREE.CircleGeometry(400, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(...preset.ground) })); gd.position.y = -2; es.add(gd);
-    const pm = new THREE.PMREMGenerator(this.renderer); this.env = pm.fromScene(es, 0, .1, 1000).texture; pm.dispose();
+    const pm = new THREE.PMREMGenerator(this.renderer), was = this.envRT; this.envRT = pm.fromScene(es, 0, .1, 1000); this.env = this.envRT.texture; pm.dispose(); was?.dispose(); old?.dispose();
     this.scene.environment = this.env; this.far.environment = this.env; this.scene.environmentIntensity = this.far.environmentIntensity = preset.env;
     U.amb.value.setRGB(...preset.amb); U.fog.value.setRGB(...preset.fog); this.scene.fog.color.copy(U.fog.value); this.scene.fog.density = preset.haze; U.fogK.value = preset.haze; this.final.uniforms.expo.value = preset.expo; this.final.uniforms.warm.value = preset.warm;
     this.hour = hour; this.preset = preset; return hour;

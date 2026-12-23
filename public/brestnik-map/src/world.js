@@ -1,7 +1,7 @@
 // The real place: terrain from the elevation tiles, roads and buildings from OpenStreetMap, the Rhodopes behind.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { U } from './engine.js';
+import { U, LIGHT, pack, List, breath } from './engine.js';
 
 export const RY = [.17, .17, .16, .15, .14, .12, .10, .08, .06, .10];
 const CLS = [11, 11, 11, 9, 7.5, 6, 4, 4.4, 2, 5.4];                      // the last one is the way in to the plot, asphalted as the municipality plans it
@@ -10,6 +10,7 @@ export const rnd = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2
 // the rest of the city comes packed: a number, how many points, the first point, then the way to each next one, in half metres
 export function unpack(a) { const o = []; for (let i = 0; i < a.length;) { const h = a[i++], n = a[i++], q = []; let x = 0, z = 0; for (let k = 0; k < n; k++) { x += a[i++]; z += a[i++]; q.push(x / 2, z / 2); } o.push([h, q]); } return o; }
 
+const cell = (a, b) => (a + 1e5) * 1e6 + b + 1e5;                      // the number of a square on the map
 export class World {
   constructor(eng, data, tex) { this.eng = eng; this.d = data.world; this.tex = tex; this.h = Float32Array.from(new Int16Array(data.dem), v => v / 50); this.farH = Float32Array.from(new Int16Array(data.far), v => v / 10); }
   H(x, z) {                                                            // exactly the height of the drawn triangle
@@ -17,9 +18,9 @@ export class World {
     const i = u | 0, j = v | 0, a = u - i, b = v - j, h = this.h, k = j * nx + i;
     return a + b < 1 ? h[k] + (h[k + 1] - h[k]) * a + (h[k + nx] - h[k]) * b : h[k + nx + 1] + (h[k + nx] - h[k + nx + 1]) * (1 - a) + (h[k + 1] - h[k + nx + 1]) * (1 - b);
   }
-  build() { this.terrain(); this.mountains(); this.buildings(); this.homes(); this.roads(); this.street(); }
-  homes() { const hs = new Map(); for (const [x, z, R] of this.solids) { const k = Math.floor(x / 40) + ',' + Math.floor(z / 40); if (!hs.has(k)) hs.set(k, []); hs.get(k).push([x, z, R]); }
-    this.home = (x, z, d) => { const a = Math.floor(x / 40), b = Math.floor(z / 40); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const s of hs.get((a + i) + ',' + (b + j)) || []) if (Math.hypot(s[0] - x, s[1] - z) < s[2] + d) return true; return false; }; }
+  async build() { for (const k of ['terrain', 'mountains', 'buildings', 'homes', 'roads', 'street']) { this[k](); if (LIGHT) await breath(); } if (LIGHT) this.lines = this.solids = null; }
+  homes() { const hs = new Map(); for (const [x, z, R] of this.solids) { const k = cell(Math.floor(x / 40), Math.floor(z / 40)); if (!hs.has(k)) hs.set(k, []); hs.get(k).push([x, z, R]); }
+    this.home = (x, z, d) => { const a = Math.floor(x / 40), b = Math.floor(z / 40); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const S = hs.get(cell(a + i, b + j)); if (S) for (let n = 0; n < S.length; n++) { const s = S[n]; if (Math.hypot(s[0] - x, s[1] - z) < s[2] + d) return true; } } return false; }; }
   street() {                                                           // lamps in town, power poles and garden walls in the village
     const L = [], P = [], W = B(), wires = [], r = rnd(404), home = this.home;
     this.lines.forEach(([c, l], id) => { if (c > 6 || c === 6) return; const w = CLS[c] / 2, n = normals(l), city = l[0][1] < -5200; let last = null;
@@ -33,7 +34,7 @@ export class World {
     inst(mergeGeometries([new THREE.CylinderGeometry(.09, .16, 8.4, 8).translate(0, 4, 0), boxAt(.09, .11, 1.7, 0, 7.55, 0)]), new THREE.MeshStandardMaterial({ map: this.tex.concrete, color: 0xc9c5ba, roughness: .95 }), P);
     const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wires, 3)); const wl = new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: 0x15150f })); this.small.push(wl); this.eng.scene.add(wl);
     const wm = new THREE.MeshStandardMaterial({ roughness: .95, side: THREE.DoubleSide }); wm.onBeforeCompile = s => { s.uniforms.tS = { value: this.tex.soil }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aR; varying vec4 vR; varying vec2 vM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR = aR; vM = uv;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vR; varying vec2 vM; uniform sampler2D tS;').replace('#include <map_fragment>', `float q = fract(vR.x * 7.); vec3 c = q < .3 ? vec3(.62, .57, .47) : q < .55 ? vec3(.50, .47, .42) : q < .75 ? vec3(.44, .24, .16) : vec3(.40, .41, .40); float st = texture2D(tS, vM / 3.).g / .5; if (q > .55 && q < .75) { vec2 b = vec2(vM.x / .26 + .5 * mod(floor(vM.y / .08), 2.), vM.y / .08); c *= .75 + .25 * step(.06, fract(b.x)) * step(.12, fract(b.y)); } diffuseColor.rgb = c * (.6 + .4 * st);`); };
-    const wo = new THREE.Mesh(geo(W), wm); wo.castShadow = wo.receiveShadow = true; this.eng.scene.add(wo); this.counts = [L.length, P.length, W.i.length / 3];
+    this.counts = [L.length, P.length, W.i.length / 3]; const wo = new THREE.Mesh(pack(geo(W)), wm); wo.castShadow = wo.receiveShadow = true; this.eng.scene.add(wo);
   }
   terrain() {
     const { x0, z0, step, nx, nz } = this.d, p = new Float32Array(nx * nz * 3), n = new Float32Array(nx * nz * 3), h = this.h, idx = [];
@@ -42,7 +43,7 @@ export class World {
       p.set([x0 + i * step, h[k], z0 + j * step], k * 3); n.set([v.x, v.y, v.z], k * 3);
       if (i < nx - 1 && j < nz - 1) idx.push(k, k + nx, k + 1, k + 1, k + nx, k + nx + 1);
     }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); g.setIndex(idx);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); g.setIndex(idx); pack(g);
     const m = new THREE.MeshStandardMaterial({ roughness: 1 }), T = this.tex, gr = this.d.ground;
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, { tG: { value: T.ground }, tN: { value: T.near }, tF: { value: T.field }, tR: { value: T.rye }, tSo: { value: T.soil }, g0: { value: new THREE.Vector4(x0, z0, gr[0] * gr[2], gr[1] * gr[2]) }, nh: { value: this.d.near } });
@@ -65,7 +66,7 @@ export class World {
       const f = Math.min(1, Math.max(0, (y - 90) / 160)), q = Math.sin(x * .0013 + Math.cos(z * .0017) * 2) * .5 + .5; c.push(.20 - .135 * f + q * .02, .20 - .105 * f + q * .02, .115 - .07 * f);
       if (i < nx - 1 && j < nz - 1) { const k = j * nx + i; idx.push(k, k + nx, k + 1, k + 1, k + nx, k + nx + 1); }
     }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(idx); g.computeVertexNormals(); pack(g);
     const hm = new THREE.MeshLambertMaterial({ vertexColors: true }), so = this.tex.soil; hm.onBeforeCompile = s => {               // woods and clearings on the slopes, instead of one smooth green
       s.uniforms.tSo = { value: so }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vF;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvF = position;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vF; uniform sampler2D tSo;').replace('#include <color_fragment>', `#include <color_fragment>
@@ -73,10 +74,10 @@ export class World {
     const o = new THREE.Mesh(g, hm); o.frustumCulled = false; this.eng.far.add(o);
   }
   roads() {
-    const R = this.d.roads, near = new Map(), key = (x, z) => Math.floor(x / 14) + ',' + Math.floor(z / 14), lines = R.map(([c, q, one]) => { const o = []; for (let i = 0; i < q.length; i += 2) o.push([q[i], q[i + 1]]); return [c, dense(o, 6), one]; });
+    const R = this.d.roads, near = new Map(), key = (x, z) => cell(Math.floor(x / 14), Math.floor(z / 14)), lines = R.map(([c, q, one]) => { const o = []; for (let i = 0; i < q.length; i += 2) o.push([q[i], q[i + 1]]); return [c, dense(o, 6), one]; });
     this.lines = lines; lines.forEach(([c, l, one], id) => { if (c !== 8) for (const p of l) { const k = key(...p); if (!near.has(k)) near.set(k, []); near.get(k).push([p[0], p[1], CLS[c] / 2, id, c === 9 ? 6 : c, one]); } });
-    const other = (x, z, id, gap, upto = 7) => { const a = Math.floor(x / 14), b = Math.floor(z / 14); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const q of near.get((a + i) + ',' + (b + j)) || []) if (q[3] !== id && q[4] <= upto && Math.hypot(q[0] - x, q[1] - z) < q[2] + gap) return true; return false; };
-    this.roadAt = (x, z) => { const a = Math.floor(x / 14), b = Math.floor(z / 14); let r = null, m = 9; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const q of near.get((a + i) + ',' + (b + j)) || []) { const d = Math.hypot(q[0] - x, q[1] - z); if (d < m) { m = d; r = q; } } return r; };
+    const other = (x, z, id, gap, upto = 7) => { const a = Math.floor(x / 14), b = Math.floor(z / 14); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const Q = near.get(cell(a + i, b + j)); if (Q) for (let n = 0; n < Q.length; n++) { const q = Q[n]; if (q[3] !== id && q[4] <= upto && Math.hypot(q[0] - x, q[1] - z) < q[2] + gap) return true; } } return false; };
+    this.roadAt = (x, z) => { const a = Math.floor(x / 14), b = Math.floor(z / 14); let r = null, m = 9; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const q of near.get(cell(a + i, b + j)) || []) { const d = Math.hypot(q[0] - x, q[1] - z); if (d < m) { m = d; r = q; } } return r; };
     this.nearRoad = (x, z, gap) => other(x, z, -1, gap);
     const bufs = { asphalt: B(), gravel: B(), walk: B() };
     lines.forEach(([c, l], id) => {
@@ -85,7 +86,7 @@ export class World {
       l.forEach((p, i) => { if (i) s += Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]); const j = other(p[0], p[1], id, 2.5, Math.max(c, 5)) ? 1 : 0;
         for (const k of col) { const x = p[0] + n[i][0] * k * w, z = p[1] + n[i][1] * k * w; b.p.push(x, this.H(x, z) + y - Math.abs(k) * w * .012, z); b.n.push(0, 1, 0); b.u.push(k * w, s); b.a.push(w, c, j, id % 13); } });
       const m = col.length; for (let i = 0; i < l.length - 1; i++) for (let k = 0; k < m - 1; k++) { const v = base + i * m + k; b.i.push(v, v + 1, v + m, v + 1, v + m + 1, v + m); }
-      const city = l[0][1] < -5200; if (c > 5 || !(city || (c >= 4 && Math.hypot(...l[0]) < 1900))) return;
+      const city = l[0][1] < -5200; if (LIGHT && city) return; if (c > 5 || !(city || (c >= 4 && Math.hypot(...l[0]) < (LIGHT ? 1000 : 1900)))) return;
       const W = city ? 2.6 : 1.4, q = bufs.walk;
       for (const sd of [-1, 1]) for (let i = 0; i < l.length - 1; i++) {
         const mid = [(l[i][0] + l[i + 1][0]) / 2, (l[i][1] + l[i + 1][1]) / 2], nm = n[i], cx = mid[0] + nm[0] * sd * (w + W / 2), cz = mid[1] + nm[1] * sd * (w + W / 2); if (other(cx, cz, id, W / 2 - .2, 6) || (!city && !this.home(cx, cz, 16))) continue;
@@ -120,7 +121,7 @@ export class World {
     const walk = new THREE.MeshStandardMaterial({ map: T.paving, normalMap: T.paving_n, roughness: .95 });
     walk.onBeforeCompile = s => { pars(s); s.uniforms.tS = { value: T.soil }; s.vertexShader = s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv = position.xz / 2.; vNormalMapUv = vMapUv;');
       s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb * .9, vec3(.42, .41, .39) * (.75 + .25 * texture2D(tS, vWp / 2.).g * 2.), step(.5, vR.x)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.21, .20, .13), step(.5, vR.y)) * (.8 + .2 * texture2D(tS, vWp / 13.).g * 2.);`); };
-    for (const [k, m] of [['asphalt', asph], ['gravel', grav], ['walk', walk]]) { const o = new THREE.Mesh(geo(bufs[k]), m); o.receiveShadow = true; o.renderOrder = k === 'gravel' ? 1 : 0; this.eng.scene.add(o); }
+    for (const [k, m] of [['asphalt', asph], ['gravel', grav], ['walk', walk]]) { const o = new THREE.Mesh(pack(geo(bufs[k])), m); o.receiveShadow = true; o.renderOrder = k === 'gravel' ? 1 : 0; this.eng.scene.add(o); }
   }
   buildings() {
     const cells = new Map(), roofs = new Map(), flats = new Map(), get = (m, x, z) => { const k = Math.floor(x / 420) + ',' + Math.floor(z / 420); if (!m.has(k)) m.set(k, B()); return m.get(k); };
@@ -132,7 +133,7 @@ export class World {
       const box = obb(P), rect = Math.abs(ar) / 2 / (box.w * box.l), big = A > 900 && h < 11 && cz > -6900, hip = !big && ((!city && A < 460) || (city && h < 11 && A < 330 && r() < .8)) && rect > .74, type = big ? 3 : h > 14.5 ? 2 : city ? 1 : 0, dist = id < seen ? onRoute(cx, cz) : 1e9;
       const fl = type === 3 ? 4.5 : 2.95, H = type === 3 ? h : Math.max(1, Math.round(h / fl)) * fl + .35, top = yb + H + (hip ? 0 : .5), seed = r(), W = get(cells, cx, cz); this.solids.push([cx, cz, Math.max(box.l, box.w) / 2]);
       P.forEach((a, i) => { const b = P[(i + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .4) return; const nx = (b[1] - a[1]) / L, nz = -(b[0] - a[0]) / L, bay0 = 2.5 + seed * 1.2, n = Math.floor((L - .5) / bay0), bay = n > 0 ? L / n : 0, v = W.p.length / 3;
-        for (const [p, y, u] of [[a, y0, 0], [b, y0, L], [a, top, 0], [b, top, L]]) { W.p.push(p[0], y, p[1]); W.n.push(nx, 0, nz); W.u.push(u, y - yb); W.a.push(seed, H, type, bay); }
+        for (let k = 0; k < 4; k++) { const p = k & 1 ? b : a, y = k > 1 ? top : y0; W.p.push(p[0], y, p[1]); W.n.push(nx, 0, nz); W.u.push(k & 1 ? L : 0, y - yb); W.a.push(seed, H, type, bay); }
         W.i.push(v, v + 2, v + 1, v + 1, v + 2, v + 3);
         if ((type === 1 || type === 2) && dist < 130 && n > 1 && h > 8.5) { const off = r() < .5 ? 0 : 1, every = seed < .4 ? 2 : 3; if (r() < .75) for (let k = off; k < n; k += every) for (let f = 1; f < Math.round(h / fl); f++) this.balcony.push([a[0] + (b[0] - a[0]) * (k + .5) / n + nx * .55, yb + f * fl + .02, a[1] + (b[1] - a[1]) * (k + .5) / n + nz * .55, Math.atan2(nx, nz), Math.min(bay * .92, 3.1), r(), seed]); }
       });
@@ -171,7 +172,7 @@ export class World {
       vec3 a = vR.x < .75 ? mix(vec3(.36, .125, .062), vec3(.45, .19, .10), vR.x) : vec3(.20, .11, .085); diffuseColor.rgb = a * (.78 + .22 * st) * (1. + far * (.32 * (n - .5) + .30 * (sin(c * 6.283) * .5) - .55 * smoothstep(.16, 0., r))); if (vR.y > .5) diffuseColor.rgb = vec3(.30, .22, .15);`); };
     const flat = new THREE.MeshStandardMaterial({ roughness: .95, color: 0x8d8a84 });
     flat.onBeforeCompile = s => { common(s); s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb *= .55 + .45 * texture2D(tS, vM / 11.).g * 2.;'); };
-    for (const [m, mat] of [[cells, wall], [roofs, tile], [flats, flat]]) for (const b of m.values()) { const o = new THREE.Mesh(geo(b), mat); o.castShadow = o.receiveShadow = true; this.eng.scene.add(o); }
+    for (const [m, mat] of [[cells, wall], [roofs, tile], [flats, flat]]) for (const b of m.values()) { const o = new THREE.Mesh(pack(geo(b), false, true), mat); o.castShadow = o.receiveShadow = true; this.eng.scene.add(o); }
     const bg = mergeGeometries([boxAt(1, .14, 1.1, 0, .07, 0), boxAt(1, .92, .07, 0, .6, .5), boxAt(.05, .92, 1.05, -.475, .6, 0), boxAt(.05, .92, 1.05, .475, .6, 0)]);
     const im = new THREE.InstancedMesh(bg, new THREE.MeshStandardMaterial({ roughness: .85 }), this.balcony.length), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), pal = [0xb9b2a4, 0x8f8a80, 0xa98a66, 0x5f6a66, 0xc4b79c, 0x7a5a46, 0xd0cabd];
     this.balcony.forEach((b, i) => { im.setMatrixAt(i, m4.compose(new THREE.Vector3(b[0], b[1], b[2]), q4.setFromAxisAngle(up, b[3]), new THREE.Vector3(b[4], 1, 1))); im.setColorAt(i, new THREE.Color(pal[Math.floor((b[5] < .25 ? b[5] * 4 : b[6]) * pal.length) % pal.length])); });
@@ -179,8 +180,8 @@ export class World {
   }
 }
 const boxAt = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
-const B = () => ({ p: [], n: [], u: [], a: [], i: [] });
-const geo = b => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2)); g.setAttribute('aR', new THREE.Float32BufferAttribute(b.a, 4)); g.setIndex(b.i); return g; };
+const B = () => ({ p: new List(Float32Array), n: new List(Float32Array), u: new List(Float32Array), a: new List(Float32Array), i: new List(Uint32Array) });
+const geo = b => { const g = new THREE.BufferGeometry(); g.setAttribute('position', b.p.take(3)); g.setAttribute('normal', b.n.take(3)); g.setAttribute('uv', b.u.take(2)); g.setAttribute('aR', b.a.take(4)); g.setIndex(b.i.index()); b.p = b.n = b.u = b.a = b.i = null; return g; };        // the lists it was made from can go
 function dense(l, st) { const o = [l[0]]; for (let i = 1; i < l.length; i++) { const a = l[i - 1], b = l[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(d / st)); if (d < .05) continue; for (let k = 1; k <= n; k++) o.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } return o; }
 function normals(l) { return l.map((p, i) => { const a = l[Math.max(i - 1, 0)], b = l[Math.min(i + 1, l.length - 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / d, (b[0] - a[0]) / d]; }); }
 function obb(P) { let best = null; P.forEach((a, i) => { const b = P[(i + 1) % P.length], d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d < 1) return; const u = [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const p of P) { const s = p[0] * u[0] + p[1] * u[1], t = -p[0] * u[1] + p[1] * u[0]; a0 = Math.min(a0, s); a1 = Math.max(a1, s); b0 = Math.min(b0, t); b1 = Math.max(b1, t); }

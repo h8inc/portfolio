@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Mail } from 'lucide-react';
 import { Footer } from '../components/Footer';
 import figures from '../data/brestnik-figures.json';
@@ -20,7 +20,7 @@ const CONCEPT = {
     { name: 'A yard, not a balcony', text: 'Every home has a private garden. A place for long dinners, for the kids to play, for tomatoes you grew yourself.' },
     { name: 'No wasted space', text: 'No shared stairwells. Every home has its own entrance, and the staircase is part of the home. Make it a gallery, a wine cellar or storage.' },
     { name: 'Space for the whole family', text: `About ${Math.round(figures['latest-12'].net / figures['latest-12'].homes)} m² inside, on average. Room for a long table, a quiet corner and kids who keep growing.` },
-    // Drive times are the map's own, without traffic: shop 3 min, school 4, supermarket 7, hospital 8, centre 16
+    // Drive times are the map's own, without traffic: winery 2 min, supermarket and bus stop 3, school 4, kindergarten 5, hospital 8, centre 16; the 5 min walk to the supermarket is the owner's
     { name: 'Nature at your front door', text: 'Orchards outside, the Rhodopes behind, in one of the up-and-coming places around Plovdiv. Shops, a school and a hospital are under 10 minutes by car, the city centre about 15.' }
   ]
 };
@@ -31,6 +31,7 @@ const LOOK = {
     { img: 'view-street.webp', alt: 'The two buildings from the road on a spring evening: earth-coloured brick, a pale stone wall over the front doors, tall dark window frames, a clipped laurel hedge, and white cherry blossom close to the camera' },
     { img: 'view-roof.webp', alt: 'A stone table set for six on a roof terrace, under a planted pergola with string lights, with the village and the Rhodopes behind' },
     { img: 'view-garden.webp', alt: 'Morning coffee on a stone terrace in a private garden with lavender and a laurel hedge, under a cherry tree in fruit, looking out to orchards and the mountains' },
+    { img: 'view-jacuzzi.webp', alt: 'A jacuzzi lit from inside on a roof terrace at dusk, with two glasses on its edge, beside a table under a pergola with string lights, and the lights of the village below the Rhodopes' },
     { img: 'view-dusk.webp', alt: 'The garden side at dusk, with lamps on beside the balconies and poppies, St John’s wort and ryegrass in the field in front' },
     { img: 'view-orchard.webp', alt: 'The balconies of the second building across a meadow of ryegrass and poppies, with a cherry tree in white blossom close to the camera' },
     { img: 'view-air.webp', alt: 'The two buildings from above with their roof gardens, among cherry orchards in blossom and a flowering meadow, with the village and the mountains behind' }
@@ -201,10 +202,24 @@ function keepPageScrolling(map: HTMLIFrameElement) {
 const credit = 'font-medium text-[#130F25] underline';
 
 /** Edge to edge, starting under the site menu (68px is the room the site leaves for it), and a little shorter than the window, so there is always some page left to scroll with. The map opens from the air; the flight from Plovdiv is on its button. Walking in it replaced the separate 360° tour.
- *  Phones and tablets get a picture of the same view: the map needs about 500 MB of graphics memory, and their browsers close the whole page over it. */
+ *  Phones and tablets get the light version of the map (about 180 MB of graphics memory instead of 1,000). If a phone still closes the page over it, the page
+ *  comes back with a picture of the same view: the mark set before the map opens is only still there when the page never got to say goodbye. */
+const OPENING = 'brestnik-map-opening';
+function store(f: (s: Storage) => string | null | void) {
+  try { return f(window.sessionStorage) ?? null; } catch { return null; }
+}
+
 function Explore() {
-  const [touch] = useState(() => window.matchMedia('(pointer: coarse)').matches);
-  if (touch) {
+  const [closed] = useState(() => window.matchMedia('(pointer: coarse)').matches && store((s) => s.getItem(OPENING)) === '1');
+  useEffect(() => {
+    if (closed) return;
+    const fine = () => store((s) => s.removeItem(OPENING));
+    store((s) => s.setItem(OPENING, '1'));
+    window.addEventListener('pagehide', fine);
+    const t = window.setTimeout(fine, 60000);
+    return () => { window.removeEventListener('pagehide', fine); window.clearTimeout(t); fine(); };
+  }, [closed]);
+  if (closed) {
     return (
       <section aria-label="The homes from the air" className="-mt-[68px] w-full bg-white">
         <img src="/brestnik-map/public/cover.webp" width={1920} height={1080} alt="The two buildings from above with their roof gardens, among cherry orchards in blossom, with the village and the mountains behind" className="block h-[66svh] min-h-[420px] w-full object-cover object-[52%_50%]" />
@@ -274,7 +289,7 @@ export default function Brestnik() {
         <Step n={2} title={LOOK.title} wide tone="bg-[#FAF7F0]">
           <div className="grid gap-5 md:grid-cols-2">
             {LOOK.pictures.map((v, i) => (
-              <img key={v.img} src={`${IMG}/${v.img}`} width={1920} height={1080} loading="lazy" alt={v.alt} className={`aspect-video h-auto w-full object-cover ${i % (LOOK.pictures.length - 1) ? '' : 'md:col-span-2'} ${frame}`} />
+              <img key={v.img} src={`${IMG}/${v.img}`} width={1920} height={1080} loading="lazy" alt={v.alt} className={`aspect-video h-auto w-full object-cover ${i % 3 ? '' : 'md:col-span-2'} ${frame}`} />
             ))}
           </div>
           <p className="mt-5 text-sm text-[#5f5a4f]">{LOOK.note}</p>

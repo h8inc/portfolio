@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Brestnik, from Plovdiv to the front door</title>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/","./src/engine.js":"./src/engine.js?v=31","./src/world.js":"./src/world.js?v=31","./src/plants.js":"./src/plants.js?v=31","./src/site.js":"./src/site.js?v=31","./src/drive.js":"./src/drive.js?v=31","./src/flight.js":"./src/flight.js?v=31","./src/around.js":"./src/around.js?v=31","./src/walk.js":"./src/walk.js?v=31"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/","./src/engine.js":"./src/engine.js?v=34","./src/world.js":"./src/world.js?v=34","./src/plants.js":"./src/plants.js?v=34","./src/site.js":"./src/site.js?v=34","./src/drive.js":"./src/drive.js?v=34","./src/pins.js":"./src/pins.js?v=34","./src/flight.js":"./src/flight.js?v=34","./src/around.js":"./src/around.js?v=34","./src/walk.js":"./src/walk.js?v=34","./src/phone.js":"./src/phone.js?v=34"}}</script>
 <style>
 :root{--ink:#f3efe6;--dim:#f3efe6b0;--pane:#17160fcc;--line:#f3efe629;--clay:#e8975f;--f:"Avenir Next","Avenir","Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#17160f;color:var(--ink);font:500 14px/1.4 var(--f);-webkit-font-smoothing:antialiased}
@@ -16,7 +16,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 body.embed canvas#c{touch-action:pan-y}
 #go button[aria-pressed=true]{background:#f3efe6;color:#17160f}body[data-mode=walk] canvas#c{cursor:pointer}
 .tag{position:fixed;left:0;top:0;z-index:1;pointer-events:none;white-space:nowrap;text-align:center;text-shadow:0 1px 6px #000c;font-weight:600;font-size:13px;will-change:transform}.tag b{display:block;font-weight:500;font-size:12px;color:#fffc}.tag:after{content:"";display:block;width:1px;height:34px;margin:3px auto 0;background:#fffc}.tag.home{color:#ffd9bd}.tag.plan{font-weight:500;font-size:12px;color:#fffd}.tag.plan b{font-size:11px}.tag.plan:after{height:16px}.tag.spot{pointer-events:auto;cursor:pointer;padding-top:4px}.tag.spot{color:#17160f;text-shadow:none;background:#f3efe6;border-radius:99px;padding:7px 13px}.tag.spot b,.tag.spot:after{display:none}.tag.spot:hover{background:#ffd9bd}
-#load{position:fixed;inset:0;z-index:9;background:#17160f url(public/cover.webp?v=31) center/cover;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:24px;transition:opacity .9s}#load h1{font:600 30px/1.1 var(--f);letter-spacing:-.015em;text-shadow:0 1px 14px #0008}#load p{text-shadow:0 1px 8px #000a}#load small{font-size:11px;color:#fffc;text-shadow:0 1px 6px #000a}#load.off{opacity:0;pointer-events:none}
+#load{position:fixed;inset:0;z-index:9;background:#17160f url(public/cover.webp?v=34) center/cover;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:24px;transition:opacity .9s}#load h1{font:600 30px/1.1 var(--f);letter-spacing:-.015em;text-shadow:0 1px 14px #0008}#load p{text-shadow:0 1px 8px #000a}#load small{font-size:11px;color:#fffc;text-shadow:0 1px 6px #000a}#load.off{opacity:0;pointer-events:none}
 #cred{position:fixed;inset:auto 20px 20px auto;max-width:460px;max-height:70vh;overflow:auto;padding:18px;z-index:6;font-size:13px}#cred h2{font:600 16px var(--f);margin-bottom:8px}#cred p{color:var(--dim);margin-bottom:8px}#cred a{color:var(--ink)}
 [hidden]{display:none!important}body.embed #near,body:not([data-mode=aerial]) #near,body.quiet #near,body.quiet #go,body.quiet #top,body.quiet #opt{display:none}
 @media (max-width:1500px){body:not([data-mode=aerial]) #where{bottom:88px}}
@@ -29,6 +29,21 @@ body.embed canvas#c{touch-action:pan-y}
 #opt{display:none}#top{left:10px;right:10px;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));margin:0!important}#top button{flex:1 1 auto;text-align:center;min-height:44px;padding:8px 6px}
 #go{left:10px;right:10px;bottom:calc(68px + env(safe-area-inset-bottom));transform:none;max-width:none}#go button{flex:1 0 auto;text-align:center;min-height:40px;padding:8px 9px}
 #where{left:12px;right:12px;gap:12px;bottom:calc(76px + env(safe-area-inset-bottom))}body:not([data-mode=aerial]) #where{bottom:calc(126px + env(safe-area-inset-bottom))}}
+/* the places close by: pins on the map, and the row of them under the view (owner, 2026-12-23) */
+.pin{position:fixed;left:0;top:0;z-index:1;visibility:hidden;display:flex;align-items:center;gap:7px;padding:3px 11px 3px 3px;border-radius:99px;background:#17160fd9;color:#fff;white-space:nowrap;line-height:1.15;font-size:13px;will-change:transform;touch-action:pan-y}.pin:after{content:"";position:absolute;left:50%;top:100%;width:2px;margin-left:-1px;height:var(--s,0);background:linear-gradient(#fff,#fffb)}.pin span{display:block}.pin u{display:block;font-weight:600;text-decoration:none}.pin b{display:block;font-weight:500;font-size:11.5px;color:#fffc;font-variant-numeric:tabular-nums}
+.pin i,#go i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%}.pin i svg,#go i svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pin:hover,.pin.on{background:#f3efe6;color:#17160f}.pin:hover b,.pin.on b{color:#17160fb8}
+.pin.edge:after{left:auto;top:50%;margin:-4px 0 0;width:8px;height:8px;background:none;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg)}.pin.edge.left{padding-left:20px}.pin.edge.left:after{left:9px}.pin.edge.right{padding:3px 20px 3px 11px;flex-direction:row-reverse}.pin.edge.right:after{right:9px;transform:rotate(225deg)}
+#go.places button{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;line-height:1.2;text-align:left}#go.places button:first-child{padding-left:12px}#go.places span{display:block}#go.places small{display:block;font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums}#go.places button[aria-pressed=true] small{color:#17160fb8}
+body.quiet .pin{display:none}
+@media (max-width:1500px){body.embed[data-mode=aerial] #where{bottom:96px}}@media (min-width:1501px){body.embed[data-mode=aerial] #go{left:auto;right:20px;transform:none}}
+@media (max-width:820px){#near{display:none}#where,body[data-mode=aerial] #where,body.embed[data-mode=aerial] #where{bottom:calc(134px + env(safe-area-inset-bottom));max-width:none}#go.places button{flex:0 0 auto;min-height:44px;text-align:left}}
+@media (max-height:500px){#map{display:none}#where h1{font-size:21px}}
+@media (max-width:820px){.pin{padding:2px 9px 2px 2px;gap:6px;font-size:12.5px}.pin b{font-size:11px}.pin i{width:27px;height:27px}.pin i svg{width:17px;height:17px}.pin.edge.left{padding-left:15px;border-radius:0 99px 99px 0}.pin.edge.left:after{left:6px}.pin.edge.right{padding:2px 15px 2px 9px;border-radius:99px 0 0 99px}.pin.edge.right:after{right:6px}}
+@media (max-height:500px){.pin{padding:2px 9px 2px 2px;gap:6px;font-size:12.5px}.pin i{width:24px;height:24px}.pin i svg{width:15px;height:15px}.pin span{display:flex;gap:5px;align-items:baseline}.pin.edge.left{padding-left:18px}.pin.edge.right{padding:2px 18px 2px 9px}}
+/* only while someone is busy with the map (owner, 2026-12-23) */
+.pin,#go.places,#near{transition:opacity .3s}body:not(.engaged) .pin,body:not(.engaged) #go.places,body:not(.engaged) #near{opacity:0;visibility:hidden!important;transition:opacity .3s,visibility 0s .3s}
+#where{transition:bottom .3s}body.embed[data-mode=aerial]:not(.engaged) #where{bottom:20px}@media (max-width:820px){body[data-mode=aerial]:not(.engaged) #where,body.embed[data-mode=aerial]:not(.engaged) #where{bottom:calc(76px + env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){.pin,#go.places,#near,#where{transition:none!important}}
 </style></head><body>
 <canvas id="c" tabindex="0" aria-label="3D view"></canvas>
 <nav id="top" class="pane"><button data-m="drive"></button><button data-m="walk"></button><button data-m="aerial"></button></nav>
@@ -38,4 +53,4 @@ body.embed canvas#c{touch-action:pan-y}
 <section id="near" class="pane"></section>
 <section id="cred" class="pane" hidden></section>
 <div id="load"><h1>Brestnik</h1><p id="lp">Loading the land</p><small>Map data © OpenStreetMap contributors. Cars by comrade1280, David_Holiday, farhad.Guli, Tomasoo and razor24, cherry bark by sebastianzander, CC BY 4.0.</small></div>
-<script type="module" src="./src/main.js?v=31"></script></body></html>
+<script type="module" src="./src/main.js?v=34"></script></body></html>
