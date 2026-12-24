@@ -76,8 +76,12 @@ def plan(name, key):
     write(f'layout-{name}.svg', s.replace('</svg>', g + '</svg>'))
 
 
-FLOORS = {'parter': 'ground', 'etaj2': 'middle', 'pokriv': 'top'}
-PARTS = {'twins': (339, 474, 706, 716), 'houses': (1038, 474, 987, 716)}  # the two twin buildings, and the four town houses beside them
+FLOORS = {'parter': 'ground', 'etaj2': 'middle', 'pokriv': 'top'}  # 'pokriv' is the top floor of the twin buildings and the roof of the houses
+PARTS = {  # page id: the parts of its sheets to show. The houses of a row are alike, so of 6 and 7 only the end of the row is shown, big enough to read
+    'mix-10': {'mix-10-twins': (339, 474, 706, 716), 'mix-10-houses': (1038, 474, 987, 716)},
+    'houses-7': {'houses-7': (1073, 446, 989, 744)},
+    'houses-6': {'houses-6': (1195, 446, 867, 744)},
+}
 WORDS = {
     'Антре': 'Hall', 'Коридор': 'Hallway', 'Техн.': 'Utility', 'Гардеробна': 'Wardrobe', 'Дрешник': 'Wardrobe', 'Перално': 'Laundry', 'Баня': 'Bathroom',
     'Баня род.': 'En suite', 'WC и душ': 'WC, shower', 'WC': 'WC', 'Кабинет': 'Study', 'Килер': 'Pantry', 'Склад': 'Store', 'Дневна': 'Living room',
@@ -87,14 +91,15 @@ WORDS = {
 }
 
 
-def twins_and_houses():
-    """Every floor of the layout with 2 twin buildings and 4 town houses, from the sheets in its own folder."""
-    folder = next((HOUSES / 'out').glob(LAYOUTS['mix-10'][1]))
+def floors(page_id):
+    """Every floor of a layout with town houses, from the sheets in its own folder."""
+    key, folder = LAYOUTS[page_id]
+    folder = next((HOUSES / 'out').glob(folder))
 
     def english(m):
         a, t = m.group(1), re.sub('<[^>]+>', '', m.group(2)).strip()
         x, y = (float(re.search(rf'\b{k}="([\d.]+)"', a).group(1)) for k in 'xy')
-        if not any(x0 < x < x0 + w and y0 < y < y0 + h for x0, y0, w, h in PARTS.values()):
+        if not any(x0 < x < x0 + w and y0 < y < y0 + h for x0, y0, w, h in PARTS[page_id].values()):
             return ''
         if t in WORDS:
             t = WORDS[t]
@@ -111,9 +116,9 @@ def twins_and_houses():
         return f'<text{a}>{t}</text>'
 
     for sheet, floor in FLOORS.items():
-        s = TEXT.sub(english, (folder / f'28-20-situatsia-s2k4-{sheet}.svg').read_text(encoding='utf-8'))
-        for part, (x, y, w, h) in PARTS.items():
-            write(f'mix-10-{part}-{floor}.svg', re.sub(r'<svg [^>]*>', f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="{x} {y} {w} {h}" {FONT}>', s, count=1))
+        s = TEXT.sub(english, (folder / f'28-20-situatsia-{key}-{sheet}.svg').read_text(encoding='utf-8'))
+        for part, (x, y, w, h) in PARTS[page_id].items():
+            write(f'{part}-{floor}.svg', re.sub(r'<svg [^>]*>', f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="{x} {y} {w} {h}" {FONT}>', s, count=1))
 
 
 def version_12():
@@ -191,7 +196,8 @@ def figures():
 
 for n, (k, _) in LAYOUTS.items():
     plan(n, k)
-twins_and_houses()
+for page_id in PARTS:
+    floors(page_id)
 sun_study()
 versions.sheets()
 figures()
