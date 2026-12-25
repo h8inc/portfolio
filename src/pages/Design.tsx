@@ -71,7 +71,7 @@ function BlockstreamReceiveDemo() {
 export default function Design() {
   useHashScroll();
   usePageMeta(
-    'Design work, from 0 to 1 — Nasko Terziev',
+    'Design work, from 0 to 1 — Nasko Terziev Jr.',
     'Products designed from 0 to 1: Tide accounting, a trading widget, an internal AI assistant, insurance quotes and more.'
   );
 

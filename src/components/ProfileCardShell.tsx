@@ -34,7 +34,7 @@ export function ProfileCardShell({
                     <span className="mx-3 sm:mx-4 text-xs sm:text-sm md:text-base font-bold tracking-wider text-gray-400" style={{ fontFamily: 'Aeonik Extended' }}>HELLO, I'M NASKO</span>
                     <span className="mx-3 sm:mx-4"><BitcoinPill /></span>
                     <span className="mx-3 sm:mx-4 text-xs sm:text-sm md:text-base font-bold tracking-wider" style={{ fontFamily: 'Aeonik Extended' }}>
-                      NASKO TERZIEV
+                      NASKO TERZIEV JR.
                     </span>
                     <span className="mx-3 sm:mx-4"><BitcoinPill /></span>
                   </React.Fragment>

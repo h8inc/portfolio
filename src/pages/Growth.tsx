@@ -14,7 +14,7 @@ import { PortfolioSection } from '../components/PortfolioSection';
 import { ScreenGallery } from '../components/primitives/ScreenGallery';
 import { EMAIL_URL } from '../lib/contact';
 
-const PAGE_TITLE = 'Growth design results — Nasko Terziev';
+const PAGE_TITLE = 'Growth design results — Nasko Terziev Jr.';
 const PAGE_DESCRIPTION =
   'Growth and monetisation design results: £18–20M ARR from Tide’s Admin tab, accounting sign-ups 0.95% → 22.2%, and 3x more sales calls at Hotjar.';
 

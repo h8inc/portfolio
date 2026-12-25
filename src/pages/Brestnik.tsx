@@ -378,7 +378,7 @@ function InvestStrip() {
 
 export default function Brestnik() {
   usePageMeta(
-    'Brestnik: from farmland to homes — Nasko Terziev',
+    'Brestnik: from farmland to homes — Nasko Terziev Jr.',
     'I bought farmland near Plovdiv, Bulgaria, and I’m developing it into homes: rezoning, constraints, site layouts and floor plans.'
   );
   return (

@@ -20,7 +20,7 @@ export default function TideChapterShell() {
   const index = Math.max(0, TIDE_CHAPTERS.findIndex((c) => c.href === pathname));
   const chapter = TIDE_CHAPTERS[index];
   const next = TIDE_CHAPTERS[index + 1];
-  usePageMeta(`Tide, ${chapter.name}: ${chapter.title} — Nasko Terziev`, chapter.description);
+  usePageMeta(`Tide, ${chapter.name}: ${chapter.title} — Nasko Terziev Jr.`, chapter.description);
 
   return (
     <>

@@ -8,7 +8,7 @@ import { typography } from '../design/typography';
 import { trackOutboundLink } from '../lib/analytics';
 import { usePageMeta } from '../lib/use-page-meta';
 
-const PAGE_TITLE = 'Tide case study — Nasko Terziev';
+const PAGE_TITLE = 'Tide case study — Nasko Terziev Jr.';
 const PAGE_DESCRIPTION =
   'Three years at Tide: an accounting product from 0 to 1, sign-up from 0.95% to 22.2%, and an Admin tab earning £18–20M a year.';
 

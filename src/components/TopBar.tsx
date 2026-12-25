@@ -30,8 +30,8 @@ export function TopBar() {
         aria-label="Main"
         className="mx-auto flex h-12 sm:h-14 max-w-4xl items-center rounded-full border-[3px] border-black bg-[#FAF7F0] pl-3.5 sm:pl-6 pr-1.5 text-[13px] min-[400px]:text-sm sm:text-base text-[#130F25]"
       >
-        <Link to="/" className="mr-auto font-bold whitespace-nowrap" style={{ fontFamily: 'Aeonik Extended' }} aria-label="Nasko Terziev, home">
-          Nasko<span className="hidden sm:inline"> Terziev</span>
+        <Link to="/" className="mr-auto font-bold whitespace-nowrap" style={{ fontFamily: 'Aeonik Extended' }} aria-label="Nasko Terziev Jr., home">
+          Nasko<span className="hidden sm:inline"> Terziev</span><span className="hidden md:inline"> Jr.</span>
         </Link>
         {LINKS.map((l) =>
           l.to.includes('#') ? (
