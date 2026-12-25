@@ -6,6 +6,7 @@ import { Mail, Linkedin, Github } from "lucide-react";
 import { ProfileCardShell } from "../ProfileCardShell";
 import { CountUp } from "../CountUp";
 import { trackOutboundLink, trackEvent } from "../../lib/analytics";
+import { EMAIL_URL } from "../../lib/contact";
 import { typography } from "../../design/typography";
 import { buttonStyles, buttonFontFamily } from "../../lib/button-styles";
 export interface ProfileWidgetProps {
@@ -33,7 +34,7 @@ export default function ProfileWidget({
   fundingAmount = "$400M+",
   productsShipped = "15",
   foundingCount = "x3",
-  emailUrl = "mailto:hello@atanasterziev.com",
+  emailUrl = EMAIL_URL,
   linkedinUrl = "https://www.linkedin.com/in/atanas-terziev-jr/",
   githubUrl = "https://github.com/h8inc"
 }: ProfileWidgetProps) {

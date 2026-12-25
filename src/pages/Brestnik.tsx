@@ -7,10 +7,11 @@ import { typography } from '../design/typography';
 import { buttonFontFamily, buttonStyles } from '../lib/button-styles';
 import { trackOutboundLink } from '../lib/analytics';
 import { usePageMeta } from '../lib/use-page-meta';
+import { emailUrl } from '../lib/contact';
 
 const headFont = { fontFamily: 'Aeonik Extended' } as const;
 const IMG = '/assets/brestnik';
-const INVEST_URL = 'mailto:hello@atanasterziev.com?subject=Investing%20in%20Brestnik';
+const INVEST_URL = emailUrl('Investing in Brestnik');
 const frame = 'overflow-hidden rounded-[1.75rem] border-[3px] border-black bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]';
 
 /** Net area of an average home, to the nearest ten. */

@@ -13,8 +13,8 @@ import { ScreenGallery } from '../components/primitives/ScreenGallery';
 import { typography } from '../design/typography';
 import { trackOutboundLink } from '../lib/analytics';
 import { buttonFontFamily, buttonStyles } from '../lib/button-styles';
+import { EMAIL_URL } from '../lib/contact';
 
-const EMAIL_URL = 'mailto:hello@atanasterziev.com';
 const LINKEDIN_URL = 'https://www.linkedin.com/in/atanas-terziev-jr/';
 
 const headFont = { fontFamily: 'Aeonik Extended' } as const;

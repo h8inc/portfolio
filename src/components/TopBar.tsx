@@ -2,9 +2,8 @@ import { useRef } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Mail } from 'lucide-react';
 import { trackOutboundLink } from '../lib/analytics';
+import { EMAIL_URL } from '../lib/contact';
 import { useHideOnScroll } from '../lib/use-hide-on-scroll';
-
-const EMAIL_URL = 'mailto:hello@atanasterziev.com';
 
 const LINKS = [
   { to: '/design', label: 'Design' },

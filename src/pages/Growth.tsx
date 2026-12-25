@@ -12,12 +12,12 @@ import { TideAcquireWork, TideGrowWork } from '../case-studies/tide/TideWork';
 import { StrikeWork } from '../case-studies/strike/StrikeWork';
 import { PortfolioSection } from '../components/PortfolioSection';
 import { ScreenGallery } from '../components/primitives/ScreenGallery';
+import { EMAIL_URL } from '../lib/contact';
 
 const PAGE_TITLE = 'Growth design results — Nasko Terziev';
 const PAGE_DESCRIPTION =
   'Growth and monetisation design results: £18–20M ARR from Tide’s Admin tab, accounting sign-ups 0.95% → 22.2%, and 3x more sales calls at Hotjar.';
 
-const EMAIL_URL = 'mailto:hello@atanasterziev.com';
 const LINKEDIN_URL = 'https://www.linkedin.com/in/atanas-terziev-jr/';
 const HOTJAR_CASE_STUDY_URL =
   'https://www.figma.com/deck/aimHvh0b9PwMqSX9rhJ02U/Hotjar---onboarding-case-study?node-id=1-6122&viewport=-131%2C-117%2C0.61&t=kBoKTW2atWn6vELS-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1';

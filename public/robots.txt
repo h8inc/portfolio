@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://naskoterziev.com/sitemap.xml

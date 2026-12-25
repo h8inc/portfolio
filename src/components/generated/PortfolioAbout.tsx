@@ -47,6 +47,9 @@ export function PortfolioAbout() {
             </h2>
             <div className={`${typography.subheader.className} space-y-6 text-[#3F3A2F] leading-relaxed`} style={typography.subheader.style}>
               <p>
+                I&apos;m Nasko Terziev — Atanas on paper — a product designer at Blockstream. Before that, three years at Tide, taking accounting from zero to something people pay for.
+              </p>
+              <p>
                 I was born in Plovdiv, Bulgaria — a city that&apos;s been alive for over 8,000 years — where my curiosity for psychology, entrepreneurship, and creativity first took shape, probably somewhere between books, ideas, and a few graffiti walls.
               </p>
               <p>
