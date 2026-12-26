@@ -4,7 +4,7 @@ import { TideBuildWork } from './TideWork';
 const DECISIONS = [
   {
     title: 'Started from the owner’s questions',
-    body: '40+ interviews, plus surveys and usability tests.'
+    body: '50+ interviews, plus surveys and usability tests.'
   },
   {
     title: 'Turned one feature into a product',
