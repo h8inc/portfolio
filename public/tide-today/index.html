@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
+<meta name="robots" content="noindex">
+<title>Tide today, a concept by Nasko Terziev Jr.</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3E.d%7Bfill:%231a1918%7D@media(prefers-color-scheme:dark)%7B.d%7Bfill:%23f4f2ef%7D%7D%3C/style%3E%3Cpath class='d' d='M3 3h7v18H3zM12.5 11h7v10h-7z'/%3E%3Cpath fill='%23e8431a' d='M22 22.5h7V29h-7z'/%3E%3C/svg%3E">
+<script>
+/* A phone gets the app itself. Anything bigger gets all its screens side by side. */
+if (matchMedia('(min-width: 700px) and (min-height: 500px)').matches) location.replace('/tide-today/all.html' + location.search);
+</script>
+<meta name="theme-color" content="#faf7f0" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#130f25" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="/tide-today/tide.css"><link rel="stylesheet" href="/tide-today/strip.css">
+<style>
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+#size { position: absolute; visibility: hidden; font: -apple-system-body; }
+.c-strip { position: fixed; z-index: 20; inset: 0 0 auto; }
+.c-strip[hidden] { display: none; }
+</style>
+</head>
+<body>
+<header class="c-strip" id="strip"><a href="/tide"><svg width="7" height="12" viewBox="0 0 7 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 1 1 6l5 5"/></svg><span>Nasko Terziev Jr.</span></a><p>Concept, not Tide’s app</p></header>
+<main id="app"></main><i id="size" aria-hidden="true">m</i>
+<script type="module">
+// The app on your own phone. It follows the phone's dark mode and text size.
+import { phone, change } from '/tide-today/tide.js';
+const STRIP = 36, strip = document.getElementById('strip'), p = phone(document.getElementById('app'), { start: 'admin', real: true, above: STRIP }), dark = matchMedia('(prefers-color-scheme: dark)'), size = document.getElementById('size'), view = visualViewport;
+const theme = () => { const t = dark.matches ? 'dark' : 'light'; p.theme(t); document.documentElement.className = t; }; dark.addEventListener('change', theme); theme();
+/* An iPhone's own text is 17 pixels high until you change it. The words here grow with it, as far as Larger text goes, or as far as a narrow phone has room for. */
+new ResizeObserver(() => { const t = Math.max(1, Math.min(1.35, (1.35 * (innerWidth - 40)) / 353, parseFloat(getComputedStyle(size).fontSize) / 17)), g = (t - 1) / .35; Object.entries({ '--t': t, '--tt': 1 + .15 * g, '--tl': 1 + .3 * g, '--pot': `min(${205 - 23 * g}px, calc(100vw - ${188 + 23 * g}px))` }).forEach(([k, v]) => p.screen.style.setProperty(k, v)); p.large(g > .2); change({}, false); }).observe(size);
+/* The keyboard takes half the screen. The app gets the other half, and the strip makes way for it. */
+let was = ''; const fit = () => { if (Math.abs(view.scale - 1) > .01) return; const keys = innerHeight - view.height > 140, now = keys ? `keys ${Math.round(view.height)}` : '', above = keys ? 0 : STRIP; strip.hidden = keys; p.screen.style.height = view.height - above + 'px'; p.screen.style.top = view.offsetTop + above + 'px'; p.screen.classList.toggle('keys', keys); p.screen.classList.toggle('tight', keys && view.height < 340); if (now !== was) { was = now; change({}, false); } }; ['resize', 'scroll'].forEach((e) => view.addEventListener(e, fit)); fit();
+document.fonts.ready.then(() => change({}, false)); // phones without Apple's font measure their words again
+</script>
+</body>
+</html>

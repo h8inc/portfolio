@@ -1,4 +1,5 @@
 import { TIDE_CHAPTERS } from '../case-studies/tide/chapters';
+import { TideToday } from '../case-studies/tide/TideToday';
 import { Footer } from '../components/Footer';
 import { MarqueeBanner } from '../components/MarqueeBanner';
 import { TideChapterCard } from '../components/TideChapterCard';
@@ -10,7 +11,7 @@ import { usePageMeta } from '../lib/use-page-meta';
 
 const PAGE_TITLE = 'Tide case study — Nasko Terziev Jr.';
 const PAGE_DESCRIPTION =
-  'Three years at Tide: an accounting product from 0 to 1, sign-up from 0.95% to 22.2%, and an Admin tab earning £18–20M a year.';
+  'How I’d do Tide today, as a working app. Then what I shipped there in three years: sign-up from 0.95% to 22.2%, and an Admin tab earning £18–20M a year.';
 
 const DECK_URL =
   'https://www.figma.com/deck/WHp2vVBQjWi6DVV7nMN3nP/Case-Study-Tide-2026?node-id=1-42&viewport=-131%2C-125%2C0.61&t=fkPOhRt4sryJwaZg-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1';
@@ -22,7 +23,7 @@ const FACTS = [
   { term: 'Shipped to', detail: '1.5M+ small businesses' }
 ];
 
-/** Tide hub: total impact, the timeline as the map, then the chapters. */
+/** Tide hub: how I'd do it today, what shipped with its total impact, the timeline as the map, then the chapters. */
 function Tide() {
   // NOTE: GradientBackground is rendered at App level to avoid transform issues during slide animation
   usePageMeta(PAGE_TITLE, PAGE_DESCRIPTION);
@@ -30,7 +31,11 @@ function Tide() {
   return (
     <>
       <main>
-        <section className="w-full px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-12 sm:pb-16">
+        <section aria-labelledby="today-heading" className="w-full px-4 sm:px-6 lg:px-8 pt-6">
+          <TideToday />
+        </section>
+
+        <section aria-labelledby="shipped-heading" className="w-full px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-12 sm:pb-16">
           <div className="mx-auto w-full max-w-4xl overflow-hidden bg-[#FAF7F0] rounded-[2.5rem] sm:rounded-[3rem] content-card-shell">
             <div className="bg-white py-3 sm:py-4 overflow-hidden">
               <MarqueeBanner
@@ -50,9 +55,12 @@ function Tide() {
               />
             </div>
             <div className="px-6 sm:px-10 pt-8 sm:pt-10 text-center">
-              <h1 className={`${typography.h1.className} text-balance`} style={typography.h1.style}>
-                Three years, from first feature to £18–20M a year
-              </h1>
+              <p className="mb-4 text-xs uppercase tracking-[0.24em] text-[#5f5a4f]" style={{ fontFamily: 'Aeonik Extended' }}>
+                Tide · Shipped, 2023–2026
+              </p>
+              <h2 id="shipped-heading" className={`${typography.h1.className} text-balance`} style={typography.h1.style}>
+                Three years, from first feature to <span className="whitespace-nowrap">£18–20M</span> a year
+              </h2>
               <p className={`${typography.subheader.className} mt-4 max-w-2xl mx-auto text-pretty`} style={typography.subheader.style}>
                 At Tide I built an accounting product, grew it into a tab of seven, then ran the journey that brings new
                 businesses in. The chart shows accounting alone.
