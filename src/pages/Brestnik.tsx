@@ -355,8 +355,8 @@ function EachHome({ id }: { id: LatestId }) {
           </button>
         ))}
       </div>
-      <div className="grid items-start border-t-2 border-black/10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <Plan img={`home-${id}-${no}.svg`} width={h.width} height={h.height} alt={`Plan of home ${no}, ${FLOOR_NAME[floor].toLowerCase()}, with its ${outside}`} minWidth={h.width < h.height * 0.9 ? 'min-w-[560px]' : 'min-w-[720px]'} />
+      <div className="grid items-start border-t-2 border-black/10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <Plan img={`home-${id}-${no}.svg`} width={h.width} height={h.height} alt={`Plan of home ${no}, ${FLOOR_NAME[floor].toLowerCase()}, with its ${outside}`} minWidth={h.width < h.height * 0.9 ? 'min-w-[560px] lg:min-w-0' : 'min-w-[720px] lg:min-w-0'} />
         <div className="px-5 pb-6 sm:px-6 lg:pl-2 lg:pt-6">
           <h3 className="text-xl font-bold text-[#130F25] sm:text-2xl" style={headFont}>
             Home {no}, {FLOOR_NAME[floor].toLowerCase()}
