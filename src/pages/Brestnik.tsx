@@ -102,7 +102,7 @@ const netArea = (id: LayoutId) => `${num(figures[id].net)} m²`;
 /** `kind` is what would be built, `tag` is what sets it apart from the others. */
 type Layout = { id: LayoutId; tag: string; kind: string; note: string; img: string; width: number; height: number };
 
-/** Section 6: these have a plan of every floor. The first three are the latest, and have every home drawn with its garden. */
+/** Section 3: these have a plan of every floor. The first three are the latest, and have every home drawn with its garden. */
 const LATEST = ['v12', 'v13', 'v14'];
 type LatestId = keyof typeof homes;
 const isLatest = (id: LayoutId): id is LatestId => LATEST.includes(id);
@@ -586,20 +586,20 @@ export default function Brestnik() {
 
         <InvestStrip />
 
-        <Step n={3} title="An empty plot" text="1,800 m² of farmland near Plovdiv. Nobody can build on farmland, so I’m taking it through rezoning. The road to it is a municipal project, in planning right now. The map and the pictures show it already paved." tone="bg-white">
+        <Step n={3} title="The plans, floor by floor" text="Only apartments, only houses, or both. Versions 12, 13 and 14 are the latest, with every home drawn together with its garden or roof terrace. Pick a layout, then a floor or one home. РЗП is the total built area." wide tone="bg-white">
+          <FloorPlans />
+        </Step>
+
+        <Step n={4} title="An empty plot" text="1,800 m² of farmland near Plovdiv. Nobody can build on farmland, so I’m taking it through rezoning. The road to it is a municipal project, in planning right now. The map and the pictures show it already paved." tone="bg-[#FAF7F0]">
           <img src={`${IMG}/plot.svg`} width={886} height={390} loading="lazy" alt="The empty plot, 62.7 by 28.7 metres, next to a road" className={`h-auto w-full ${frame}`} />
         </Step>
 
-        <Step n={4} title="What the rules leave" text="Take away the strip for the road, the distances to the neighbours and a lane to drive in on. What’s left is where homes can go. At least 40% of the plot also has to stay green." tone="bg-[#FAF7F0]">
+        <Step n={5} title="What the rules leave" text="Take away the strip for the road, the distances to the neighbours and a lane to drive in on. What’s left is where homes can go. At least 40% of the plot also has to stay green." tone="bg-white">
           <img src={`${IMG}/limits.svg`} width={886} height={390} loading="lazy" alt="The same plot with the road strip, boundary distances and lane marked, leaving one area to build in" className={`h-auto w-full ${frame}`} />
         </Step>
 
-        <Step n={5} title="Where the sun falls" text="This is version 12, one of the three latest, with a block in front and a building behind. The gap between them lets the sun reach the homes at the back, and from midday on it comes in from the garden side." wide tone="bg-white">
+        <Step n={6} title="Where the sun falls" text="This is version 12, one of the three latest, with a block in front and a building behind. The gap between them lets the sun reach the homes at the back, and from midday on it comes in from the garden side." wide tone="bg-[#FAF7F0]">
           <Drawing img="sun.svg" width={1707} height={1093} alt="Sun and shade around the two buildings of version 12 at 9:00, 13:00 and 17:00 in December, March and June. At 13:00 the garden side is in the sun on all three dates, and at 17:00 it is in the sun in March and June." />
-        </Step>
-
-        <Step n={6} title="The plans, floor by floor" text="Only apartments, only houses, or both. Versions 12, 13 and 14 are the latest, with every home drawn together with its garden or roof terrace. Pick a layout, then a floor or one home. РЗП is the total built area." wide tone="bg-[#FAF7F0]">
-          <FloorPlans />
         </Step>
 
         <Step n={7} title="What else I tried" text="Five more layouts, mostly small apartment buildings with one or two houses." wide tone="bg-white">
