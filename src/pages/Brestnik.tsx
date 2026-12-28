@@ -336,10 +336,11 @@ function EachHome({ id }: { id: LatestId }) {
   const outside = `${h.outside} m² ${floor === 'top' ? 'roof terrace' : 'garden'}`;
   const facts = [
     ['Bedrooms', h.study ? `${h.beds} and a study` : String(h.beds)],
-    ['Inside', `${h.net} m²`, h.stairs ? `${h.stairs} m² of it is the home’s own stairs` : 'All on one level'],
-    [floor === 'top' ? 'Roof terrace' : 'Garden', `${h.outside} m²`, 'Only this home uses it'],
+    ['Inside', `${h.net} m²`],
+    [floor === 'top' ? 'Roof terrace' : 'Garden', `${h.outside} m²`],
     ...(h.balcony ? [['Balcony', '8 m²']] : [])
   ];
+  const file = `${IMG}/home-${id}-${no}`;
   return (
     <div>
       <div className="grid grid-cols-3 gap-2 p-5 sm:grid-cols-6 sm:p-6" role="group" aria-label="Choose a home">
@@ -355,40 +356,56 @@ function EachHome({ id }: { id: LatestId }) {
           </button>
         ))}
       </div>
-      <div className="grid items-start border-t-2 border-black/10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Plan img={`home-${id}-${no}.svg`} width={h.width} height={h.height} alt={`Plan of home ${no}, ${FLOOR_NAME[floor].toLowerCase()}, with its ${outside}`} minWidth={h.width < h.height * 0.9 ? 'min-w-[560px] lg:min-w-0' : 'min-w-[720px] lg:min-w-0'} />
-        <div className="px-5 pb-6 sm:px-6 lg:pl-2 lg:pt-6">
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 border-t-2 border-black/10 px-5 pt-4 sm:px-6">
+        <div>
           <h3 className="text-xl font-bold text-[#130F25] sm:text-2xl" style={headFont}>
             Home {no}, {FLOOR_NAME[floor].toLowerCase()}
           </h3>
-          <p className="mt-1 text-base text-[#5f5a4f]">{building}</p>
-          <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5">
-            {facts.map(([k, v, note]) => (
-              <div key={k}>
-                <dt className="text-sm text-[#5f5a4f]">{k}</dt>
-                <dd className="text-lg font-bold text-[#130F25]" style={headFont}>{v}</dd>
-                {note && <dd className="text-sm text-[#5f5a4f]">{note}</dd>}
-              </div>
-            ))}
-          </dl>
-          {floor === 'ground' && (
-            <p className="mt-5 text-base leading-relaxed text-[#3F3A2F]">
-              You walk out of the living room into the garden. The windows of the home above have high sills on this side, so from there you see at most {h.seen}% of it.
+          <p className="text-base text-[#5f5a4f]">{building}</p>
+        </div>
+        <dl className="flex flex-wrap gap-x-8 gap-y-2">
+          {facts.map(([k, v]) => (
+            <div key={k}>
+              <dt className="text-sm text-[#5f5a4f]">{k}</dt>
+              <dd className="text-lg font-bold text-[#130F25]" style={headFont}>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      {/* the whole home fits on one screen; a wide plan takes the full row and the text goes under it, a square one leaves room beside it */}
+      <div className="flex flex-wrap items-start gap-x-8 gap-y-5 p-5 sm:p-6">
+        <div className="max-w-full max-md:-mx-4 max-md:w-[calc(100%+2rem)] max-md:max-w-none">
+          <picture key={`${id}-${no}`}>
+            <source media="(max-width: 767px)" srcSet={`${file}-phone.svg`} width={h.phone[0]} height={h.phone[1]} />
+            <img src={`${file}.svg`} width={h.width} height={h.height} alt={`Plan of home ${no}, ${FLOOR_NAME[floor].toLowerCase()}, with its ${outside}`} className="h-auto max-w-full max-md:mx-auto max-md:block max-md:w-full max-md:max-w-[440px]" />
+          </picture>
+        </div>
+        <div className="flex min-w-[min(100%,300px)] flex-1 flex-wrap items-start gap-x-10 gap-y-5">
+          <div className="min-w-[min(100%,280px)] max-w-2xl flex-1 space-y-3 text-base leading-relaxed text-[#3F3A2F]">
+            {floor === 'ground' && <p>You walk out of the living room into the garden. The windows of the home above have high sills on this side, so from there you see at most {h.seen}% of it.</p>}
+            {floor === 'middle' && (
+              <>
+                <p>
+                  The garden is by its own front door, down its own stairs.{h.winter ? ' A winter garden next to the door opens to it.' : ''}
+                </p>
+                <p>
+                  The orange windows look into it, and the grey ones over the lane or the shared path. Blue is a {h.balcony ? 'solid parapet or a high sill' : 'high sill'} over the garden of the home below.
+                </p>
+              </>
+            )}
+            {floor === 'top' && <p>There is no garden on the ground. The stairs go on up to the roof, and all of it is this home’s terrace.</p>}
+            <p className="text-sm text-[#5f5a4f]">
+              Only this home uses its {floor === 'top' ? 'roof terrace' : 'garden'}.{h.stairs ? ` Of the ${h.net} m² inside, ${h.stairs} m² are its own stairs.` : ''}
             </p>
-          )}
+            <a href={`${file}.svg`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-medium text-[#130F25] underline underline-offset-4">
+              Open the plan on its own
+            </a>
+          </div>
           {floor === 'middle' && (
-            <>
-              <p className="mt-5 text-base leading-relaxed text-[#3F3A2F]">
-                The garden is by its own front door, down its own stairs.{h.winter ? ' A winter garden next to the door opens to it.' : ''} The orange windows look into it, and the grey ones over the lane or the shared path. Blue is a {h.balcony ? 'solid parapet or a high sill' : 'high sill'} over the garden of the home below.
-              </p>
-              <p className="mt-5 text-sm font-medium text-[#130F25]">Downstairs, by the garden</p>
-              <img src={`${IMG}/home-${id}-${no}-door.svg`} loading="lazy" alt={`The front door of home ${no} on the ground floor, next to its garden`} className="mt-2 h-auto w-full max-w-sm rounded-xl border-2 border-black" />
-            </>
-          )}
-          {floor === 'top' && (
-            <p className="mt-5 text-base leading-relaxed text-[#3F3A2F]">
-              There is no garden on the ground. The stairs go on up to the roof, and all of it is this home’s terrace.
-            </p>
+            <figure className="w-full max-w-[320px]">
+              <figcaption className="text-sm font-medium text-[#130F25]">Downstairs, by the garden</figcaption>
+              <img src={`${file}-door.svg`} loading="lazy" alt={`The front door of home ${no} on the ground floor, next to its garden`} className="mt-2 h-auto w-full rounded-xl border-2 border-black" />
+            </figure>
           )}
         </div>
       </div>

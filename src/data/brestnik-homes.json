@@ -12,8 +12,12 @@
    "outside": 54,
    "seen": 6,
    "balcony": false,
-   "width": 690,
-   "height": 1400
+   "width": 974,
+   "height": 480,
+   "phone": [
+    340,
+    690
+   ]
   },
   {
    "no": 2,
@@ -27,8 +31,12 @@
    "outside": 51,
    "seen": 6,
    "balcony": true,
-   "width": 668,
-   "height": 1440
+   "width": 1034,
+   "height": 480,
+   "phone": [
+    340,
+    732
+   ]
   },
   {
    "no": 3,
@@ -42,8 +50,12 @@
    "outside": 122,
    "seen": 6,
    "balcony": true,
-   "width": 1041,
-   "height": 944
+   "width": 1034,
+   "height": 301,
+   "phone": [
+    340,
+    1304
+   ]
   },
   {
    "no": 4,
@@ -57,8 +69,12 @@
    "outside": 55,
    "seen": 3,
    "balcony": false,
-   "width": 690,
-   "height": 1298
+   "width": 903,
+   "height": 480,
+   "phone": [
+    340,
+    640
+   ]
   },
   {
    "no": 5,
@@ -72,8 +88,12 @@
    "outside": 63,
    "seen": 3,
    "balcony": true,
-   "width": 680,
-   "height": 1440
+   "width": 1017,
+   "height": 480,
+   "phone": [
+    340,
+    720
+   ]
   },
   {
    "no": 6,
@@ -87,8 +107,12 @@
    "outside": 122,
    "seen": 3,
    "balcony": true,
-   "width": 1041,
-   "height": 944
+   "width": 1034,
+   "height": 301,
+   "phone": [
+    340,
+    1304
+   ]
   },
   {
    "no": 7,
@@ -102,8 +126,12 @@
    "outside": 64,
    "seen": 15,
    "balcony": false,
-   "width": 944,
-   "height": 940
+   "width": 482,
+   "height": 480,
+   "phone": [
+    340,
+    339
+   ]
   },
   {
    "no": 8,
@@ -117,8 +145,12 @@
    "outside": 129,
    "seen": 15,
    "balcony": false,
-   "width": 979,
-   "height": 940
+   "width": 500,
+   "height": 480,
+   "phone": [
+    340,
+    326
+   ]
   },
   {
    "no": 9,
@@ -132,8 +164,12 @@
    "outside": 98,
    "seen": 15,
    "balcony": false,
-   "width": 1096,
-   "height": 841
+   "width": 625,
+   "height": 480,
+   "phone": [
+    340,
+    1114
+   ]
   },
   {
    "no": 10,
@@ -147,8 +183,12 @@
    "outside": 51,
    "seen": 7,
    "balcony": false,
-   "width": 768,
-   "height": 940
+   "width": 392,
+   "height": 480,
+   "phone": [
+    340,
+    416
+   ]
   },
   {
    "no": 11,
@@ -162,8 +202,12 @@
    "outside": 73,
    "seen": 7,
    "balcony": false,
-   "width": 852,
-   "height": 940
+   "width": 435,
+   "height": 480,
+   "phone": [
+    340,
+    375
+   ]
   },
   {
    "no": 12,
@@ -177,8 +221,12 @@
    "outside": 98,
    "seen": 7,
    "balcony": false,
-   "width": 1096,
-   "height": 841
+   "width": 625,
+   "height": 480,
+   "phone": [
+    340,
+    1114
+   ]
   }
  ],
  "v13": [
@@ -194,8 +242,12 @@
    "outside": 54,
    "seen": 6,
    "balcony": false,
-   "width": 690,
-   "height": 1400
+   "width": 974,
+   "height": 480,
+   "phone": [
+    340,
+    690
+   ]
   },
   {
    "no": 2,
@@ -209,8 +261,12 @@
    "outside": 51,
    "seen": 6,
    "balcony": true,
-   "width": 668,
-   "height": 1440
+   "width": 1034,
+   "height": 480,
+   "phone": [
+    340,
+    732
+   ]
   },
   {
    "no": 3,
@@ -224,8 +280,12 @@
    "outside": 122,
    "seen": 6,
    "balcony": true,
-   "width": 1041,
-   "height": 944
+   "width": 1034,
+   "height": 301,
+   "phone": [
+    340,
+    1304
+   ]
   },
   {
    "no": 4,
@@ -239,8 +299,12 @@
    "outside": 55,
    "seen": 3,
    "balcony": false,
-   "width": 690,
-   "height": 1298
+   "width": 903,
+   "height": 480,
+   "phone": [
+    340,
+    640
+   ]
   },
   {
    "no": 5,
@@ -254,8 +318,12 @@
    "outside": 63,
    "seen": 3,
    "balcony": true,
-   "width": 680,
-   "height": 1440
+   "width": 1017,
+   "height": 480,
+   "phone": [
+    340,
+    720
+   ]
   },
   {
    "no": 6,
@@ -269,8 +337,12 @@
    "outside": 122,
    "seen": 3,
    "balcony": true,
-   "width": 1041,
-   "height": 944
+   "width": 1034,
+   "height": 301,
+   "phone": [
+    340,
+    1304
+   ]
   },
   {
    "no": 7,
@@ -284,8 +356,12 @@
    "outside": 64,
    "seen": 9,
    "balcony": false,
-   "width": 944,
-   "height": 940
+   "width": 482,
+   "height": 480,
+   "phone": [
+    340,
+    339
+   ]
   },
   {
    "no": 8,
@@ -299,8 +375,12 @@
    "outside": 89,
    "seen": 9,
    "balcony": false,
-   "width": 979,
-   "height": 940
+   "width": 500,
+   "height": 480,
+   "phone": [
+    340,
+    326
+   ]
   },
   {
    "no": 9,
@@ -314,8 +394,12 @@
    "outside": 98,
    "seen": 9,
    "balcony": false,
-   "width": 1095,
-   "height": 673
+   "width": 780,
+   "height": 480,
+   "phone": [
+    340,
+    884
+   ]
   },
   {
    "no": 10,
@@ -329,8 +413,12 @@
    "outside": 51,
    "seen": 7,
    "balcony": false,
-   "width": 768,
-   "height": 940
+   "width": 392,
+   "height": 480,
+   "phone": [
+    340,
+    416
+   ]
   },
   {
    "no": 11,
@@ -344,8 +432,12 @@
    "outside": 73,
    "seen": 7,
    "balcony": false,
-   "width": 852,
-   "height": 940
+   "width": 435,
+   "height": 480,
+   "phone": [
+    340,
+    375
+   ]
   },
   {
    "no": 12,
@@ -359,8 +451,12 @@
    "outside": 98,
    "seen": 7,
    "balcony": false,
-   "width": 1096,
-   "height": 841
+   "width": 625,
+   "height": 480,
+   "phone": [
+    340,
+    1114
+   ]
   }
  ],
  "v14": [
@@ -376,8 +472,12 @@
    "outside": 50,
    "seen": 3,
    "balcony": false,
-   "width": 690,
-   "height": 1320
+   "width": 918,
+   "height": 480,
+   "phone": [
+    340,
+    650
+   ]
   },
   {
    "no": 2,
@@ -391,8 +491,12 @@
    "outside": 66,
    "seen": 3,
    "balcony": true,
-   "width": 632,
-   "height": 1440
+   "width": 1034,
+   "height": 454,
+   "phone": [
+    340,
+    775
+   ]
   },
   {
    "no": 3,
@@ -406,8 +510,12 @@
    "outside": 122,
    "seen": 3,
    "balcony": true,
-   "width": 1041,
-   "height": 944
+   "width": 1034,
+   "height": 301,
+   "phone": [
+    340,
+    1304
+   ]
   },
   {
    "no": 4,
@@ -421,8 +529,12 @@
    "outside": 55,
    "seen": 3,
    "balcony": false,
-   "width": 690,
-   "height": 1298
+   "width": 903,
+   "height": 480,
+   "phone": [
+    340,
+    640
+   ]
   },
   {
    "no": 5,
@@ -436,8 +548,12 @@
    "outside": 69,
    "seen": 3,
    "balcony": true,
-   "width": 632,
-   "height": 1440
+   "width": 1034,
+   "height": 454,
+   "phone": [
+    340,
+    775
+   ]
   },
   {
    "no": 6,
@@ -451,8 +567,12 @@
    "outside": 122,
    "seen": 3,
    "balcony": true,
-   "width": 1041,
-   "height": 944
+   "width": 1034,
+   "height": 301,
+   "phone": [
+    340,
+    1304
+   ]
   },
   {
    "no": 7,
@@ -466,8 +586,12 @@
    "outside": 54,
    "seen": 3,
    "balcony": false,
-   "width": 690,
-   "height": 1340
+   "width": 932,
+   "height": 480,
+   "phone": [
+    340,
+    660
+   ]
   },
   {
    "no": 8,
@@ -481,8 +605,12 @@
    "outside": 56,
    "seen": 3,
    "balcony": true,
-   "width": 656,
-   "height": 1440
+   "width": 1034,
+   "height": 471,
+   "phone": [
+    340,
+    747
+   ]
   },
   {
    "no": 9,
@@ -496,8 +624,12 @@
    "outside": 122,
    "seen": 3,
    "balcony": true,
-   "width": 1041,
-   "height": 944
+   "width": 1034,
+   "height": 301,
+   "phone": [
+    340,
+    1304
+   ]
   },
   {
    "no": 10,
@@ -511,8 +643,12 @@
    "outside": 66,
    "seen": 3,
    "balcony": false,
-   "width": 690,
-   "height": 1200
+   "width": 835,
+   "height": 480,
+   "phone": [
+    340,
+    591
+   ]
   },
   {
    "no": 11,
@@ -526,8 +662,12 @@
    "outside": 68,
    "seen": 3,
    "balcony": true,
-   "width": 667,
-   "height": 1440
+   "width": 1034,
+   "height": 479,
+   "phone": [
+    340,
+    734
+   ]
   },
   {
    "no": 12,
@@ -541,8 +681,12 @@
    "outside": 122,
    "seen": 3,
    "balcony": true,
-   "width": 1041,
-   "height": 944
+   "width": 1034,
+   "height": 301,
+   "phone": [
+    340,
+    1304
+   ]
   }
  ]
 }
