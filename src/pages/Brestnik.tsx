@@ -3,6 +3,7 @@ import { FileText, Mail, Plane } from 'lucide-react';
 import { BrestnikMap } from '../components/BrestnikMap';
 import { Footer } from '../components/Footer';
 import figures from '../data/brestnik-figures.json';
+import homes from '../data/brestnik-homes.json';
 import { typography } from '../design/typography';
 import { buttonFontFamily, buttonStyles } from '../lib/button-styles';
 import { trackOutboundLink } from '../lib/analytics';
@@ -22,8 +23,8 @@ const CONCEPT = {
   title: 'The concept',
   text: 'A house is out of reach for most families. An apartment leaves them without their own space outdoors. This is the in-between: more space and your own place outside, without breaking the bank.',
   points: [
-    // One idea each: outside, the way in, inside, the place. Sizes are the ones on the plans of versions 12 to 14: gardens of 50 to 115 m², roof terraces of 98 and 122 m²
-    { name: 'A garden or a roof terrace', text: 'Ground and middle floor homes have a private garden of 50 to 115 m², easy to look after, with space for the kids and the dog. Top floor homes have a private roof terrace instead, about 100 to 120 m².' },
+    // One idea each: outside, the way in, inside, the place. Sizes are the ones on the plans of versions 12 to 14: gardens of 50 to 129 m², roof terraces of 98 and 122 m²
+    { name: 'A garden or a roof terrace', text: 'Ground and middle floor homes have a private garden of 50 to 130 m², easy to look after, with space for the kids and the dog. Top floor homes have a private roof terrace instead, about 100 to 120 m².' },
     { name: 'No wasted space', text: 'No shared stairwells. Every home has its own entrance, and the staircase is part of the home. Make it a gallery, a wine cellar or storage.' },
     { name: 'Space for the whole family', text: `About ${tens('v12')} to ${tens('v14')} m² inside, on average, with three or four bedrooms. Room for a long table, a quiet corner and kids who keep growing.` },
     // Drive times are the map's own, without traffic: winery 2 min, supermarket and bus stop 3, pharmacy and school 4, kindergarten 5, hospital 8, centre 16; the 5 min walk to the supermarket is the owner's
@@ -101,8 +102,10 @@ const netArea = (id: LayoutId) => `${num(figures[id].net)} m²`;
 /** `kind` is what would be built, `tag` is what sets it apart from the others. */
 type Layout = { id: LayoutId; tag: string; kind: string; note: string; img: string; width: number; height: number };
 
-/** Section 6: these have a plan of every floor. The first three are the latest. */
+/** Section 6: these have a plan of every floor. The first three are the latest, and have every home drawn with its garden. */
 const LATEST = ['v12', 'v13', 'v14'];
+type LatestId = keyof typeof homes;
+const isLatest = (id: LayoutId): id is LatestId => LATEST.includes(id);
 const MAIN = [
   { id: 'v12', tag: 'Version 12: cars can turn', kind: '2 apartment buildings', note: 'The back building is a little narrower than the front one, so cars can turn around at the end of the lane. The apartments sit three on top of each other, each on one level with its own front door and stairs.', img: 'layout-v12.svg', width: 1522, height: 704 },
   { id: 'v13', tag: 'Version 13: one has a wing', kind: '2 apartment buildings', note: 'The back building gets a wing towards the front one. The ground and middle apartments on that side gain a fourth bedroom, and the top one a terrace outside its living room. Green space only just passes.', img: 'layout-v13.svg', width: 1522, height: 704 },
@@ -122,12 +125,12 @@ const OTHER: Layout[] = [
   { id: 'blocks-12', tag: 'Before version 12', kind: '2 apartment buildings', note: 'As big as version 14, with more space spent on hallways. There is no room for a car to turn here either. Each apartment has its own front door and stairs, and at least 50 m² outside: a garden, or the whole roof on the top floor.', img: 'blocks-12.svg', width: 1522, height: 704 }
 ];
 
-/** Every drawing of versions 12 to 14 in one file, for people here who read plans in Bulgarian. */
+/** Every home of versions 12 to 14 with its garden, in one file, for people here who read plans in Bulgarian. */
 function DrawingsPdf() {
   return (
     <a href={`${IMG}/versions-12-14-bg.pdf`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-2 text-base font-medium text-[#130F25] underline">
       <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
-      Versions 12 to 14, all drawings in Bulgarian (PDF)
+      Versions 12 to 14, every home with its garden, in Bulgarian (PDF)
     </a>
   );
 }
@@ -180,19 +183,20 @@ function Picker<T extends Layout>({ label, layouts, id, onPick }: { label: strin
 
 const FLOORS = [
   { id: 'plot', name: 'Whole plot' },
+  { id: 'homes', name: 'Each home' },
   { id: 'ground', name: 'Ground floor' },
   { id: 'middle', name: 'Middle floor' },
   { id: 'top', name: 'Top floor' },
   { id: 'roof', name: 'Roof' }
 ] as const;
-type Floor = Exclude<(typeof FLOORS)[number]['id'], 'plot'>;
+type Floor = Exclude<(typeof FLOORS)[number]['id'], 'plot' | 'homes'>;
 type Building = { name: string; img: string; /** the drawing of the roof, when it is not called that */ roof?: string; width?: number; height: number; notes: Partial<Record<Floor, string>> };
 
 const FRONT: Building = {
   name: 'Front building', img: 'front-new', height: 1100,
   notes: {
     ground: 'Two apartments with three bedrooms each, open to their gardens. The other doors lead up to the middle and top apartments. The middle ones have a winter garden by their front door.',
-    middle: 'Two apartments with three bedrooms, a study and two bathrooms each, and a balcony over the garden.',
+    middle: 'Two apartments with three bedrooms, a study and two bathrooms each. The balcony has a solid parapet with plants, so you look out from it and not down into the garden below.',
     top: 'Two apartments with four bedrooms, a study and two bathrooms each, a balcony, and stairs up to the roof.',
     roof: 'A private terrace for each top apartment, with its own stairs.'
   }
@@ -203,7 +207,7 @@ const BUILDINGS: Record<MainId, Building[]> = {
     name: 'Back building', img: 'back-v12', height: 960,
     notes: {
       ground: 'Two apartments with three bedrooms each, open to their gardens. The doors in the middle lead up to the top apartments, and the ones on the sides to the middle apartments.',
-      middle: 'Two apartments with three bedrooms each. The living room gets light from two sides.',
+      middle: 'Two apartments with three bedrooms each. The living room gets light from two sides, with a big window to the home’s own garden.',
       top: 'Two apartments with three bedrooms and a study each, and stairs up to the roof.',
       roof: 'A private terrace for each top apartment, with its own stairs.'
     }
@@ -212,7 +216,7 @@ const BUILDINGS: Record<MainId, Building[]> = {
     name: 'Back building, with the wing', img: 'back-v13', height: 960,
     notes: {
       ground: 'The wing is on the left. It gives the ground apartment there a fourth bedroom, and the middle one a winter garden by its front door.',
-      middle: 'In the wing, the middle apartment gets a fourth bedroom, a study and a bigger living room.',
+      middle: 'In the wing, the middle apartment gets a fourth bedroom, a study and a bigger living room. Both living rooms have a big window to the home’s own garden.',
       top: 'The wing stops one floor lower, so the top apartment has a terrace outside its living room and a green roof next to it.',
       roof: 'A private terrace for each top apartment, with its own stairs. The roof of the wing is one floor below.'
     }
@@ -253,12 +257,146 @@ const BUILDINGS: Record<MainId, Building[]> = {
 
 /** The houses have two floors, and next to the twin buildings their roof is on the drawing of the top floor. */
 const floorsOf = (id: MainId): { id: (typeof FLOORS)[number]['id']; name: string }[] => {
-  if (id === 'mix-10') return FLOORS.filter((x) => x.id !== 'roof').map((x) => (x.id === 'top' ? { ...x, name: 'Top floor and roofs' } : x));
-  if (id === 'houses-6' || id === 'houses-7') return FLOORS.filter((x) => x.id !== 'top').map((x) => (x.id === 'middle' ? { ...x, name: 'Upper floor' } : x));
+  if (id === 'mix-10') return FLOORS.filter((x) => x.id !== 'roof' && x.id !== 'homes').map((x) => (x.id === 'top' ? { ...x, name: 'Top floor and roofs' } : x));
+  if (id === 'houses-6' || id === 'houses-7') return FLOORS.filter((x) => x.id !== 'top' && x.id !== 'homes').map((x) => (x.id === 'middle' ? { ...x, name: 'Upper floor' } : x));
   return [...FLOORS];
 };
 
-/** Pick a layout, then the whole plot or one floor of all its buildings. */
+const FLOOR_COLOR = { ground: '#A9D18E', middle: '#EBD66B', top: '#DDB9E6' };
+const FLOOR_NAME = { ground: 'Ground floor', middle: 'Middle floor', top: 'Top floor' };
+type HomeFloor = keyof typeof FLOOR_COLOR;
+const homesOf = (id: LatestId, floor: HomeFloor) => homes[id].filter((x) => x.floor === floor);
+const outsideRange = (id: LatestId, floor: HomeFloor) => {
+  const all = homesOf(id, floor).map((x) => x.outside);
+  const [a, b] = [Math.min(...all), Math.max(...all)];
+  return a === b ? `${a} m²` : `${a} to ${b} m²`;
+};
+
+function Legend({ items }: { items: { color: string; name: string; text?: string }[] }) {
+  return (
+    <ul className={`grid gap-x-8 gap-y-4 px-5 pb-5 sm:grid-cols-2 sm:px-6 ${items.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
+      {items.map((x) => (
+        <li key={x.name} className="flex gap-3 text-base leading-relaxed text-[#3F3A2F]">
+          <span className="mt-1 h-5 w-5 shrink-0 rounded border border-black/20" style={{ backgroundColor: x.color }} aria-hidden="true" />
+          <span>
+            <strong className="text-[#130F25]">{x.name}</strong>
+            {x.text && <span className="block">{x.text}</span>}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Whose garden is whose, under the plan of the whole plot. */
+function Gardens({ id }: { id: LatestId }) {
+  return (
+    <Legend
+      items={[
+        { color: FLOOR_COLOR.ground, name: 'Ground floor homes', text: `A garden of ${outsideRange(id, 'ground')}, outside the living room.` },
+        { color: FLOOR_COLOR.middle, name: 'Middle floor homes', text: `A garden of ${outsideRange(id, 'middle')}, by their own front door.` },
+        { color: FLOOR_COLOR.top, name: 'Top floor homes', text: `No garden on the ground. They have the whole roof above them, ${outsideRange(id, 'top')}.` }
+      ]}
+    />
+  );
+}
+
+const LOOKS = [
+  { color: '#E9B07A', name: 'Into its own garden' },
+  { color: '#ABABAB', name: 'Over the lane or the shared path' },
+  { color: '#1F5F8B', name: 'Over the garden below', text: 'A sill of 1.25 m, or a solid parapet with plants. You look out, not down.' },
+  { color: '#9CC3DC', name: 'Frosted glass', text: 'Bathrooms and wardrobes.' }
+];
+
+/** What the middle floor can see of the garden under it. */
+function Sight({ id }: { id: LatestId }) {
+  const most = Math.max(...homes[id].map((x) => x.seen));
+  return (
+    <div>
+      <div className="px-5 pt-6 sm:px-6">
+        <h3 className="text-lg font-bold text-[#130F25] sm:text-xl" style={headFont}>
+          What you see from the middle floor
+        </h3>
+        <p className="mt-1 max-w-3xl text-base leading-relaxed text-[#3F3A2F]">
+          Standing right at a window or at the parapet, you see at most {most}% of the garden below. With low sills and a glass railing it would be about 80%. The top floor and the other building are not counted.
+        </p>
+      </div>
+      <Plan img="sight-front.svg" width={1190} height={400} alt="Two sections through the balcony of the front building. With a glass railing the garden below is in full view. With a solid parapet with plants the view goes out over it." />
+      {id !== 'v14' && <Plan img="sight-back.svg" width={1190} height={400} alt="Two sections through the garden side windows of the back building. With a low sill the garden below is in view. With a sill of 1.25 metres the view goes out over it." />}
+    </div>
+  );
+}
+
+/** One home at a time, drawn together with its garden or its roof terrace. */
+function EachHome({ id }: { id: LatestId }) {
+  const [no, setNo] = useState(1);
+  const h = homes[id].find((x) => x.no === no)!;
+  const floor = h.floor as HomeFloor;
+  const building = id === 'v14' ? (h.building === 'front' ? 'First building from the road' : 'Second building') : h.building === 'front' ? 'Front building' : 'Back building';
+  const outside = `${h.outside} m² ${floor === 'top' ? 'roof terrace' : 'garden'}`;
+  const facts = [
+    ['Bedrooms', h.study ? `${h.beds} and a study` : String(h.beds)],
+    ['Inside', `${h.net} m²`, h.stairs ? `${h.stairs} m² of it is the home’s own stairs` : 'All on one level'],
+    [floor === 'top' ? 'Roof terrace' : 'Garden', `${h.outside} m²`, 'Only this home uses it'],
+    ...(h.balcony ? [['Balcony', '8 m²']] : [])
+  ];
+  return (
+    <div>
+      <div className="grid grid-cols-3 gap-2 p-5 sm:grid-cols-6 sm:p-6" role="group" aria-label="Choose a home">
+        {homes[id].map((x) => (
+          <button key={x.no} type="button" aria-pressed={x.no === no} onClick={() => setNo(x.no)} className={`flex min-h-12 cursor-pointer flex-col items-start rounded-xl border-2 border-black px-2 py-2 text-left sm:px-3 ${x.no === no ? 'bg-[#130F25] text-white' : 'bg-white text-[#130F25] hover:bg-[#EDEAE4]'}`}>
+            <span className="flex items-center gap-1 whitespace-nowrap text-[13px] font-bold sm:gap-2 sm:text-base" style={headFont}>
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full sm:h-3 sm:w-3 border border-black/20" style={{ backgroundColor: FLOOR_COLOR[x.floor as HomeFloor] }} aria-hidden="true" />
+              Home {x.no}
+            </span>
+            <span className={`whitespace-nowrap text-xs sm:text-sm ${x.no === no ? 'text-white/80' : 'text-[#5f5a4f]'}`}>
+              {x.outside} m² {x.floor === 'top' ? 'roof' : 'garden'}
+            </span>
+          </button>
+        ))}
+      </div>
+      <div className="grid items-start border-t-2 border-black/10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Plan img={`home-${id}-${no}.svg`} width={h.width} height={h.height} alt={`Plan of home ${no}, ${FLOOR_NAME[floor].toLowerCase()}, with its ${outside}`} minWidth={h.width < h.height * 0.9 ? 'min-w-[560px]' : 'min-w-[720px]'} />
+        <div className="px-5 pb-6 sm:px-6 lg:pl-2 lg:pt-6">
+          <h3 className="text-xl font-bold text-[#130F25] sm:text-2xl" style={headFont}>
+            Home {no}, {FLOOR_NAME[floor].toLowerCase()}
+          </h3>
+          <p className="mt-1 text-base text-[#5f5a4f]">{building}</p>
+          <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5">
+            {facts.map(([k, v, note]) => (
+              <div key={k}>
+                <dt className="text-sm text-[#5f5a4f]">{k}</dt>
+                <dd className="text-lg font-bold text-[#130F25]" style={headFont}>{v}</dd>
+                {note && <dd className="text-sm text-[#5f5a4f]">{note}</dd>}
+              </div>
+            ))}
+          </dl>
+          {floor === 'ground' && (
+            <p className="mt-5 text-base leading-relaxed text-[#3F3A2F]">
+              You walk out of the living room into the garden. The windows of the home above have high sills on this side, so from there you see at most {h.seen}% of it.
+            </p>
+          )}
+          {floor === 'middle' && (
+            <>
+              <p className="mt-5 text-base leading-relaxed text-[#3F3A2F]">
+                The garden is by its own front door, down its own stairs.{h.winter ? ' A winter garden next to the door opens to it.' : ''} The orange windows look into it, and the grey ones over the lane or the shared path. Blue is a {h.balcony ? 'solid parapet or a high sill' : 'high sill'} over the garden of the home below.
+              </p>
+              <p className="mt-5 text-sm font-medium text-[#130F25]">Downstairs, by the garden</p>
+              <img src={`${IMG}/home-${id}-${no}-door.svg`} loading="lazy" alt={`The front door of home ${no} on the ground floor, next to its garden`} className="mt-2 h-auto w-full max-w-sm rounded-xl border-2 border-black" />
+            </>
+          )}
+          {floor === 'top' && (
+            <p className="mt-5 text-base leading-relaxed text-[#3F3A2F]">
+              There is no garden on the ground. The stairs go on up to the roof, and all of it is this home’s terrace.
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Pick a layout, then the whole plot, one home, or one floor of all its buildings. */
 function FloorPlans() {
   const [id, setId] = useState<MainId>('v12');
   const [picked, setFloor] = useState<(typeof FLOORS)[number]['id']>('plot');
@@ -290,9 +428,24 @@ function FloorPlans() {
             <p className="px-5 pb-5 text-base leading-relaxed text-[#3F3A2F] sm:px-6">
               <strong className="text-[#130F25]">{l.kind}.</strong> {l.note}
             </p>
+            {isLatest(id) && <Gardens id={id} />}
           </>
+        ) : floor === 'homes' ? (
+          isLatest(id) && <EachHome id={id} />
         ) : (
           <div className="divide-y-2 divide-black/10">
+            {floor === 'middle' && isLatest(id) && (
+              <div>
+                <div className="px-5 pt-6 sm:px-6">
+                  <h3 className="text-lg font-bold text-[#130F25] sm:text-xl" style={headFont}>
+                    Where the windows look
+                  </h3>
+                  <p className="mt-1 max-w-3xl text-base leading-relaxed text-[#3F3A2F]">Middle floor homes look into their own garden or over the lane. On the side of the garden below, high sills and a solid parapet turn the view outwards.</p>
+                </div>
+                <Plan img={`windows-${id}.svg`} width={1522} height={704} alt="The plot with the middle floor of both buildings. Arrows show which windows look into the home’s own garden and which over the lane. Bars mark the high sills and parapets over the gardens of the ground floor homes." />
+                <Legend items={LOOKS} />
+              </div>
+            )}
             {BUILDINGS[id].map((b) => (
               <div key={b.img}>
                 <div className="px-5 pt-6 sm:px-6">
@@ -304,11 +457,12 @@ function FloorPlans() {
                 <Plan img={`${floor === 'roof' && b.roof ? b.roof : `${b.img}-${floor}`}.svg`} width={b.width ?? 1270} height={b.height} alt={`Floor plan: ${l.kind}, ${b.name.toLowerCase()}, ${floors.find((x) => x.id === floor)!.name.toLowerCase()}`} minWidth={b.width === 706 ? 'min-w-[720px]' : 'min-w-[980px]'} />
               </div>
             ))}
+            {floor === 'middle' && isLatest(id) && <Sight id={id} />}
           </div>
         )}
         <Figures id={id} />
       </div>
-      {LATEST.includes(id) && (
+      {isLatest(id) && (
         <div className="mt-4">
           <DrawingsPdf />
         </div>
@@ -427,7 +581,7 @@ export default function Brestnik() {
           <Drawing img="sun.svg" width={1707} height={1093} alt="Sun and shade around the two buildings of version 12 at 9:00, 13:00 and 17:00 in December, March and June. At 13:00 the garden side is in the sun on all three dates, and at 17:00 it is in the sun in March and June." />
         </Step>
 
-        <Step n={6} title="The plans, floor by floor" text="Only apartments, only houses, or both. Versions 12, 13 and 14 are the latest. Pick a layout, then a floor. РЗП is the total built area." wide tone="bg-[#FAF7F0]">
+        <Step n={6} title="The plans, floor by floor" text="Only apartments, only houses, or both. Versions 12, 13 and 14 are the latest, with every home drawn together with its garden or roof terrace. Pick a layout, then a floor or one home. РЗП is the total built area." wide tone="bg-[#FAF7F0]">
           <FloorPlans />
         </Step>
 

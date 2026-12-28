@@ -10,7 +10,7 @@ export PYTHONDONTWRITEBYTECODE=1
 PY="$BRESTNIK_HOUSES/.venv/bin/python"
 "$PY" scripts/brestnik/plot.py
 "$PY" scripts/brestnik/blocks.py
-"$PY" scripts/brestnik/layouts.py
+uv run -q --project "$BRESTNIK_HOUSES" --with numpy --with cairosvg python scripts/brestnik/layouts.py
 uv run -q --with numpy --with pillow python scripts/brestnik/panoramas.py
 uv run -q --with numpy --with pillow python scripts/brestnik/pictures.py
 rsync -a --delete --exclude .twin-site --exclude cover.jpg "$BRESTNIK_HOUSES/out/twin-site/" public/brestnik-map/
