@@ -108,10 +108,11 @@ export function PrimitiveLineChart<T>({
       };
     }
 
+    // A low chart gets smaller margins, so there is always room left for the line itself
     const margin = {
-      top: 32,
+      top: Math.min(32, dimensions.height / 4),
       right: 0,
-      bottom: 16,
+      bottom: Math.min(16, dimensions.height / 8),
       left: 0
     };
 

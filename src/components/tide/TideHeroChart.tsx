@@ -52,7 +52,7 @@ function useTideSeries() {
 export function TideHeroChart({ lowOnPhones = false }: { lowOnPhones?: boolean }) {
   const { tideData, activationMilestones } = useTideSeries();
   return (
-    <div className={lowOnPhones ? 'mt-0 h-32 w-full sm:mt-6 sm:h-60' : 'mt-6 h-60 w-full'}>
+    <div className={lowOnPhones ? 'mt-0 h-36 w-full sm:mt-6 sm:h-60' : 'mt-6 h-60 w-full'}>
       <TidePerformanceChart lowOnPhones={lowOnPhones} data={tideData} activationMilestones={activationMilestones} />
     </div>
   );
