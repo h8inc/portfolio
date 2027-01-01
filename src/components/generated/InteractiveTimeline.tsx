@@ -2,7 +2,6 @@ import { SHOW_ACQUIRE } from '../../case-studies/tide/chapters';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { typography } from '../../design/typography';
 
 type TimelineEvent = {
   id: string;
@@ -24,9 +23,9 @@ type InteractiveTimelineProps = {
    */
   fullScreen?: boolean;
   /**
-   * Optional section headline rendered above the timeline contents.
+   * Desktop only: something drawn above the steps, on the same columns. Gets the step that's open, or null.
    */
-  title?: string;
+  above?: (active: number | null) => React.ReactNode;
 };
 
 const defaultEvents: TimelineEvent[] = [
@@ -36,8 +35,8 @@ const defaultEvents: TimelineEvent[] = [
     title: 'Built accounting product',
     description: [
       'Joined as IC, working with 5 engineering teams, and 3 product managers.',
-      'Turned a bookkeeping feature into a robust accounting product',
-      'Build tax and financial management products through iterative delivery.'
+      'Turned a bookkeeping feature into a robust accounting product.',
+      'Built tax and financial management products through iterative delivery.'
     ],
     chapter: { name: 'Build', href: '/tide/build' },
     position: 'bottom'
@@ -101,7 +100,7 @@ const defaultEvents: TimelineEvent[] = [
 export const InteractiveTimeline = ({
   events = defaultEvents,
   fullScreen = true,
-  title
+  above
 }: InteractiveTimelineProps) => {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -131,7 +130,10 @@ export const InteractiveTimeline = ({
     setHoveredId((current) => (current === id ? null : current));
   };
 
-  const isExpanded = (id: string) => hoveredId === id || selectedId === id;
+  // One step is open at a time: the one you point at, or else the one you pressed
+  const openId = hoveredId ?? selectedId;
+  const isExpanded = (id: string) => openId === id;
+  const active = events.findIndex((e) => e.id === openId);
 
    // Root container styling:
    // - In fullScreen mode we keep the original "own page" behavior
@@ -142,25 +144,14 @@ export const InteractiveTimeline = ({
 
   const desktopPadding = fullScreen
     ? { top: 200, bottom: 200 }
-    : { top: 80, bottom: 200 };
+    : { top: 68, bottom: 200 };
 
   // @return
   return <div className={rootClasses}>
-      {title && (
-        <div className="w-full px-6 sm:px-8 lg:px-12 pt-10">
-          <div className="max-w-7xl mx-auto text-center">
-            <h2
-              className={`${typography.h2.className} mb-6`}
-              style={typography.h2.style}
-            >
-              {title}
-            </h2>
-          </div>
-        </div>
-      )}
       {/* Desktop View */}
-      <div className="hidden md:block px-8 lg:px-12 py-0">
+      <div className={`hidden md:block py-0 ${fullScreen ? 'px-8 lg:px-12' : ''}`}>
         <div className="max-w-7xl mx-auto">
+          {above?.(active < 0 ? null : active)}
           <div
             style={{
               paddingTop: desktopPadding.top,
@@ -246,7 +237,7 @@ export const InteractiveTimeline = ({
                       </AnimatePresence>
 
                       {/* Timeline Node */}
-                      <motion.div className="relative z-10 touch-manipulation" whileHover={{
+                      <motion.div tabIndex={-1} className="relative z-10 touch-manipulation" whileHover={{
                     scale: 1.2
                   }} whileTap={{
                     scale: 0.95
@@ -283,7 +274,7 @@ export const InteractiveTimeline = ({
                       opacity: 0
                     }} className={`absolute ${isTop ? 'bottom-full mb-8' : 'top-full mt-8'} text-center max-w-[160px]`} onMouseEnter={() => setHoveredId(event.id)} onMouseLeave={(mouseEvent) => handleMouseLeave(mouseEvent, event.id)}>
                             <p
-                              className="text-lg text-gray-700 font-medium leading-tight"
+                              className={`text-lg text-gray-700 font-medium leading-tight transition-opacity duration-300 ${active < 0 ? '' : 'opacity-25'}`}
                               style={{ fontFamily: 'Aeonik' }}
                             >
                               {event.title}
@@ -314,8 +305,8 @@ export const InteractiveTimeline = ({
       </div>
 
       {/* Mobile View - Vertical Timeline */}
-      <div className="md:hidden px-6 py-12">
-        <div className="max-w-xl mx-auto">
+      <div className={`md:hidden py-12 ${fullScreen ? 'px-6' : ''}`}>
+        <div className={`max-w-xl ${fullScreen ? 'mx-auto' : ''}`}>
           <div className="relative">
             {/* Vertical Timeline Line */}
             {/* Center the line under the 24px dot (w-6) -> 12px radius, minus 1px half-line width = ~11px */}
@@ -330,7 +321,7 @@ export const InteractiveTimeline = ({
                 scale: 0.97
               }}>
                     {/* Timeline Node */}
-                    <motion.div className="relative z-10 touch-manipulation shrink-0" whileTap={{
+                    <motion.div tabIndex={-1} className="relative z-10 touch-manipulation shrink-0" whileTap={{
                   scale: 0.9
                 }} aria-hidden="true">
                       <motion.div className="w-6 h-6 rounded-full bg-[#FF6B35] border-4 border-[#F5F2ED] shadow-lg" animate={{

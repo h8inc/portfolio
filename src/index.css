@@ -249,6 +249,15 @@ p:not(.phone-screen *), span:not(.phone-screen *), div:not(.phone-screen *), a:n
   font-family: 'Aeonik', system-ui, -apple-system, sans-serif;
 }
 
+/* The Aeonik files have no &, quotes, %, £, – or →. Where only Aeonik is named, browsers draw those in Times. */
+.tide-page [style*='Aeonik Extended'] {
+  font-family: 'Aeonik Extended', system-ui, -apple-system, sans-serif !important;
+}
+
+.tide-page [style*='font-family: Aeonik;'] {
+  font-family: 'Aeonik', system-ui, -apple-system, sans-serif !important;
+}
+
 /* Blockstream wallet uses JetBrains Mono inside the phone frame */
 .phone-screen * {
   font-family: 'JetBrains Mono', monospace;
