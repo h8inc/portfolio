@@ -784,6 +784,27 @@ img.broken-image-fallback {
 
 /* Short phones have the least room under the phone in the picture */
 @media (max-width: 599px) and (max-height: 760px) and (max-aspect-ratio: 1/1) {
+  .tide-film [data-say='first'] {
+    top: 20px;
+  }
+
+  /* The phone in the picture reaches up behind the words here, so the green comes down over it until they leave */
+  .tide-film [data-say='first']::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -24px -28px -72px;
+    background: linear-gradient(#27704f 62%, transparent);
+  }
+
+  .tide-film .tide-film-label {
+    margin-bottom: 8px;
+  }
+
+  .tide-film h1 {
+    font-size: 28px;
+  }
+
   .tide-film [data-say]:not([data-say='first']) {
     bottom: 12px;
   }
@@ -839,7 +860,7 @@ img.broken-image-fallback {
   }
 
   .tide-film h1 {
-    font-size: clamp(28px, min(4.6vw, 8.6svh), 80px);
+    font-size: clamp(28px, min(4.4vw, 7.4svh), 80px);
   }
 
   .tide-film h2 {
@@ -989,15 +1010,76 @@ img.broken-image-fallback {
 }
 
 /* Each screen starts at the same height, whatever the question's length, and is cut off by the card */
-.tide-questions img {
+.tide-questions .shipped-glass {
   position: absolute;
   top: 148px;
   left: 50%;
   width: 262px;
-  height: auto;
   translate: -50% 0;
+}
+
+/* A screen from the concept, and a round glass that shows the same spot as it shipped (ShippedGlass.tsx moves it) */
+.shipped-glass {
+  --size: 196px;
+  overflow: hidden;
   border: 3px solid #130f25;
   border-radius: 2rem;
+  background: #fff;
+}
+
+.shipped-glass > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.shipped-glass > img + img {
+  position: absolute;
+  inset: 0;
+  clip-path: circle(calc(var(--size) / 2 * var(--open, 0)) at var(--x, 50%) var(--y, 20%));
+}
+
+.shipped-glass > span {
+  position: absolute;
+  top: var(--y, 20%);
+  left: var(--x, 50%);
+  width: var(--size);
+  height: var(--size);
+  translate: -50% -50%;
+  scale: var(--open, 0);
+  border: 4px solid #130f25;
+  border-radius: 50%;
+}
+
+.tide-flip {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-width: 232px;
+  height: 48px;
+  margin: 18px 0 28px;
+  padding: 0 20px;
+  border: 3px solid #000;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 3px 3px 0 0 #000;
+  font-size: 17px;
+  font-weight: 500;
+  color: #130f25;
+  cursor: pointer;
+  transition:
+    transform 150ms,
+    box-shadow 150ms;
+}
+
+.tide-flip:hover {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 0 #000;
+}
+
+.tide-flip:focus-visible {
+  outline: 4px solid rgb(249 115 22 / 0.5);
 }
 
 @media (min-width: 901px) {
@@ -1011,7 +1093,7 @@ img.broken-image-fallback {
     font-size: clamp(26px, 2.5vw, 32px);
   }
 
-  .tide-questions > li:nth-child(n + 4) img {
+  .tide-questions > li:nth-child(n + 4) .shipped-glass {
     top: 34px;
     right: 34px;
     left: auto;

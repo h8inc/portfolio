@@ -85,29 +85,22 @@ export type CaseCardProps = {
   cover?: boolean;
   /** Colour behind the phone */
   panel?: string;
-  /** Screen that shipped, next to `image`, which is then how it would look today. Both get a label. */
+  /** Screen that shipped, left of `image`, which is then how it would look today */
   shippedImage?: string;
 };
 
-/** What shipped and how I'd do it today, both named, so nobody takes one for the other. */
+/** What shipped on the left, how I'd do it today on the right. */
 function PhonePair({ shipped, today }: { shipped: string; today: string }) {
   return (
     <span className="flex w-full justify-center gap-4 px-6">
-      {[
-        { src: shipped, name: 'Shipped' },
-        { src: today, name: 'Today' },
-      ].map(x => (
-        <span key={x.name} className="relative mt-6 h-[210px] w-[44%] max-w-[168px]">
-          <img
-            src={x.src}
-            alt=""
-            loading="lazy"
-            className="h-auto w-full rounded-[1.25rem] border-[3px] border-[#130F25] transition-transform duration-300 group-hover:-translate-y-2"
-          />
-          <span className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full border-2 border-black bg-white px-3 py-0.5 text-sm font-medium text-[#130F25]">
-            {x.name}
-          </span>
-        </span>
+      {[shipped, today].map(src => (
+        <img
+          key={src}
+          src={src}
+          alt=""
+          loading="lazy"
+          className="mt-6 h-auto w-[44%] max-w-[168px] self-start rounded-[1.25rem] border-[3px] border-[#130F25] transition-transform duration-300 group-hover:-translate-y-2"
+        />
       ))}
     </span>
   );

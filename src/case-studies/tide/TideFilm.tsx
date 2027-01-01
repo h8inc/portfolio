@@ -71,13 +71,16 @@ export function TideFilm() {
 
         <div {...say('first')}>
           <p className="tide-film-label" style={head}>
-            Tide · Concept, 2026
+            Tide 2023–2026
           </p>
           <h1 id="today-heading" style={head}>
-            How I’d do <br />
-            Tide today
+            Admin that <br />
+            earns its keep
           </h1>
-          <p>The Admin tab was earning <span className="whitespace-nowrap">£18–20M</span> a year when I left. Here’s what I’d build now.</p>
+          <p>
+            One tab for a small business’s key jobs: get paid, pay the bills, set tax aside. It was earning{' '}
+            <span className="whitespace-nowrap">£18–20M</span> a year when I left.
+          </p>
         </div>
         <div {...say('second')}>
           <h2 style={head}>£2,879 profit in December</h2>

@@ -63,12 +63,7 @@ export function TideOnHome() {
       <h3 className={`${typography.h2.className} mt-14 sm:mt-20 text-balance`} style={typography.h2.style}>
         What owners kept asking
       </h3>
-      <p className={`${typography.subheader.className} mt-3 max-w-2xl text-pretty`} style={typography.subheader.style}>
-        Five questions became the brief. The screens are my 2026 concept, made after I left Tide.
-      </p>
-      <div className="mt-7 sm:mt-9">
-        <QuestionCards heading="h4" />
-      </div>
+      <QuestionCards heading="h4" />
     </div>
   );
 }

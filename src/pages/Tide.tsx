@@ -13,7 +13,7 @@ import { usePageMeta } from '../lib/use-page-meta';
 
 const PAGE_TITLE = 'Tide case study — Nasko Terziev Jr.';
 const PAGE_DESCRIPTION =
-  'How I’d do Tide today, as a working app. Then what I shipped there in three years: sign-up from 0.95% to 22.2%, and an Admin tab earning £18–20M a year.';
+  'One tab for a small business’s key jobs: get paid, pay the bills, set tax aside. Tide’s Admin was earning £18–20M a year when I left, and sign-up went from 0.95% to 22.2%.';
 
 const DECK_URL =
   'https://www.figma.com/deck/WHp2vVBQjWi6DVV7nMN3nP/Case-Study-Tide-2026?node-id=1-42&viewport=-131%2C-125%2C0.61&t=fkPOhRt4sryJwaZg-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1';
@@ -25,7 +25,7 @@ const FACTS = [
   { term: 'Shipped to', detail: '1.5M+ small businesses' }
 ];
 
-/** Tide hub: how I'd do it today, what shipped with its revenue on the timeline, then the chapters. */
+/** Tide hub: the film of how I'd do it today, the three years with their revenue on the timeline, the owners' questions, then the chapters. */
 function Tide() {
   // NOTE: GradientBackground is rendered at App level to avoid transform issues during slide animation
   usePageMeta(PAGE_TITLE, PAGE_DESCRIPTION);
@@ -34,9 +34,8 @@ function Tide() {
     <>
       <main className="tide-page">
         <TideFilm />
-        <TideQuestions />
 
-        <section aria-labelledby="shipped-heading" className="w-full bg-[#FAF7F0] pb-6">
+        <section aria-labelledby="shipped-heading" className="relative z-[1] mt-6 w-full bg-[#FAF7F0] pb-6">
           <div className="overflow-hidden border-y-[3px] sm:border-y-4 border-black bg-white py-3 sm:py-4">
             <MarqueeBanner
               speed={40}
@@ -56,7 +55,7 @@ function Tide() {
           </div>
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-16">
             <p className="mb-4 text-xs uppercase tracking-[0.24em] text-[#5f5a4f]" style={{ fontFamily: 'Aeonik Extended' }}>
-              Tide · Shipped, 2023–2026
+              What shipped
             </p>
             <h2 id="shipped-heading" className={`${typography.h1.className} max-w-3xl text-balance`} style={typography.h1.style}>
               Three years, from first feature to <span className="whitespace-nowrap">£18–20M</span> a year
@@ -84,7 +83,9 @@ function Tide() {
           </div>
         </section>
 
-        <section aria-labelledby="chapters-heading" className="w-full bg-white py-16 sm:py-24">
+        <TideQuestions />
+
+        <section aria-labelledby="chapters-heading" className="w-full bg-[#FAF7F0] py-16 sm:py-24">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2 id="chapters-heading" className={typography.h2.className} style={typography.h2.style}>
               The work
