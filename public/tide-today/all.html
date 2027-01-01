@@ -11,12 +11,14 @@
 <style>
 .c-strip { height: 48px; padding: 0 max(24px, 50% - 659.5px); font-size: 16px; line-height: 24px; } .c-strip a { font-size: 15px; line-height: 24px; }
 .p-w > header { padding-top: 56px; }
+/* Questions of one or two lines, and the phones still stand in a row */
+.p-grid { align-items: end; } .p-grid h2 { color: var(--ink); font-weight: 600; text-wrap: balance; }
 </style>
 </head>
 <body>
 <section class="c-strip" aria-label="About this concept"><a href="/tide"><svg width="7" height="12" viewBox="0 0 7 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 1 1 6l5 5"/></svg><span>Nasko Terziev Jr.</span></a><p>Concept, not Tide’s app</p></section>
 <div class="p-w">
-  <header><h1>One thing per screen</h1><p class="p-lead">Every screen answers a question in words, then draws it.</p></header>
+  <header><h1>How I’d do Tide today</h1><p class="p-lead">Five questions owners kept asking, and the screens that answer them. Everything here works.</p></header>
   <main>
   <div class="p-strip"><div class="p-seg" role="group" aria-label="Show"><i></i><button type="button">What shipped</button><button type="button">Today</button><button type="button">Dark</button><button type="button">Larger text</button></div><button type="button" class="p-again">Start over</button></div>
   <div class="p-grid" id="set"></div>
@@ -26,15 +28,18 @@
 <script type="module">
 import { show, change } from '/tide-today/tide.js';
 const was = (name) => ({ src: encodeURI(`/assets/${name}.png`) });
+const shipped = (name) => ({ src: `/tide-today/questions/${name}-shipped.webp` });
 show([
-  ['admin', 'What needs me first?', was('✅ Admin - no tasks comeplete')],
-  ['cashflow', 'Will the money last?', was('Cash flow - current month')],
-  ['insights', 'Am I making money?', was('Insights-subscribed')],
-  ['taxes', 'How much do I put aside?', was('Registered Business - VAT registered - Connected (subscribed)')],
-  ['bookkeeping', 'What’s missing?', was('Bookkeeping - Slice 4')],
-  ['analysis', 'Where does each £1 go?', was('Future-Insights-after-slice-5')],
-  ['pay', 'Is this bill right?', was('Filing to HMRC')],
-  ['transactions', 'What just happened?', was('Transactions/Populated/projected')],
+  ['invoices', 'How many outstanding invoices and will I get paid on time?', shipped('invoices')],
+  ['cashflow', 'Will I have enough money?', was('Cash flow - current month')],
+  ['taxes', 'How much should I set aside for taxes?', was('Registered Business - VAT registered - Connected (subscribed)')],
+  ['bills', 'Can I pay the bills and meet obligations?', shipped('bills')],
+  ['admin', 'What needs my attention?', was('✅ Admin - no tasks comeplete')],
+  ['insights', 'Profit or loss', was('Insights-subscribed')],
+  ['bookkeeping', 'Missing receipts', was('Bookkeeping - Slice 4')],
+  ['analysis', 'Where each £1 goes', was('Future-Insights-after-slice-5')],
+  ['pay', 'Paying HMRC', was('Filing to HMRC')],
+  ['transactions', 'Every payment', was('Transactions/Populated/projected')],
 ]);
 document.fonts.ready.then(() => change({}, false));
 </script>

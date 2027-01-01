@@ -1,10 +1,11 @@
 import { CaseSection, DecisionList } from '../../components/CaseBlocks';
-import { TideBuildWork } from './TideWork';
+import { useHashScroll } from '../../lib/use-hash-scroll';
+import { TideAlsoShipped, TideBuildWork } from './TideWork';
 
 const DECISIONS = [
   {
     title: 'Started from the owner’s questions',
-    body: '50+ interviews, plus surveys and usability tests.'
+    body: '50+ interviews, plus surveys and usability tests, came down to five questions.'
   },
   {
     title: 'Turned one feature into a product',
@@ -21,12 +22,15 @@ const DECISIONS = [
 ];
 
 export default function TideBuild() {
+  // The question cards on the home page link straight to their answer
+  useHashScroll();
   return (
     <>
       <TideBuildWork />
-      <CaseSection id="decisions" title="How I got there" background="bg-white">
+      <CaseSection id="decisions" title="How I got there" background="bg-[#FAF7F0]">
         <DecisionList items={DECISIONS} />
       </CaseSection>
+      <TideAlsoShipped />
     </>
   );
 }

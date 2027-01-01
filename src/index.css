@@ -250,11 +250,12 @@ p:not(.phone-screen *), span:not(.phone-screen *), div:not(.phone-screen *), a:n
 }
 
 /* The Aeonik files have no &, quotes, %, £, – or →. Where only Aeonik is named, browsers draw those in Times. */
-.tide-page [style*='Aeonik Extended'] {
+[style*='font-family: "Aeonik Extended"']:not(.phone-screen *),
+[style*='font-family: Aeonik Extended']:not(.phone-screen *) {
   font-family: 'Aeonik Extended', system-ui, -apple-system, sans-serif !important;
 }
 
-.tide-page [style*='font-family: Aeonik;'] {
+[style*='font-family: Aeonik;']:not(.phone-screen *) {
   font-family: 'Aeonik', system-ui, -apple-system, sans-serif !important;
 }
 
@@ -578,5 +579,769 @@ img.broken-image-fallback {
   .tide-today-phones {
     grid-area: 1 / 2 / 3;
     margin: 0;
+  }
+}
+
+/* Tide: the film that opens the page. The stage stays put while the section scrolls past behind it.
+   Everything is measured in svh: pages here scroll inside a layer, so a phone's toolbar never shrinks. */
+.tide-film {
+  --edge: 12px;
+  position: relative;
+  height: calc((100svh - var(--edge) * 2) * 3.5);
+  margin: 24px var(--edge) 0;
+  color: #fff;
+}
+
+.tide-film-stage {
+  position: sticky;
+  top: var(--edge);
+  height: calc(100svh - var(--edge) * 2);
+  overflow: hidden;
+  border-radius: 2.5rem;
+  background: #2a7a5b;
+}
+
+.tide-film-stage > picture > img,
+.tide-film-stage > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tide-film-stage > picture > img {
+  object-position: 62% 50%;
+}
+
+.tide-film-stage > canvas {
+  opacity: 0;
+}
+
+.tide-film-stage > iframe {
+  position: absolute;
+  left: 50%;
+  top: var(--real-y, 50%);
+  translate: -50% -50%;
+  height: calc(var(--real-h) * 880 / 872);
+  aspect-ratio: 421 / 880;
+  border: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 240ms linear,
+    visibility 0s 240ms;
+}
+
+.tide-film[data-ended='true'] iframe {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 240ms linear;
+}
+
+.tide-film [data-say] {
+  position: absolute;
+  z-index: 2;
+  left: 24px;
+  right: 24px;
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 260ms linear,
+    transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  pointer-events: none;
+}
+
+.tide-film [data-say][data-on='true'] {
+  opacity: 1;
+  transform: none;
+  transition-duration: 520ms;
+  pointer-events: auto;
+}
+
+.tide-film [data-say='first'] {
+  top: 32px;
+}
+
+.tide-film [data-say='first'][data-on='false'] {
+  transform: translateY(-12px);
+}
+
+.tide-film [data-say]:not([data-say='first']) {
+  bottom: 20px;
+  text-align: center;
+}
+
+.tide-film .tide-film-label {
+  margin-bottom: 12px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.tide-film h1,
+.tide-film h2 {
+  font-weight: 700;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.tide-film h1 {
+  font-size: clamp(30px, 9vw, 40px);
+}
+
+.tide-film h2 {
+  font-size: clamp(18px, 5.2vw, 24px);
+}
+
+.tide-film [data-say] > p:not(.tide-film-label) {
+  margin-top: 8px;
+  font-size: 16px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.tide-film-switch {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 12px;
+  padding: 4px;
+  border: 2px solid #000;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 3px 3px 0 0 #000;
+}
+
+.tide-film-switch > span {
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc(50% - 4px);
+  border-radius: 99px;
+  background: #130f25;
+  transition: transform 300ms cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+
+.tide-film-switch > span[data-right='true'] {
+  transform: translateX(100%);
+}
+
+.tide-film-switch > button {
+  position: relative;
+  height: 40px;
+  padding: 0 20px;
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: #130f25;
+  cursor: pointer;
+  transition: color 200ms;
+}
+
+.tide-film-switch > button[aria-pressed='true'] {
+  color: #fff;
+}
+
+.tide-film [data-say='last'] > a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  margin: 8px auto 0;
+  padding: 8px 0;
+  font-size: 17px;
+  font-weight: 500;
+  text-decoration: underline #ff6b00 2px;
+  text-underline-offset: 6px;
+}
+
+@media (min-width: 640px) {
+  .tide-film-stage {
+    border-radius: 3rem;
+  }
+}
+
+/* Upright tablets: the link stands next to the switch, or the words would climb onto the phone */
+@media (min-width: 600px) and (max-aspect-ratio: 1/1) {
+  .tide-film [data-say='last'] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px 28px;
+  }
+
+  .tide-film [data-say='last'] > h2 {
+    width: 100%;
+  }
+
+  .tide-film [data-say='last'] > :is(a, .tide-film-switch) {
+    margin: 0;
+  }
+}
+
+/* Short phones have the least room under the phone in the picture */
+@media (max-width: 599px) and (max-height: 760px) and (max-aspect-ratio: 1/1) {
+  .tide-film [data-say]:not([data-say='first']) {
+    bottom: 12px;
+  }
+
+  .tide-film h2 {
+    font-size: 17px;
+  }
+
+  .tide-film [data-say] > p:not(.tide-film-label) {
+    margin-top: 4px;
+  }
+
+  .tide-film-switch {
+    margin-top: 8px;
+  }
+
+  .tide-film-switch > button {
+    height: 36px;
+  }
+
+  .tide-film [data-say='last'] > a {
+    margin-top: 4px;
+    padding: 4px 0;
+    font-size: 16px;
+  }
+}
+
+/* Room beside the phone: the words stand on the left, and the phone in the middle */
+@media (min-aspect-ratio: 1/1) {
+  .tide-film {
+    --edge: 24px;
+    --side: clamp(28px, 5vw, 88px);
+  }
+
+  .tide-film [data-say] {
+    left: var(--side);
+    right: auto;
+    max-width: 27vw;
+  }
+
+  .tide-film [data-say='first'] {
+    top: 11%;
+    max-width: 46vw;
+  }
+
+  .tide-film [data-say]:not([data-say='first']) {
+    bottom: 11%;
+    text-align: left;
+  }
+
+  .tide-film [data-say='last'] {
+    max-width: none;
+  }
+
+  .tide-film h1 {
+    font-size: clamp(28px, min(4.6vw, 8.6svh), 80px);
+  }
+
+  .tide-film h2 {
+    font-size: clamp(22px, 2.7vw, 44px);
+  }
+
+  .tide-film [data-say] > p:not(.tide-film-label) {
+    max-width: 24em;
+    margin-top: 18px;
+    font-size: clamp(16px, 1.4vw, 22px);
+  }
+
+  /* The phone starts a third of the way in */
+  .tide-film [data-say='first'] > p:not(.tide-film-label) {
+    max-width: max(20vw, 15em);
+    text-wrap: balance;
+  }
+
+  .tide-film-switch {
+    margin-top: 28px;
+  }
+
+  .tide-film [data-say='last'] > a {
+    margin: 22px 0 0;
+  }
+}
+
+/* A phone on its side */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .tide-film-switch {
+    margin-top: 16px;
+  }
+
+  .tide-film-switch > button {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 15px;
+  }
+}
+
+/* Less motion: the last frame with the working phone, and the words that open and close the film */
+.tide-film[data-still='true'] {
+  height: auto;
+}
+
+.tide-film[data-still='true'] .tide-film-stage {
+  position: relative;
+  top: 0;
+}
+
+.tide-film[data-still='true'] [data-say] {
+  transform: none;
+}
+
+.tide-film[data-still='true'] :is([data-say='second'], [data-say='third']) {
+  display: none;
+}
+
+@media (min-aspect-ratio: 1/1) {
+  .tide-film[data-still='true'] [data-say='first'] {
+    max-width: 27vw;
+  }
+
+  .tide-film[data-still='true'] h1 {
+    font-size: clamp(24px, 3vw, 52px);
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .tide-film[data-still='true'] .tide-film-stage {
+    display: grid;
+    justify-items: center;
+    gap: 28px;
+    height: auto;
+    padding: 32px 24px 28px;
+  }
+
+  .tide-film[data-still='true'] .tide-film-stage > :is(picture, canvas) {
+    display: none;
+  }
+
+  .tide-film[data-still='true'] .tide-film-stage > iframe {
+    position: static;
+    order: 2;
+    translate: none;
+    height: 600px;
+  }
+
+  .tide-film[data-still='true'] [data-say] {
+    position: static;
+  }
+
+  .tide-film[data-still='true'] [data-say='last'] {
+    order: 3;
+  }
+}
+
+/* The owners' five questions: three across, then two wide ones. The whole card is the link. On a phone they're a row you can swipe. */
+.tide-questions {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.tide-questions > li {
+  position: relative;
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  height: 452px;
+  overflow: hidden;
+  padding: 26px 26px 0;
+  border: 3px solid #000;
+  border-radius: 1.75rem;
+  box-shadow: 4px 4px 0 0 #000;
+  color: #130f25;
+  transition:
+    transform 150ms,
+    box-shadow 150ms;
+}
+
+.tide-questions > li:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 0 #000;
+}
+
+.tide-questions > li:has(:focus-visible) {
+  outline: 4px solid rgb(249 115 22 / 0.5);
+}
+
+.tide-questions a {
+  outline: none;
+}
+
+.tide-questions a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.tide-questions :is(h3, h4) {
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+/* Each screen starts at the same height, whatever the question's length, and is cut off by the card */
+.tide-questions img {
+  position: absolute;
+  top: 148px;
+  left: 50%;
+  width: 262px;
+  height: auto;
+  translate: -50% 0;
+  border: 3px solid #130f25;
+  border-radius: 2rem;
+}
+
+@media (min-width: 901px) {
+  .tide-questions > li:nth-child(n + 4) {
+    grid-column: span 3;
+    height: 420px;
+    padding: 34px 320px 34px 34px;
+  }
+
+  .tide-questions > li:nth-child(n + 4) :is(h3, h4) {
+    font-size: clamp(26px, 2.5vw, 32px);
+  }
+
+  .tide-questions > li:nth-child(n + 4) img {
+    top: 34px;
+    right: 34px;
+    left: auto;
+    translate: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .tide-questions {
+    display: flex;
+    gap: 16px;
+    margin-inline: -16px;
+    padding: 0 20px 6px 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 16px;
+    scrollbar-width: none;
+  }
+
+  .tide-questions > li {
+    flex: none;
+    width: min(312px, 80vw);
+    scroll-snap-align: start;
+  }
+}
+
+/* Tide on the home page: the film, in a card */
+.home-tide {
+  position: relative;
+  overflow: hidden;
+  border: 3px solid #000;
+  border-radius: 2rem;
+  background: #2b7e5d;
+  box-shadow: 4px 4px 0 0 #000;
+  color: #fff;
+}
+
+.home-tide-stage {
+  position: relative;
+  height: 88vw;
+  max-height: 480px;
+  -webkit-mask-image: linear-gradient(transparent, #000 22%);
+  mask-image: linear-gradient(transparent, #000 22%);
+}
+
+.home-tide-stage > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 68% 50%;
+}
+
+.home-tide-stage > canvas {
+  opacity: 0;
+}
+
+.home-tide {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.home-tide-words {
+  position: relative;
+  z-index: 1;
+  padding: 32px 24px 0;
+}
+
+.home-tide-label {
+  margin-bottom: 14px;
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.home-tide h3 {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.home-tide h3 + p {
+  margin: 16px 0 24px;
+  font-size: 17px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+@media (min-width: 860px) {
+  .home-tide {
+    display: block;
+    height: clamp(500px, 46vw, 620px);
+    border-width: 4px;
+    border-radius: 2.5rem;
+  }
+
+  .home-tide-stage {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    max-height: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .home-tide-words {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    width: 38%;
+    height: 100%;
+    padding: 0 0 0 clamp(32px, 4.5vw, 64px);
+  }
+
+  .home-tide h3 {
+    font-size: clamp(30px, 3.1vw, 44px);
+  }
+
+  .home-tide h3 + p {
+    margin: 20px 0 28px;
+    font-size: 18px;
+  }
+}
+
+/* One working phone. The picture under it is the same phone, so nothing jumps when the app takes over. */
+.live-phone {
+  position: relative;
+  aspect-ratio: 421 / 880;
+  height: 100%;
+}
+
+.live-phone > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.live-phone > iframe {
+  opacity: 0;
+  transition: opacity 240ms linear;
+}
+
+.live-phone[data-ready='true'] > iframe {
+  opacity: 1;
+}
+
+/* The owners' questions, one coloured card each */
+.owner-questions {
+  display: grid;
+  gap: 24px;
+}
+
+.owner-question {
+  display: grid;
+  gap: 18px;
+  overflow: hidden;
+  scroll-margin-top: 24px;
+  padding: 24px 24px 28px;
+  border: 3px solid #000;
+  border-radius: 2rem;
+  box-shadow: 4px 4px 0 0 #000;
+  color: #130f25;
+}
+
+.owner-question > :is(h2, h3) {
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.owner-question-phones {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.owner-question-phones .live-phone {
+  width: min(292px, 78vw);
+  height: auto;
+}
+
+.owner-question-phones figcaption,
+.owner-question-shipped {
+  display: none;
+}
+
+.owner-question-words dt {
+  font-weight: 700;
+}
+
+.owner-question-words dd {
+  margin-bottom: 16px;
+  font-size: 17px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.owner-question-stats {
+  display: grid;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 2px solid #130f25;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.owner-question-stats > li {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.owner-question-stats strong {
+  font-size: 22px;
+}
+
+.owner-question-words > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 17px;
+  font-weight: 500;
+  text-decoration: underline 2px;
+  text-underline-offset: 6px;
+}
+
+@media (min-width: 900px) {
+  .owner-questions {
+    gap: 32px;
+  }
+
+  .owner-question {
+    grid-template: auto 1fr / minmax(0, 1fr) auto;
+    column-gap: clamp(32px, 4vw, 64px);
+    padding: 44px 48px 36px;
+    border-width: 4px;
+    border-radius: 2.5rem;
+  }
+
+  .owner-question > :is(h2, h3) {
+    font-size: clamp(34px, 3.3vw, 46px);
+  }
+
+  .owner-question-words {
+    grid-area: 2 / 1;
+    align-self: end;
+    max-width: 420px;
+  }
+
+  .owner-question-phones {
+    grid-area: 1 / 2 / 3;
+    flex-direction: row;
+    align-items: flex-end;
+    gap: clamp(20px, 2.4vw, 36px);
+  }
+
+  .owner-question-phones .live-phone {
+    width: 292px;
+  }
+
+  .owner-question-phones figcaption {
+    display: block;
+    margin-top: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .owner-question-shipped {
+    display: block;
+  }
+
+  .owner-question-shipped img {
+    width: clamp(160px, 15vw, 212px);
+    height: auto;
+    border: 3px solid #130f25;
+    border-radius: 1.75rem;
+  }
+
+  .owner-question-phones .tide-film-switch {
+    display: none;
+  }
+}
+
+/* The same screen on a good month and a bad one: two phones of the same size */
+.owner-question-pair {
+  display: flex;
+  gap: 16px;
+  margin-inline: -24px;
+  padding-inline: 24px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 24px;
+  scrollbar-width: none;
+}
+
+.owner-question-pair > figure {
+  flex: none;
+  scroll-snap-align: center;
+}
+
+.owner-question-pair .live-phone {
+  width: min(262px, 68vw);
+  height: auto;
+}
+
+.owner-question-pair figcaption {
+  margin-top: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: center;
+}
+
+@media (min-width: 900px) {
+  .owner-question-pair {
+    grid-area: 1 / 2 / 3;
+    gap: clamp(16px, 2vw, 28px);
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .owner-question-pair .live-phone {
+    width: clamp(216px, 21vw, 262px);
   }
 }

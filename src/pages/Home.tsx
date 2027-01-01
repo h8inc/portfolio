@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, Mail } from 'lucide-react';
 import { SHOW_ACQUIRE } from '../case-studies/tide/chapters';
+import { TideOnHome } from '../case-studies/tide/TideOnHome';
 import { Footer } from '../components/Footer';
 import { TideChapterCard } from '../components/TideChapterCard';
 import { TopBar } from '../components/TopBar';
@@ -9,7 +10,6 @@ import { CaseCard } from '../components/CaseBlocks';
 import { HandwrittenTitle } from '../components/HandwrittenTitle';
 import { GradientBackground } from '../components/generated/GradientBackground';
 import ProfileWidget from '../components/generated/ProfileWidget';
-import { ScreenGallery } from '../components/primitives/ScreenGallery';
 import { typography } from '../design/typography';
 import { trackOutboundLink } from '../lib/analytics';
 import { buttonFontFamily, buttonStyles } from '../lib/button-styles';
@@ -18,65 +18,6 @@ import { EMAIL_URL } from '../lib/contact';
 const LINKEDIN_URL = 'https://www.linkedin.com/in/atanas-terziev-jr/';
 
 const headFont = { fontFamily: 'Aeonik Extended' } as const;
-
-const TIDE_SCREENS = [
-  {
-    id: 'accounting-os',
-    eyebrow: 'Admin OS',
-    title: 'All admin in one place',
-    description: 'A system of products designed to help small businesses owners navigate their administrative tasks with ease.',
-    imageSrc: encodeURI('/assets/✅ Admin - no tasks comeplete.png'),
-    imageAlt: 'Admin services home with task checklist'
-  },
-  {
-    id: 'insights-free',
-    eyebrow: 'Financial insights',
-    title: 'Free state experience',
-    description: 'Answering frequently asked questions like "Am I profitable?" and "Will I have enough money?"',
-    imageSrc: encodeURI('/assets/Insights-free state.png'),
-    imageAlt: 'Financial insights free state'
-  },
-  {
-    id: 'cashflow',
-    eyebrow: 'Cash flow',
-    title: 'Track and forecast with confidence',
-    description: 'Visual timeline showing money in, money out, and projected balances so members can plan ahead and avoid surprises.',
-    imageSrc: encodeURI('/assets/Cash flow - current month.png'),
-    imageAlt: 'Cash flow tracker with projected balances'
-  },
-  {
-    id: 'insights',
-    eyebrow: 'Understanding patterns',
-    title: 'Understand spending patterns',
-    description: 'Smart analysis and categorization that surfaces trends and helps members make better financial decisions.',
-    imageSrc: encodeURI('/assets/Future-Insights-after-slice-5.png'),
-    imageAlt: 'Financial insights and spending analysis'
-  },
-  {
-    id: 'tax',
-    eyebrow: 'Tax savings on autopilot',
-    title: 'Predict and plan ahead',
-    description: 'Tax savings account that saves on behalf of businesses and bears interest on the balance.',
-    imageSrc: encodeURI('/assets/Tax Account timeline.png'),
-    imageAlt: 'Tax account timeline and actions'
-  },
-  {
-    id: 'transactions',
-    eyebrow: 'Transactions',
-    title: 'Projected transactions view',
-    description: 'Comprehensive view of projected transactions and financial activity.',
-    imageSrc: encodeURI('/assets/Transactions/Populated/projected.png'),
-    imageAlt: 'Projected transactions view'
-  },
-  {
-    id: 'registered-business',
-    eyebrow: 'Tax management',
-    title: 'VAT registered and connected',
-    description: 'Tax estimates and reminders for upcoming tax deadlines that are updated automatically.',
-    imageSrc: encodeURI('/assets/Registered Business - VAT registered - Connected (subscribed).png'),
-    imageAlt: 'Registered Business VAT registered connected subscribed'
-  }
-];
 
 const OTHER_WORK = [
   { href: '/design#trading-widget', name: 'Extended', what: 'A trading widget, designed and coded', role: 'Design + front-end, 2025' },
@@ -125,16 +66,10 @@ function Home() {
             <HandwrittenTitle id="design-heading">Building from 0</HandwrittenTitle>
           </div>
           <div id="tide-feature-gallery" className="scroll-mt-24">
-            <ScreenGallery
-              items={TIDE_SCREENS}
-              sectionEyebrow="Tide · Build"
-              sectionTitle="An accounting product, from nothing to £12M a year"
-              sectionDescription="Tide is a UK business bank serving 1.5M+ small businesses. I turned a single bookkeeping feature into a full product that tells owners if they’re making money and what tax they’ll owe."
-              sectionCTA={{ label: 'See how I built it', href: '/tide/build', show: true }}
-            />
+            <TideOnHome />
           </div>
           <div className="mx-auto mt-10 max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-wrap gap-x-8 gap-y-4">
-            <MoreLink to="/tide">The whole Tide story</MoreLink>
+            <MoreLink to="/tide/build">How I built it</MoreLink>
             <MoreLink to="/design">All design work</MoreLink>
           </div>
         </section>
@@ -154,6 +89,7 @@ function Home() {
                 stat="8 of 19"
                 statLabel="European apps already show prices before the ID check"
                 image="/assets/strike-guest-home.webp"
+                panel="#FFDC8F"
               />
               <CaseCard
                 href="/growth#hotjar-onboarding"
@@ -204,6 +140,7 @@ function Home() {
                 stat="76%"
                 statLabel="health score for the example portfolio"
                 image="/assets/portfolio-health.webp"
+                panel="#D9CFFF"
               />
             </div>
           </div>

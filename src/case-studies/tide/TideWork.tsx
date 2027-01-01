@@ -4,79 +4,57 @@ import { Link } from 'react-router-dom';
 import { CaseSection } from '../../components/CaseBlocks';
 import { StatTiles } from '../../components/StatTiles';
 import { ScreenGallery } from '../../components/primitives/ScreenGallery';
+import { typography } from '../../design/typography';
 import { buttonFontFamily, buttonStyles } from '../../lib/button-styles';
 import { ACQUIRE_RESULTS, StatPanel, StrategySteps } from './acquire-parts';
-import { FREEMIUM_SCREENS, INSIGHTS_SCREENS, TAX_SCREENS } from './screens';
+import { OwnerQuestions } from './OwnerQuestions';
+import { ALSO_SHIPPED_SCREENS, FREEMIUM_SCREENS } from './screens';
 
 const AdminEvolution = lazy(() => import('../tide-admin/AdminEvolution'));
 
 /*
  * The Tide work itself, shown both in the chapter and on the lens page (/design, /growth).
- * With `lens` the first gallery also introduces the case, because there is no chapter hero above it.
+ * With `lens` it also introduces the case, because there is no chapter hero above it.
  */
 
 export function TideBuildWork({ lens = false }: { lens?: boolean }) {
   return (
-    <>
-      <section id="screens" className="w-full scroll-mt-16 bg-white pt-12 sm:pt-16 pb-14 sm:pb-20 overflow-x-clip">
-        <ScreenGallery
-          items={INSIGHTS_SCREENS}
-          mobileScreensFirst
-          sectionEyebrow={lens ? 'Tide · Staff Designer, 2023–2026' : undefined}
-          sectionTitle={lens ? 'An accounting product, from nothing to £12M a year' : '“Am I making money?”'}
-          sectionDescription={
-            lens ? (
-              <p>
-                It started as one bookkeeping feature. I turned it into a product that tells small business owners if
-                they’re making money, and what tax they’ll owe.
-              </p>
-            ) : (
-              <p>
-                That was the first of three questions owners kept asking. Where is my money going, and will I have enough
-                for my bills? No competitor answered them fully, so they became the brief.
-              </p>
-            )
-          }
-          sectionStats={
-            lens ? (
-              <StatTiles
-                stats={[
-                  { value: '£0 → £12M', label: 'accounting revenue a year' },
-                  { value: '14% → 8%', label: 'churn, helped by insights' }
-                ]}
-              />
-            ) : undefined
-          }
-          sectionCTA={
-            lens
-              ? { label: 'See how I built it', href: '/tide/build', show: true }
-              : { label: 'Try the cash flow prototype', href: 'https://tide-mocks.netlify.app/cash-flow', show: true }
-          }
-        />
-      </section>
-      <section className="w-full bg-[#FAF7F0] py-14 sm:py-20 overflow-x-clip">
-        <ScreenGallery
-          items={TAX_SCREENS}
-          mobileScreensFirst
-          sectionTitle="“How much tax will I owe?”"
-          sectionDescription={
-            <p>
-              Many owners only found out when the bill came, often too late to afford it. We showed a running estimate, put
-              the money aside automatically, and explained filing in plain English.
+    <section id="screens" className={`w-full scroll-mt-16 bg-white ${lens ? 'pt-10' : 'pt-5'} sm:pt-14 pb-14 sm:pb-20 overflow-x-clip`}>
+      {lens && (
+        <div className="mx-auto mb-9 grid max-w-6xl gap-x-12 gap-y-6 px-4 sm:mb-10 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end lg:px-8">
+          <div>
+            <p className="mb-4 text-xs uppercase tracking-[0.35em] text-[#5f5a4f]" style={{ fontFamily: 'Aeonik Extended' }}>
+              Tide · Staff Designer, 2023–2026
             </p>
-          }
-          sectionStats={
-            <StatTiles
-              stats={[
-                { value: '£4M', label: 'a year from tax, and 20% of sign-ups' },
-                { value: '92%', label: 'of tax customers stayed' },
-                { value: '87%', label: 'felt more in control of their taxes' }
-              ]}
-            />
-          }
-        />
-      </section>
-    </>
+            <h2 className={`${typography.h2.className} max-w-2xl text-balance`} style={typography.h2.style}>
+              An accounting product, from nothing to £12M&nbsp;a&nbsp;year
+            </h2>
+            <p className={`${typography.subheader.className} mt-4 max-w-2xl text-pretty`} style={typography.subheader.style}>
+              It started as one bookkeeping feature. After 50+ interviews, five questions became the brief.
+            </p>
+          </div>
+          <Link to="/tide/build" className={`${buttonStyles.primary} justify-self-start`} style={buttonFontFamily.primary}>
+            See how I built it
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+      )}
+      <OwnerQuestions heading={lens ? 'h3' : 'h2'} />
+    </section>
+  );
+}
+
+/** The screens that shipped and aren't next to a question, at the end of the Build chapter. */
+export function TideAlsoShipped() {
+  return (
+    <section className="w-full bg-white py-14 sm:py-20 overflow-x-clip">
+      <ScreenGallery
+        items={ALSO_SHIPPED_SCREENS}
+        mobileScreensFirst
+        sectionTitle="What else shipped"
+        sectionDescription={<p>Clean books, projected payments, and tax you can save for and file.</p>}
+      />
+    </section>
   );
 }
 
@@ -96,6 +74,7 @@ export function TideGrowWork({ lens = false }: { lens?: boolean }) {
       <Suspense fallback={<div className="min-h-[1300px] md:min-h-[812px]" />}>
         {lens ? (
           <AdminEvolution
+            today
             eyebrow="Tide · Activation + Monetisation"
             title="Sign-up from 0.95% to 22.2%"
             role="Staff Designer, 2023–2026"
@@ -120,7 +99,7 @@ export function TideGrowWork({ lens = false }: { lens?: boolean }) {
             }
           />
         ) : (
-          <AdminEvolution />
+          <AdminEvolution today />
         )}
       </Suspense>
     </section>

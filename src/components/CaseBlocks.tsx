@@ -83,17 +83,47 @@ export type CaseCardProps = {
   image?: string;
   /** The picture fills the top of the card, for landscape images rather than phone screens */
   cover?: boolean;
+  /** Colour behind the phone */
+  panel?: string;
+  /** Screen that shipped, next to `image`, which is then how it would look today. Both get a label. */
+  shippedImage?: string;
 };
 
+/** What shipped and how I'd do it today, both named, so nobody takes one for the other. */
+function PhonePair({ shipped, today }: { shipped: string; today: string }) {
+  return (
+    <span className="flex w-full justify-center gap-4 px-6">
+      {[
+        { src: shipped, name: 'Shipped' },
+        { src: today, name: 'Today' },
+      ].map(x => (
+        <span key={x.name} className="relative mt-6 h-[210px] w-[44%] max-w-[168px]">
+          <img
+            src={x.src}
+            alt=""
+            loading="lazy"
+            className="h-auto w-full rounded-[1.25rem] border-[3px] border-[#130F25] transition-transform duration-300 group-hover:-translate-y-2"
+          />
+          <span className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full border-2 border-black bg-white px-3 py-0.5 text-sm font-medium text-[#130F25]">
+            {x.name}
+          </span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /** The one card used everywhere a page points to a case. The whole card is the link. */
-export function CaseCard({ href, label, title, stat, statLabel, summary, image, cover }: CaseCardProps) {
+export function CaseCard({ href, label, title, stat, statLabel, summary, image, cover, panel = '#EDEAE4', shippedImage }: CaseCardProps) {
   const className =
     'group flex h-full flex-col overflow-hidden rounded-[1.75rem] border-[3px] border-black bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-500/50';
   const onClick = () => trackEvent('case_card_click', { destination: href });
   const content = (
     <>
-      <span className="flex h-56 shrink-0 items-start justify-center overflow-hidden border-b-[3px] border-black bg-[#EDEAE4]">
-        {image ? (
+      <span className="flex h-56 shrink-0 items-start justify-center overflow-hidden border-b-[3px] border-black" style={{ background: panel }}>
+        {image && shippedImage ? (
+          <PhonePair shipped={shippedImage} today={image} />
+        ) : image ? (
           <img
             src={image}
             alt=""

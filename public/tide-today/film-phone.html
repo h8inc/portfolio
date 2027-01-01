@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Tide today, a concept by Nasko Terziev Jr.</title>
+<script>if (self === top) location.replace('/tide-today/');</script>
+<link rel="stylesheet" href="/tide-today/tide.css">
+<style>
+/* One live phone for the Tide pages (TideFilm.tsx and LivePhone.tsx in src/case-studies/tide). Without ?screen= it's the one that takes over from the film. It fills the height it's given, with 4px around it for its metal edge. */
+html, body { height: 100%; margin: 0; overflow: hidden; background: none; -webkit-text-size-adjust: 100%; }
+#fit { position: absolute; left: 0; top: 0; width: 421px; height: 880px; transform-origin: 0 0; }
+.device { position: absolute !important; left: 4px; top: 4px; box-shadow: 0 0 0 1.5px #4b4a4f, 0 0 0 3px #77767c, inset 0 0 2px 1px #3c3d3f !important; background: #2f2f31 !important; } /* the dark grey the film gives it in window light */
+.p-old { position: absolute; z-index: 8; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; pointer-events: none; transition: opacity .26s; } .p-before .p-old { opacity: 1; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .p-old { transition: none; } }
+</style>
+</head>
+<body><div id="fit"><div id="phone"></div></div>
+<script type="module">
+import { cell } from '/tide-today/tide.js';
+const SCREENS = { insights: 'Insights', cashflow: 'Cash flow', invoices: 'Invoices', taxes: 'Taxes', bills: 'Bills', admin: 'Admin' }, asked = new URLSearchParams(location.search).get('screen'), screen = Object.hasOwn(SCREENS, asked) ? asked : 'insights';
+const p = cell(document.getElementById('phone'), screen, { src: `/tide-today/questions/${screen}-shipped.webp` }, SCREENS[screen]), old = p.screen.querySelector('.p-old');
+const show = (shipped) => { p.screen.classList.toggle('p-before', shipped); p.stack.inert = shipped; old.setAttribute('aria-hidden', !shipped); }; show(false);
+addEventListener('message', (e) => { if (e.source === parent && e.origin === location.origin && typeof e.data?.shipped === 'boolean') show(e.data.shipped); });
+/* Scaled, not zoomed. Safari spaces small text wider, and a zoomed line could break in a different place than it does in the film. */
+const fit = () => { document.getElementById('fit').style.transform = `scale(${innerHeight / 880})`; }; addEventListener('resize', fit); fit(); document.fonts.ready.then(fit);
+</script></body></html>

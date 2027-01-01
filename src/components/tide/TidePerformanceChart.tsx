@@ -9,6 +9,7 @@ type Props = {
   data: TidePoint[];
   className?: string;
   activationMilestones?: Milestone[];
+  lowOnPhones?: boolean;
 };
 
 const interpolateMilestoneValue = (milestones: Milestone[], targetDate: Date) => {
@@ -46,7 +47,8 @@ const interpolateMilestoneValue = (milestones: Milestone[], targetDate: Date) =>
 export function TidePerformanceChart({
   data,
   className,
-  activationMilestones
+  activationMilestones,
+  lowOnPhones = false
 }: Props) {
   const [hoverPoint, setHoverPoint] = useState<TidePoint | null>(null);
 
@@ -119,7 +121,7 @@ export function TidePerformanceChart({
           />
         )}
       </div>
-      <div className="pt-28 sm:pt-20 h-full">
+      <div className={`${lowOnPhones ? 'pt-20' : 'pt-28 sm:pt-20'} h-full`}>
         <PrimitiveLineChart<TidePoint>
           data={sorted}
           xAccessor={(d) => d.date.getTime()}

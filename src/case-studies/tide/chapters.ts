@@ -10,10 +10,12 @@ export type TideChapter = {
   summary: string;
   /** One or two sentences under the title of the chapter's own page */
   intro: string;
+  /** The same in fewer words for phones, so the first screen of the work shows right away */
+  introShort?: string;
   /** Meta description of the chapter's own page */
   description: string;
-  /** Screens in the chapter hero; the first one is also on its card */
-  screens?: { src: string; alt: string }[];
+  /** The screen on the chapter's card, as it shipped and as I'd do it today. Both are in public/tide-today/questions. */
+  screen?: 'insights' | 'admin';
 };
 
 /**
@@ -32,13 +34,11 @@ const ALL_CHAPTERS: TideChapter[] = [
     stat: '£0 → £12M',
     statLabel: 'accounting revenue a year by 2026',
     summary: 'One bookkeeping feature became a full product: insights, tax estimates, saving and filing.',
-    intro: 'When I joined Tide there was a bookkeeping feature and no revenue. I designed the accounting product around it.',
+    intro: 'When I joined Tide there was one bookkeeping feature and no revenue. After 50+ interviews, five questions became the brief.',
+    introShort: '50+ interviews, five questions to answer.',
     description:
       'How I took Tide’s accounting product from a single bookkeeping feature to £12M a year: insights, tax estimates, saving and filing.',
-    screens: [
-      { src: encodeURI('/assets/Insights-subscribed.png'), alt: 'Financial insights: profit, spending and balance' },
-      { src: encodeURI('/assets/Cash flow - current month.png'), alt: 'Cash flow with projected balances' }
-    ]
+    screen: 'insights'
   },
   {
     id: 'grow',
@@ -51,10 +51,7 @@ const ALL_CHAPTERS: TideChapter[] = [
     summary: 'Going freemium, then rebuilding the Admin tab to hold seven products.',
     intro: 'The product was good, but almost nobody got far enough to see it. I moved the useful parts to the front and the questions to the end.',
     description: 'How Tide’s accounting sign-up rate went from 0.95% to 22.2% by showing value before asking questions.',
-    screens: [
-      { src: encodeURI('/assets/✅ Admin - free.png'), alt: 'Tide Admin tab with seven products' },
-      { src: encodeURI('/assets/Insights - free state1.png'), alt: 'Financial insights for a free member' }
-    ]
+    screen: 'admin'
   },
   {
     id: 'acquire',

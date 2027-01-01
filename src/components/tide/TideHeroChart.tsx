@@ -47,12 +47,13 @@ function useTideSeries() {
 /**
  * Live accounting revenue chart for the Tide heroes, edge to edge at the bottom of the card.
  * Moving over it (or dragging on a phone) travels through time: revenue and sign-up rate update as you go.
+ * `lowOnPhones` keeps it short there, for pages where the work has to start on the first screen.
  */
-export function TideHeroChart() {
+export function TideHeroChart({ lowOnPhones = false }: { lowOnPhones?: boolean }) {
   const { tideData, activationMilestones } = useTideSeries();
   return (
-    <div className="mt-6 h-60 w-full">
-      <TidePerformanceChart data={tideData} activationMilestones={activationMilestones} />
+    <div className={lowOnPhones ? 'mt-0 h-32 w-full sm:mt-6 sm:h-60' : 'mt-6 h-60 w-full'}>
+      <TidePerformanceChart lowOnPhones={lowOnPhones} data={tideData} activationMilestones={activationMilestones} />
     </div>
   );
 }

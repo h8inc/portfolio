@@ -1,5 +1,6 @@
 import { TIDE_CHAPTERS } from '../case-studies/tide/chapters';
-import { TideToday } from '../case-studies/tide/TideToday';
+import { TideFilm } from '../case-studies/tide/TideFilm';
+import { TideQuestions } from '../case-studies/tide/TideQuestions';
 import { Footer } from '../components/Footer';
 import { MarqueeBanner } from '../components/MarqueeBanner';
 import { TideChapterCard } from '../components/TideChapterCard';
@@ -32,11 +33,10 @@ function Tide() {
   return (
     <>
       <main className="tide-page">
-        <section aria-labelledby="today-heading" className="w-full px-4 sm:px-6 lg:px-8 pt-6">
-          <TideToday />
-        </section>
+        <TideFilm />
+        <TideQuestions />
 
-        <section aria-labelledby="shipped-heading" className="mt-12 sm:mt-16 w-full bg-[#FAF7F0] pb-6">
+        <section aria-labelledby="shipped-heading" className="w-full bg-[#FAF7F0] pb-6">
           <div className="overflow-hidden border-y-[3px] sm:border-y-4 border-black bg-white py-3 sm:py-4">
             <MarqueeBanner
               speed={40}

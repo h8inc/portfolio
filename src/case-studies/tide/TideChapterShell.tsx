@@ -25,7 +25,7 @@ export default function TideChapterShell() {
   return (
     <>
       <main>
-        <section className="w-full px-4 sm:px-6 lg:px-8 pt-7 pb-8 sm:pb-10">
+        <section className="w-full px-4 sm:px-6 lg:px-8 pt-7 pb-5 sm:pb-10">
           <div className="mx-auto w-full max-w-6xl overflow-hidden bg-[#FAF7F0] rounded-[2.5rem] sm:rounded-[3rem] content-card-shell">
             <nav aria-label="Tide chapters" className="flex items-center justify-center gap-x-5 sm:gap-x-7 bg-white px-4 text-sm sm:text-base">
               <Link to="/tide" className="inline-flex items-center gap-1.5 py-3.5 text-[#3F3A2F] hover:text-[#130F25]">
@@ -50,16 +50,23 @@ export default function TideChapterShell() {
             </nav>
             {/* No screens here: the work starts right below the card */}
             <motion.div key={chapter.id} {...FADE}>
-              <div className="px-6 pt-7 text-center sm:px-10 sm:pt-9">
-                <h1 className={`${typography.h1.className} text-balance`} style={typography.h1.style}>
+              <div className="px-4 pt-5 text-center sm:px-10 sm:pt-9">
+                <h1 className={`${typography.h1.className} text-balance max-sm:text-[1.625rem] max-sm:leading-[1.15]`} style={typography.h1.style}>
                   {chapter.title}
                 </h1>
-                <p className={`${typography.subheader.className} mx-auto mt-3 max-w-2xl text-pretty`} style={typography.subheader.style}>
-                  {chapter.intro}
+                <p className={`${typography.subheader.className} mx-auto mt-2 max-w-2xl text-pretty sm:mt-3`} style={typography.subheader.style}>
+                  {chapter.introShort ? (
+                    <>
+                      <span className="sm:hidden">{chapter.introShort}</span>
+                      <span className="max-sm:hidden">{chapter.intro}</span>
+                    </>
+                  ) : (
+                    chapter.intro
+                  )}
                 </p>
               </div>
               {/* The chart plots accounting revenue and sign-up, so it isn't on Company Formation */}
-              {chapter.id === 'acquire' ? <StatPanel results={ACQUIRE_RESULTS} /> : <TideHeroChart />}
+              {chapter.id === 'acquire' ? <StatPanel results={ACQUIRE_RESULTS} /> : <TideHeroChart lowOnPhones />}
             </motion.div>
           </div>
         </section>

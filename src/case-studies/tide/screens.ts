@@ -1,28 +1,12 @@
-/** Every Tide screen shown on the site, in the order it should be seen. */
-export const INSIGHTS_SCREENS = [
+/** Tide screens that shipped, in the order they should be seen. The ones behind the owners' questions are in questions.ts. */
+export const ALSO_SHIPPED_SCREENS = [
   {
-    id: 'insights-subscribed',
-    eyebrow: 'Financial insights',
-    title: 'Subscribed state experience',
-    description: 'Full access to detailed insights and analysis for subscribed members.',
-    imageSrc: encodeURI('/assets/Insights-subscribed.png'),
-    imageAlt: 'Financial insights subscribed state'
-  },
-  {
-    id: 'insights',
-    eyebrow: 'Financial insights',
-    title: 'Smart analysis',
-    description: 'Smart analysis and categorization that surfaces trends and helps members make better financial decisions.',
-    imageSrc: encodeURI('/assets/Future-Insights-after-slice-5.png'),
-    imageAlt: 'Financial insights and spending analysis'
-  },
-  {
-    id: 'cashflow',
-    eyebrow: 'Cash flow',
-    title: 'Track and forecast with confidence',
-    description: 'Visual timeline showing money in, money out, and projected balances so members can plan ahead and avoid surprises.',
-    imageSrc: encodeURI('/assets/Cash flow - current month.png'),
-    imageAlt: 'Cash flow tracker with projected balances'
+    id: 'bookkeeping',
+    eyebrow: 'Bookkeeping score',
+    title: 'Keep records clean and compliant',
+    description: 'Automated categorization and health scoring that guides members toward tax-ready books without manual effort.',
+    imageSrc: encodeURI('/assets/Bookkeeping - Slice 4.png'),
+    imageAlt: 'Bookkeeping score and smart categorization'
   },
   {
     id: 'transactions',
@@ -31,25 +15,6 @@ export const INSIGHTS_SCREENS = [
     description: 'Comprehensive view of projected transactions and financial activity.',
     imageSrc: encodeURI('/assets/Transactions/Populated/projected.png'),
     imageAlt: 'Projected transactions view'
-  },
-  {
-    id: 'bookkeeping',
-    eyebrow: 'Bookkeeping score',
-    title: 'Keep records clean and compliant',
-    description: 'Automated categorization and health scoring that guides members toward tax-ready books without manual effort.',
-    imageSrc: encodeURI('/assets/Bookkeeping - Slice 4.png'),
-    imageAlt: 'Bookkeeping score and smart categorization'
-  }
-];
-
-export const TAX_SCREENS = [
-  {
-    id: 'activation',
-    eyebrow: 'Tax Product',
-    title: 'Tax deadlines and estimates',
-    description: 'Automated estimates and VAT management helps businesses prepare for tax obligations.',
-    imageSrc: encodeURI('/assets/Registered Business - VAT registered - Connected (subscribed).png'),
-    imageAlt: 'Registered business VAT estimates view'
   },
   {
     id: 'tax',

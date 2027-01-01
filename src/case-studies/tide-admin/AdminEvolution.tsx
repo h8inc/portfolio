@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, CornerUpLeft, RotateCcw } from 'lucide-react
 import { typography } from '../../design/typography';
 import { buttonStyles, buttonFontFamily } from '../../lib/button-styles';
 import { useFitScale } from '../../lib/use-fit-scale';
+import { LivePhone } from '../tide/LivePhone';
 import { TidePhone, type StageProto } from './proto';
 import { PROTO_2023 } from './screens-2023';
 import { PROTO_Q2_2024, PROTO_Q3_2024 } from './screens-2024';
@@ -47,8 +48,9 @@ export type Stage = {
   tryIt: string;
   /** Accounting sign-up rate and Accounting ARR, same series as the /growth page. */
   signUp?: string;
-  arr: string;
-  proto: StageProto;
+  arr?: string;
+  /** Without one, the phone shows the working concept */
+  proto?: StageProto;
   /** Optional personas; each starts the prototype with its own flags. */
   personas?: { label: string; flags: Record<string, boolean> }[];
 };
@@ -109,12 +111,22 @@ export const STAGES: Stage[] = [
   },
 ];
 
+/** The stop after the last release. It has no figures, because it never shipped. */
+const TODAY: Stage = {
+  year: 'Today',
+  title: 'How I’d do it today',
+  summary:
+    'One job at the top, with the reason and the button to do it. Everything else is one tap away. I made this after I left, so it has no results yet.',
+  tryIt: 'Tap HMRC or Receipts to see the next job, then open Cash flow or Taxes.',
+};
+
 /* ------------------------------------------------------------------ */
 /* Component                                                           */
 /* ------------------------------------------------------------------ */
 
 export function AdminEvolution({
   initialStage = 0,
+  today = false,
   eyebrow = 'Tide · Admin, 2023 → 2026',
   title = 'How Admin grew up',
   role,
@@ -123,6 +135,8 @@ export function AdminEvolution({
   footer
 }: {
   initialStage?: number;
+  /** Add how I'd do it today as the last stop */
+  today?: boolean;
   eyebrow?: string;
   title?: string;
   /** One or two sentences under the title, when the prototype opens the case by itself */
@@ -139,8 +153,10 @@ export function AdminEvolution({
   const [resetKey, setResetKey] = useState(0);
   const [persona, setPersona] = useState(0);
   const scale = useFitScale();
-  const go = useCallback((n: number) => setStage(Math.max(0, Math.min(STAGES.length - 1, n))), []);
-  const step = useCallback((d: number) => setStage((s) => Math.max(0, Math.min(STAGES.length - 1, s + d))), []);
+  const stages = today ? [...STAGES, TODAY] : STAGES;
+  const end = stages.length - 1;
+  const go = useCallback((n: number) => setStage(Math.max(0, Math.min(end, n))), [end]);
+  const step = useCallback((d: number) => setStage((s) => Math.max(0, Math.min(end, s + d))), [end]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -153,11 +169,11 @@ export function AdminEvolution({
 
   const onState = useCallback((s: { depth: number; sheet: boolean; current: string }) => setInside(s), []);
 
-  const S = STAGES[stage];
+  const S = stages[stage];
   const P = S.personas?.[Math.min(persona, (S.personas?.length ?? 1) - 1)];
-  const last = stage === STAGES.length - 1;
-  const pct = (stage / (STAGES.length - 1)) * 100;
-  const away = inside.depth > 1 || inside.sheet;
+  const last = stage === end;
+  const pct = (stage / end) * 100;
+  const away = !!S.proto && (inside.depth > 1 || inside.sheet);
 
   // Same type styles as ScreenGallery, so this section matches the other cases
   const heading = (
@@ -185,9 +201,13 @@ export function AdminEvolution({
       <div className="w-full md:hidden">{heading}</div>
       <div className="md:order-2 md:flex md:flex-1 md:justify-center">
         <div style={{ width: 375 * scale, height: 812 * scale }}>
-          <div style={{ transform: `scale(${scale})`, transformOrigin: 'top left' }}>
-            <TidePhone stageKey={`${stage}-${persona}-${resetKey}`} proto={S.proto} onState={onState} initialFlags={P?.flags} />
-          </div>
+          {S.proto ? (
+            <div style={{ transform: `scale(${scale})`, transformOrigin: 'top left' }}>
+              <TidePhone stageKey={`${stage}-${persona}-${resetKey}`} proto={S.proto} onState={onState} initialFlags={P?.flags} />
+            </div>
+          ) : (
+            <LivePhone screen="admin" label="Admin as I’d do it today. A working screen of the concept." />
+          )}
         </div>
       </div>
 
@@ -210,7 +230,7 @@ export function AdminEvolution({
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           />
           <ol className="relative flex justify-between">
-            {STAGES.map((s, i) => {
+            {stages.map((s, i) => {
               const active = i === stage;
               const done = i < stage;
               return (
@@ -277,14 +297,16 @@ export function AdminEvolution({
                     </dd>
                   </div>
                 )}
-                <div className="flex flex-col-reverse">
-                  <dt className="mt-1 text-sm" style={{ color: SITE.text }}>
-                    Accounting ARR
-                  </dt>
-                  <dd className="text-2xl font-bold sm:text-3xl" style={{ fontFamily: SITE.head, color: SITE.ink }}>
-                    {S.arr}
-                  </dd>
-                </div>
+                {S.arr && (
+                  <div className="flex flex-col-reverse">
+                    <dt className="mt-1 text-sm" style={{ color: SITE.text }}>
+                      Accounting ARR
+                    </dt>
+                    <dd className="text-2xl font-bold sm:text-3xl" style={{ fontFamily: SITE.head, color: SITE.ink }}>
+                      {S.arr}
+                    </dd>
+                  </div>
+                )}
               </dl>
               <p className="mt-5 rounded-xl px-4 py-3 text-sm leading-relaxed" style={{ background: SITE.tile, color: SITE.text }}>
                 <span className="font-bold" style={{ color: SITE.ink }}>
@@ -325,7 +347,7 @@ export function AdminEvolution({
             )}
           </AnimatePresence>
           <span className="ml-auto text-sm" style={{ color: SITE.text }}>
-            {stage + 1} / {STAGES.length}
+            {stage + 1} / {stages.length}
           </span>
         </div>
         {footer && <div className="mt-8">{footer}</div>}
