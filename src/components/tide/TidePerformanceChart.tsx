@@ -10,6 +10,8 @@ type Props = {
   className?: string;
   activationMilestones?: Milestone[];
   lowOnPhones?: boolean;
+  /** How the last value is written, when it's a range. That one is the whole Admin tab. */
+  lastValue?: string;
 };
 
 const interpolateMilestoneValue = (milestones: Milestone[], targetDate: Date) => {
@@ -48,7 +50,8 @@ export function TidePerformanceChart({
   data,
   className,
   activationMilestones,
-  lowOnPhones = false
+  lowOnPhones = false,
+  lastValue
 }: Props) {
   const [hoverPoint, setHoverPoint] = useState<TidePoint | null>(null);
 
@@ -76,8 +79,11 @@ export function TidePerformanceChart({
 
   const latestPoint = sorted[sorted.length - 1] ?? null;
   const activePoint = hoverPoint ?? latestPoint;
+  const isLast = (d: TidePoint | null) => !!lastValue && d?.date.getTime() === latestPoint?.date.getTime();
 
-  const shortValue = activePoint
+  const shortValue = isLast(activePoint)
+    ? lastValue
+    : activePoint
     ? activePoint.value >= 1_000_000
       ? `£${(activePoint.value / 1_000_000)
           .toFixed(1)
@@ -110,7 +116,7 @@ export function TidePerformanceChart({
       <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 flex flex-row flex-nowrap justify-center gap-3 pointer-events-none px-2 w-full">
         <LegendStatCard
           value={shortValue}
-          subtitle={`ARR • ${activeDateLabel || '—'}`}
+          subtitle={`${isLast(activePoint) ? 'Admin ARR' : 'ARR'} • ${activeDateLabel || '—'}`}
           variant="primary"
         />
         {activationTimeline && (
@@ -132,7 +138,7 @@ export function TidePerformanceChart({
           areaGradientTo="rgba(249, 115, 22, 0)"
           onHoverDatum={setHoverPoint}
           tooltipLabelFormatter={(d) =>
-            `${currencyFormatter.format(d.value)} • ${d.date.toLocaleDateString('en-GB', {
+            `${isLast(d) ? lastValue : currencyFormatter.format(d.value)} • ${d.date.toLocaleDateString('en-GB', {
               day: 'numeric',
               month: 'short',
               year: 'numeric'

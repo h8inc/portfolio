@@ -31,13 +31,13 @@ const ALL_CHAPTERS: TideChapter[] = [
     name: 'Build',
     title: 'An accounting product from 0 to 1',
     years: '2023 → 2024',
-    stat: '£0 → £12M',
-    statLabel: 'accounting revenue a year by 2026',
+    stat: '£0 → £18–20M',
+    statLabel: 'a year from the whole Admin tab by 2026',
     summary: 'One bookkeeping feature became a full product: insights, tax estimates, saving and filing.',
     intro: 'When I joined Tide there was one bookkeeping feature and no revenue. After 50+ interviews, five questions became the brief.',
     introShort: '50+ interviews, five questions to answer.',
     description:
-      'How I took Tide’s accounting product from a single bookkeeping feature to £12M a year: insights, tax estimates, saving and filing.',
+      'How I took Tide’s accounting product from a single bookkeeping feature to an Admin tab earning £18–20M a year: insights, tax estimates, saving and filing.',
     screen: 'insights'
   },
   {

@@ -13,7 +13,7 @@ const STAIRCASE: Step[] = [
   { label: 'First freemium release', period: 'Q2 2024', signUpRate: 1.6, signUpLabel: '1.6%', arr: 900_000, arrLabel: '£900K' },
   { label: 'Decoupled insights + tax for all 1.5M users', period: 'Q3 2024', signUpRate: 3.8, signUpLabel: '3.8%', arr: 2_000_000, arrLabel: '£2M' },
   { label: 'Admin IA redesign', period: 'Q2 2025', signUpRate: 22.2, signUpLabel: '22.2%', arr: 8_000_000, arrLabel: '£8M' },
-  { label: 'When I left', period: 'Q2 2026', arr: 12_000_000, arrLabel: '£12M' }
+  { label: 'The whole Admin tab when I left', period: 'Q2 2026', arr: 19_000_000, arrLabel: '£18–20M' }
 ];
 
 const MAX_SIGN_UP = Math.max(...STAIRCASE.map((s) => s.signUpRate ?? 0));
@@ -29,7 +29,7 @@ const SERIES = [
   },
   {
     key: 'arr',
-    title: 'Accounting ARR',
+    title: 'ARR',
     barClass: 'bg-[#130F25]',
     pct: (s: Step) => (s.arr / MAX_ARR) * 100,
     text: (s: Step) => s.arrLabel
@@ -78,13 +78,13 @@ function StaircaseTable() {
   return (
     <table className="w-full text-left border-collapse md:sr-only">
       <caption className="sr-only">
-        Tide accounting sign-up rate and ARR at each release, plus ARR when I left
+        Tide accounting sign-up rate and ARR at each release, plus ARR from the whole Admin tab when I left
       </caption>
       <thead>
         <tr className="text-xs uppercase tracking-wider text-[#5f5a4f]">
           <th scope="col" className="font-medium pb-3 pr-3 w-[44%]">Step</th>
           <th scope="col" className="font-medium pb-3 pr-3">Sign-up rate</th>
-          <th scope="col" className="font-medium pb-3">Accounting ARR</th>
+          <th scope="col" className="font-medium pb-3">ARR</th>
         </tr>
       </thead>
       <tbody>

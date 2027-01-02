@@ -11,16 +11,20 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: none; -webki
 #fit { position: absolute; left: 0; top: 0; width: 421px; height: 880px; transform-origin: 0 0; }
 .device { position: absolute !important; left: 4px; top: 4px; box-shadow: 0 0 0 1.5px #4b4a4f, 0 0 0 3px #77767c, inset 0 0 2px 1px #3c3d3f !important; background: #2f2f31 !important; } /* the dark grey the film gives it in window light */
 .p-old { position: absolute; z-index: 8; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; pointer-events: none; transition: opacity .26s; } .p-before .p-old { opacity: 1; pointer-events: auto; }
+.p-taps { position: absolute; z-index: 9; inset: 0; } .screen:not(.p-before) .p-taps { display: none; } .p-taps button { position: absolute; padding: 0; border: 0; border-radius: 14px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; } .p-taps button:active { background: rgb(0 0 95 / .07); } .p-taps button:focus-visible { outline: 3px solid #2a55e5; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .p-old { transition: none; } }
 </style>
 </head>
 <body><div id="fit"><div id="phone"></div></div>
 <script type="module">
 import { cell } from '/tide-today/tide.js';
-const SCREENS = { insights: 'Insights', cashflow: 'Cash flow', invoices: 'Invoices', taxes: 'Taxes', bills: 'Bills', admin: 'Admin' }, asked = new URLSearchParams(location.search).get('screen'), screen = Object.hasOwn(SCREENS, asked) ? asked : 'insights';
-const p = cell(document.getElementById('phone'), screen, { src: `/tide-today/questions/${screen}-shipped.webp` }, SCREENS[screen]), old = p.screen.querySelector('.p-old');
+const SCREENS = { insights: 'Insights', cashflow: 'Cash flow', invoices: 'Invoices', taxes: 'Taxes', bills: 'Bills', admin: 'Admin', costs: 'Costs', sales: 'Sales', analysis: 'Analysis' }, url = new URLSearchParams(location.search), asked = url.get('screen'), screen = Object.hasOwn(SCREENS, asked) ? asked : 'insights';
+const p = cell(document.getElementById('phone'), screen, { src: screen === 'analysis' ? 'data:,' : `/tide-today/questions/${screen}-shipped.webp` }, SCREENS[screen], 0, { fresh: screen === 'taxes', filmed: !asked }), old = p.screen.querySelector('.p-old');
 const show = (shipped) => { p.screen.classList.toggle('p-before', shipped); p.stack.inert = shipped; old.setAttribute('aria-hidden', !shipped); }; show(false);
-addEventListener('message', (e) => { if (e.source === parent && e.origin === location.origin && typeof e.data?.shipped === 'boolean') show(e.data.shipped); });
+/* What shipped can have more than one picture, with spots on it that open another (shipped.ts) */
+const taps = document.createElement('div'); taps.className = 'p-taps'; p.screen.append(taps); let pictures = [];
+const open = (i, tapped) => { const s = pictures[i]; if (!s) return; old.src = `/tide-today/questions/${s.src}.webp`; old.alt = s.alt; taps.replaceChildren(...(s.taps ?? []).map((t) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', t.label); ['left', 'top', 'width', 'height'].forEach((k, n) => { b.style[k] = `${t.box[n]}%`; }); b.addEventListener('click', () => open(t.to, true)); return b; })); if (tapped) taps.querySelector('button')?.focus({ preventScroll: true }); };
+addEventListener('message', (e) => { if (e.source === parent && e.origin === location.origin && typeof e.data?.shipped === 'boolean') { if (e.data.pictures && !pictures.length) { pictures = e.data.pictures; pictures.forEach((s) => { new Image().src = `/tide-today/questions/${s.src}.webp`; }); } old.style.transition = e.data.atOnce ? 'none' : ''; if (e.data.shipped || !old.src) open(0); show(e.data.shipped); } });
 /* Scaled, not zoomed. Safari spaces small text wider, and a zoomed line could break in a different place than it does in the film. */
 const fit = () => { document.getElementById('fit').style.transform = `scale(${innerHeight / 880})`; }; addEventListener('resize', fit); fit(); document.fonts.ready.then(fit);
 </script></body></html>

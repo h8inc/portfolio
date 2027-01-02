@@ -1,17 +1,28 @@
-import { typography } from '../../design/typography';
-import { QuestionCards } from './QuestionCards';
+import { AnswerPanels } from './AnswerPanels';
+import { INSIGHT_QUESTIONS, OWNER_QUESTIONS } from './questions';
 
-/** On /tide, after the three years: what owners asked, and how each is answered, today and as it shipped. */
+/** On /tide, after the three years: what owners asked, each with the working screen that answers it. Then the ones about the numbers. */
 export function TideQuestions() {
   return (
-    <section aria-labelledby="questions-heading" className="w-full bg-white py-16 sm:py-24">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <h2 id="questions-heading" className={`${typography.h2.className} text-balance`} style={typography.h2.style}>
-          What owners kept asking
-        </h2>
-        <QuestionCards heading="h3" />
-        <p className="mt-8 text-sm text-[#5f5a4f]">The concept isn’t Tide’s app. Carter Joinery and its customers are made up.</p>
-      </div>
-    </section>
+    <>
+      <section aria-labelledby="questions-heading" className="tide-owners">
+        <header>
+          <h2 id="questions-heading" style={{ fontFamily: 'Aeonik Extended' }}>
+            What owners kept asking
+          </h2>
+        </header>
+        <AnswerPanels questions={OWNER_QUESTIONS} />
+      </section>
+      <section aria-labelledby="insights-heading" className="tide-owners">
+        <header>
+          <p style={{ fontFamily: 'Aeonik Extended' }}>Why they stayed</p>
+          <h2 id="insights-heading" style={{ fontFamily: 'Aeonik Extended' }}>
+            Churn went from 14% to 8%. Insights and taxes were part of the reason.
+          </h2>
+        </header>
+        <AnswerPanels questions={INSIGHT_QUESTIONS} />
+        <p>The concept isn’t Tide’s app. Carter Joinery and its customers are made up.</p>
+      </section>
+    </>
   );
 }

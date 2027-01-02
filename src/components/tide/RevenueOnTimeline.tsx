@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { cubicBezier, motion, useReducedMotion } from 'framer-motion';
-import { ACCOUNTING } from './accounting';
+import { ACCOUNTING, inPounds, WHEN_I_LEFT } from './accounting';
 
 const day = (date: string) => new Date(date).getTime();
 
@@ -20,12 +20,11 @@ const across = (time: number) => {
   const i = Math.max(0, EDGES.findIndex(edge => edge >= time) - 1);
   return (i + (time - EDGES[i]) / (EDGES[i + 1] - EDGES[i])) * WIDE;
 };
-const say = (v: number) => (v >= 1_000_000 ? `£${v / 1_000_000}M` : v ? `£${v / 1_000}K` : '£0');
 
-const SPOTS = ACCOUNTING.map(({ date, revenue }) => ({
+const SPOTS = ACCOUNTING.map(({ date, revenue }, i) => ({
   x: across(day(date)),
   y: 100 - (revenue / MOST) * 100,
-  label: say(revenue),
+  label: i === ACCOUNTING.length - 1 ? WHEN_I_LEFT : inPounds(revenue),
 }));
 const LINE = SPOTS.map(({ x, y }) => `${x},${y}`).join(' ');
 
@@ -39,7 +38,7 @@ const reaches = (x: number) => {
 };
 
 /**
- * Accounting revenue on the timeline's own columns, so every rise stands above the work that caused it.
+ * Revenue on the timeline's own columns, so every rise stands above the work that caused it.
  * It draws itself once, when it comes into view, and each amount appears as the line gets there.
  * `active` is the step that's open: its stretch of the line stays, and the rest steps back.
  */
@@ -66,7 +65,7 @@ export function RevenueOnTimeline({ active }: { active: number | null }) {
   return (
     <div
       role="img"
-      aria-label="£0 when I joined, £900K after the first freemium release, £2M after scaling it, from £4M to £8M with the app redesign, and £12M when I left."
+      aria-label="Accounting made £0 when I joined, £900K after the first freemium release, £2M after scaling it, and from £4M to £8M with the app redesign. The whole Admin tab was making £18–20M when I left."
       className="pt-12"
     >
       <motion.div

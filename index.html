@@ -64,10 +64,17 @@
     <link rel="preload" as="font" href="/fonts/AeonikExtendedProTRIAL-Bold.otf" type="font/otf" crossorigin>
     <link rel="preload" as="font" href="/fonts/AeonikExtendedProTRIAL-Regular.otf" type="font/otf" crossorigin>
     <link rel="preload" as="font" href="/fonts/AeonikProTRIAL-Regular.otf" type="font/otf" crossorigin>
-    <link rel="preload" as="image" href="/assets/Tax%20Account%20timeline.png" />
-    <link rel="preload" as="image" href="/assets/Transactions/Populated/projected.png" media="(max-width: 767px)" />
-    <link rel="preload" as="image" href="/assets/Transactions/Populated/projected.png" media="(min-width: 768px)" />
-    <link rel="preload" as="image" href="/assets/Cash%20flow%20-%20current%20month.png" media="(min-width: 768px)" />
+    <!-- /tide opens with a film. Its first pictures come along with the page, so it can move as soon as you scroll. -->
+    <script>
+      if (/^\/tide\/?$/.test(location.pathname)) {
+        const shape = innerWidth / innerHeight < 0.62 ? 'tall' : 'wide';
+        const still = `/tide-today/film/${shape}/0001.webp`;
+        const moves = `/tide-today/film/${shape}-small/01.webp`;
+        document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href: still }));
+        // Not a preload: Safari would fetch it a second time (read in src/lib/unpack.ts)
+        window.early = { [moves]: fetch(moves).then(a => (a.ok ? a.blob() : null)).catch(() => null) };
+      }
+    </script>
 
     <!-- Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-JCFJKHV706"></script>

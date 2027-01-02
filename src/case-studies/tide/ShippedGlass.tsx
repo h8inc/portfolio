@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { turnOver } from '../../lib/turn-over';
 import { useNear } from '../../lib/use-near';
 
 /** How long the glass takes to cross a screen by itself, in milliseconds */
@@ -29,25 +30,10 @@ export function ShippedGlass({ screen, alt, shippedAlt, flipped, place, showsHow
   const near = useNear(glass);
   const [shippedOnTop, setShippedOnTop] = useState(flipped);
 
-  // The phone turns over: a quarter turn, the other version goes on top, and the rest of the turn
   useEffect(() => {
     const el = glass.current;
     if (!el || flipped === shippedOnTop) return;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const away = el.animate(
-      { transform: ['perspective(1000px) rotateY(0deg)', 'perspective(1000px) rotateY(90deg)'] },
-      { duration: still ? 0 : 170, delay: still ? 0 : place * 55, easing: 'ease-in', fill: 'forwards' }
-    );
-    away.onfinish = () => {
-      setShippedOnTop(flipped);
-      if (!still)
-        el.animate(
-          { transform: ['perspective(1000px) rotateY(-90deg)', 'perspective(1000px) rotateY(0deg)'] },
-          { duration: 280, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' }
-        );
-      away.cancel();
-    };
-    return () => away.cancel();
+    return turnOver(el, () => setShippedOnTop(flipped), place * 55);
   }, [flipped, shippedOnTop, place]);
 
   useEffect(() => {

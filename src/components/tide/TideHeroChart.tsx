@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { ACCOUNTING } from './accounting';
+import { ACCOUNTING, WHEN_I_LEFT } from './accounting';
 import { TidePerformanceChart } from './TidePerformanceChart';
 
 /** Yearly revenue and sign-up series behind the hero chart (June 2023 to June 2026, when I left). */
@@ -45,7 +45,7 @@ function useTideSeries() {
 }
 
 /**
- * Live accounting revenue chart for the Tide heroes, edge to edge at the bottom of the card.
+ * Live revenue chart for the Tide heroes, edge to edge at the bottom of the card.
  * Moving over it (or dragging on a phone) travels through time: revenue and sign-up rate update as you go.
  * `lowOnPhones` keeps it short there, for pages where the work has to start on the first screen.
  */
@@ -53,7 +53,7 @@ export function TideHeroChart({ lowOnPhones = false }: { lowOnPhones?: boolean }
   const { tideData, activationMilestones } = useTideSeries();
   return (
     <div className={lowOnPhones ? 'mt-0 h-36 w-full sm:mt-6 sm:h-60' : 'mt-6 h-60 w-full'}>
-      <TidePerformanceChart lowOnPhones={lowOnPhones} data={tideData} activationMilestones={activationMilestones} />
+      <TidePerformanceChart lowOnPhones={lowOnPhones} data={tideData} lastValue={WHEN_I_LEFT} activationMilestones={activationMilestones} />
     </div>
   );
 }

@@ -6,23 +6,23 @@ import { MarqueeBanner } from '../components/MarqueeBanner';
 import { TideChapterCard } from '../components/TideChapterCard';
 import { InteractiveTimeline } from '../components/generated/InteractiveTimeline';
 import { RevenueOnTimeline } from '../components/tide/RevenueOnTimeline';
-import { TideHeroChart } from '../components/tide/TideHeroChart';
+import { MADE_BY_STEP } from '../components/tide/accounting';
 import { typography } from '../design/typography';
 import { trackOutboundLink } from '../lib/analytics';
 import { usePageMeta } from '../lib/use-page-meta';
 
 const PAGE_TITLE = 'Tide case study — Nasko Terziev Jr.';
 const PAGE_DESCRIPTION =
-  'One tab for a small business’s key jobs: get paid, pay the bills, set tax aside. Tide’s Admin was earning £18–20M a year when I left, and sign-up went from 0.95% to 22.2%.';
+  'Less admin for small businesses: Tide’s Admin tab tracks invoices and bills, sets tax aside and predicts cash flow. It was earning £18–20M a year when I left, and sign-up went from 0.95% to 22.2%.';
 
 const DECK_URL =
   'https://www.figma.com/deck/WHp2vVBQjWi6DVV7nMN3nP/Case-Study-Tide-2026?node-id=1-42&viewport=-131%2C-125%2C0.61&t=fkPOhRt4sryJwaZg-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1';
 
 const FACTS = [
-  { term: 'Role', detail: 'Staff Designer, June\u00a02023\u00a0→\u00a0June\u00a02026' },
-  { term: 'Team', detail: 'Started as my team’s only designer, left with a team of 6' },
-  { term: 'Worked with', detail: '5–6 engineering teams, 3\u00a0product\u00a0managers' },
-  { term: 'Shipped to', detail: '1.5M+ small businesses' }
+  { figure: '3 years', label: 'Staff Designer, June\u00a02023 to June\u00a02026' },
+  { figure: '1 → 6', label: 'designers on my team' },
+  { figure: '5–6', label: 'engineering teams, 3\u00a0product\u00a0managers' },
+  { figure: '1.5M+', label: 'small businesses it shipped to' }
 ];
 
 /** Tide hub: the film of how I'd do it today, the three years with their revenue on the timeline, the owners' questions, then the chapters. */
@@ -53,33 +53,25 @@ function Tide() {
               ]}
             />
           </div>
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-16">
-            <p className="mb-4 text-xs uppercase tracking-[0.24em] text-[#5f5a4f]" style={{ fontFamily: 'Aeonik Extended' }}>
-              What shipped
-            </p>
-            <h2 id="shipped-heading" className={`${typography.h1.className} max-w-3xl text-balance`} style={typography.h1.style}>
-              Three years, from first feature to <span className="whitespace-nowrap">£18–20M</span> a year
+          <div className="max-w-6xl mx-auto flex flex-col px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16">
+            <h2 id="shipped-heading" className={typography.h1.className} style={typography.h1.style}>
+              Journey & milestones
             </h2>
-            <p className={`${typography.subheader.className} mt-4 max-w-3xl text-pretty`} style={typography.subheader.style}>
-              I built an accounting product, grew it into a tab of seven, then ran the journey that brings new businesses in.
-            </p>
-            <dl className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-5">
+            {/* On phones the picture comes first, and the figures after it */}
+            <dl className="tide-facts max-md:order-1">
               {FACTS.map((f) => (
-                <div key={f.term}>
-                  <dt className="text-sm text-[#5f5a4f]">{f.term}</dt>
-                  <dd className="mt-1 text-base font-medium leading-snug text-[#130F25]">{f.detail}</dd>
+                <div key={f.figure}>
+                  <dt>{f.label}</dt>
+                  <dd style={{ fontFamily: 'Aeonik Extended' }}>{f.figure}</dd>
                 </div>
               ))}
             </dl>
-
-            <h2 className={`${typography.h2.className} mt-14 sm:mt-16`} style={typography.h2.style}>
-              Journey & milestones
-            </h2>
-            <p className="mt-3 text-base font-medium text-[#130F25]">Accounting revenue a year</p>
-            <div className="-mx-4 sm:-mx-6 md:hidden">
-              <TideHeroChart />
+            <div>
+              <p className="mt-2 text-base text-[#3F3A2F] md:mt-12">
+                <span className="font-medium text-[#130F25]">Revenue a year.</span> Accounting alone at first, the whole Admin tab in 2026.
+              </p>
+              <InteractiveTimeline fullScreen={false} above={(active) => <RevenueOnTimeline active={active} />} amounts={MADE_BY_STEP} />
             </div>
-            <InteractiveTimeline fullScreen={false} above={(active) => <RevenueOnTimeline active={active} />} />
           </div>
         </section>
 

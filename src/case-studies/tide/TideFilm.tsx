@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useReducedMotion } from 'framer-motion';
 import { playFilm } from '../../lib/film';
+import { TALL, WIDE } from './reels';
 import { ShippedSwitch, type Version } from './ShippedSwitch';
 
-const FILM = '/tide-today/film';
 /** The day the film was made on. The phone that takes over from it has to show the same figures. */
 const PHONE_URL = '/tide-today/film-phone.html?day=2027-01-04';
 /** The whole app: full screen on a phone, every screen side by side on anything bigger. */
@@ -32,17 +32,20 @@ export function TideFilm() {
   useEffect(() => {
     if (!section.current || !stage.current || !canvas.current) return;
     return playFilm(section.current, stage.current, canvas.current, {
-      wide: { path: `${FILM}/wide/0001.webp`, count: 96, width: 1728, height: 960, fill: 0.74 },
-      tall: { path: `${FILM}/tall/0001.webp`, count: 96, width: 810, height: 1440, fill: 0.71, centre: 0.42 },
+      wide: WIDE,
+      tall: TALL,
       ends: 0.84,
       // On a wide window the phone moves right, out of the headline's way
       focus: shape => [0.62 - 0.22 * Math.min(1, Math.max(0, (shape - 1) / 0.5)), 0.5],
       still,
       onMove: (scrolled, over) => {
         setLine((Object.keys(LINES) as Line[]).find(k => scrolled >= LINES[k][0] && scrolled <= LINES[k][1]) ?? null);
-        if (scrolled > 0.2) setNear(true);
+        // By now it can't wait for a quiet moment any longer
+        if (scrolled > 0.84) setNear(true);
         setEnded(over);
       },
+      // Starting a whole app takes the page a moment, and in the middle of the film you'd feel it
+      onCalm: () => setNear(true),
     });
   }, [still]);
 
@@ -60,9 +63,10 @@ export function TideFilm() {
     <section ref={section} aria-labelledby="today-heading" className="tide-film" data-still={still} data-ended={ended && ready}>
       <div ref={stage} className="tide-film-stage content-card-shell">
         <picture>
-          <source media="(max-aspect-ratio: 62/100)" srcSet={`${FILM}/tall/0001.webp`} />
+          <source media="(max-aspect-ratio: 62/100)" srcSet={TALL.path} />
           <img
-            src={`${FILM}/wide/0001.webp`}
+            // The browser asks for this one before it has read the line above
+            src={matchMedia('(max-aspect-ratio: 62/100)').matches ? TALL.path : WIDE.path}
             alt="A phone on a green table in window light. The six bars of its profit chart stand up from the screen like little buildings."
             fetchPriority="high"
           />
@@ -74,11 +78,11 @@ export function TideFilm() {
             Tide 2023–2026
           </p>
           <h1 id="today-heading" style={head}>
-            Admin that <br />
-            earns its keep
+            Less admin for <br />
+            small businesses
           </h1>
           <p>
-            One tab for a small business’s key jobs: get paid, pay the bills, set tax aside. It was earning{' '}
+            Tide’s Admin tab tracks invoices and bills, sets tax aside and predicts cash flow. It was earning{' '}
             <span className="whitespace-nowrap">£18–20M</span> a year when I left.
           </p>
         </div>

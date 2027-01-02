@@ -65,7 +65,7 @@ export default function TideChapterShell() {
                   )}
                 </p>
               </div>
-              {/* The chart plots accounting revenue and sign-up, so it isn't on Company Formation */}
+              {/* The chart plots Admin revenue and accounting sign-up, so it isn't on Company Formation */}
               {chapter.id === 'acquire' ? <StatPanel results={ACQUIRE_RESULTS} /> : <TideHeroChart lowOnPhones />}
             </motion.div>
           </div>

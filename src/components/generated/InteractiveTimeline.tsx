@@ -1,6 +1,7 @@
 import { SHOW_ACQUIRE } from '../../case-studies/tide/chapters';
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { ChevronDown } from 'lucide-react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 
 type TimelineEvent = {
@@ -26,6 +27,8 @@ type InteractiveTimelineProps = {
    * Desktop only: something drawn above the steps, on the same columns. Gets the step that's open, or null.
    */
   above?: (active: number | null) => React.ReactNode;
+  /** Phones only: what was coming in when each step ended. `share` is how long its bar is, from 0 to 1. */
+  amounts?: { share: number; label: string }[];
 };
 
 const defaultEvents: TimelineEvent[] = [
@@ -100,10 +103,12 @@ const defaultEvents: TimelineEvent[] = [
 export const InteractiveTimeline = ({
   events = defaultEvents,
   fullScreen = true,
-  above
+  above,
+  amounts
 }: InteractiveTimelineProps) => {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const calm = useReducedMotion();
 
   const handleEventClick = (id: string) => {
     setSelectedId(selectedId === id ? null : id);
@@ -304,122 +309,58 @@ export const InteractiveTimeline = ({
         </div>
       </div>
 
-      {/* Mobile View - Vertical Timeline */}
-      <div className={`md:hidden py-12 ${fullScreen ? 'px-6' : ''}`}>
-        <div className={`max-w-xl ${fullScreen ? 'mx-auto' : ''}`}>
-          <div className="relative">
-            {/* Vertical Timeline Line */}
-            {/* Center the line under the 24px dot (w-6) -> 12px radius, minus 1px half-line width = ~11px */}
-            <div className="absolute left-[11px] top-0 bottom-0 w-[2px] bg-[#D4D1CB]" />
-
-            {/* Timeline Events */}
-            <div className="space-y-12">
-              {events.map((event) => {
-              const expanded = isExpanded(event.id);
-              const detailsId = `timeline-details-mobile-${event.id}`;
-              return <motion.div key={event.id} className="relative flex items-start gap-6 cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B35]/40" initial={false} role="button" tabIndex={0} aria-expanded={expanded} aria-controls={detailsId} onClick={() => handleEventClick(event.id)} onKeyDown={(keyboardEvent) => handleKeyToggle(keyboardEvent, event.id)} whileTap={{
-                scale: 0.97
-              }}>
-                    {/* Timeline Node */}
-                    <motion.div tabIndex={-1} className="relative z-10 touch-manipulation shrink-0" whileTap={{
-                  scale: 0.9
-                }} aria-hidden="true">
-                      <motion.div className="w-6 h-6 rounded-full bg-[#FF6B35] border-4 border-[#F5F2ED] shadow-lg" animate={{
-                    scale: expanded ? 1.2 : 1
-                  }} transition={{
-                    duration: 0.3
-                  }} />
-                    </motion.div>
-
-                    {/* Content Area */}
-                    <div className="flex-1 pb-4">
-                      {/* Year and Title - Always visible */}
-                      <div className="mb-3">
-                        <span
-                          className="text-2xl font-semibold text-[#FF6B35] block mb-1"
-                          style={{ fontFamily: 'Aeonik' }}
-                        >
-                          {event.year}
-                        </span>
-                        <h3
-                          className="text-xl font-semibold text-gray-900"
-                          style={{ fontFamily: 'Aeonik' }}
-                        >
-                          {event.title}
-                        </h3>
-                      </div>
-
-                      {/* Expandable Details */}
-                      <AnimatePresence>
-                        {expanded && <motion.div id={detailsId} initial={{
-                      opacity: 0,
-                      height: 0
-                    }} animate={{
-                      opacity: 1,
-                      height: 'auto'
-                    }} exit={{
-                      opacity: 0,
-                      height: 0
-                    }} transition={{
-                      duration: 0.3,
-                      ease: [0.22, 1, 0.36, 1]
-                    }}>
-                            <div className="bg-white rounded-lg p-5 shadow-lg border border-gray-200">
-                              <ul className="space-y-2 mb-4">
-                                {event.description.map((item, i) => (
-                                  <li
-                                    key={i}
-                                    className="text-sm text-gray-600 leading-relaxed"
-                                    style={{ fontFamily: 'Aeonik' }}
-                                  >
-                                    • {item}
-                                  </li>
-                                ))}
-                              </ul>
-                              {event.chapter && (
-                                <Link
-                                  to={event.chapter.href}
-                                  onClick={(e) => e.stopPropagation()}
-                                  onKeyDown={(e) => e.stopPropagation()}
-                                  className="inline-block text-base font-semibold text-[#130F25] underline underline-offset-4"
-                                >
-                                  Read the {event.chapter.name} chapter
-                                </Link>
-                              )}
-                              {event.logos?.some(Boolean) && (
-                                <div className="flex flex-wrap gap-2 pt-4 border-t border-gray-200">
-                                  {event.logos.map((logo, i) => (
-                                    <span
-                                      key={i}
-                                      className="text-xs text-gray-500 font-medium bg-gray-50 px-2 py-1 rounded"
-                                      style={{ fontFamily: 'Aeonik' }}
-                                    >
-                                      {logo}
-                                    </span>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                          </motion.div>}
-                      </AnimatePresence>
-
-                      {/* Tap to expand hint when not expanded */}
-                      {!expanded && <motion.p initial={{
-                    opacity: 0
-                  }} animate={{
-                    opacity: 1
-                  }} className="text-xs text-gray-400 mt-2" style={{ fontFamily: 'Aeonik' }}>
-                          Tap to view details →
-                        </motion.p>}
-                    </div>
-                  </motion.div>;
-            })}
-            </div>
-          </div>
-
-          
-        </div>
-      </div>
+      {/* Phones: the steps are the chart. Each one has its revenue as a bar, and opens for the details. */}
+      <ol className={`tide-steps md:hidden ${fullScreen ? 'px-6' : ''}`}>
+        {events.map((event, i) => {
+          const open = selectedId === event.id;
+          const detailsId = `timeline-details-mobile-${event.id}`;
+          const made = amounts?.[i];
+          return (
+            <li key={event.id}>
+              <h3>
+                <button type="button" aria-expanded={open} aria-controls={detailsId} onClick={() => handleEventClick(event.id)}>
+                  <small>{event.year}</small>
+                  <b>{event.title}</b>
+                  {made && (
+                    <span className="tide-steps-made">
+                      {made.share > 0 && (
+                        <motion.i
+                          style={{ width: `calc((100% - 88px) * ${made.share})` }}
+                          initial={calm ? false : { scaleX: 0 }}
+                          whileInView={{ scaleX: 1 }}
+                          viewport={{ once: true }}
+                          transition={{ duration: 0.7, ease: [0.2, 0.7, 0.2, 1], delay: i * 0.07 }}
+                        />
+                      )}
+                      <strong style={{ fontFamily: 'Aeonik Extended' }}>{made.label}</strong>
+                    </span>
+                  )}
+                  <ChevronDown aria-hidden="true" />
+                </button>
+              </h3>
+              <AnimatePresence initial={false}>
+                {open && (
+                  <motion.div
+                    id={detailsId}
+                    className="overflow-hidden"
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <ul>
+                      {event.description.map(item => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                    {event.chapter && <Link to={event.chapter.href}>Read the {event.chapter.name} chapter</Link>}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </li>
+          );
+        })}
+      </ol>
     </div>;
 };
 

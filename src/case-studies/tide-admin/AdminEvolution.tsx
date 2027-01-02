@@ -46,9 +46,10 @@ export type Stage = {
   summary: string;
   /** What to tap to see the unlock story for this year. */
   tryIt: string;
-  /** Accounting sign-up rate and Accounting ARR, same series as the /growth page. */
+  /** Accounting sign-up rate and ARR, same series as the /growth page. The last ARR is the whole Admin tab. */
   signUp?: string;
   arr?: string;
+  arrOf?: string;
   /** Without one, the phone shows the working concept */
   proto?: StageProto;
   /** Optional personas; each starts the prototype with its own flags. */
@@ -102,7 +103,8 @@ export const STAGES: Stage[] = [
     summary:
       'Every product sits in one row, tasks guide setup, and connections live in one list. Admin becomes the place to run the back office.',
     tryIt: 'As a new member, tap Taxes and start the trial, or answer the accounting question and watch the home change. Switch to the established user to see tax saving, cash flow and a real task list.',
-    arr: '£12M',
+    arr: '£18–20M',
+    arrOf: 'ARR from the whole Admin tab',
     proto: PROTO_2026,
     personas: [
       { label: 'New member', flags: {} },
@@ -300,7 +302,7 @@ export function AdminEvolution({
                 {S.arr && (
                   <div className="flex flex-col-reverse">
                     <dt className="mt-1 text-sm" style={{ color: SITE.text }}>
-                      Accounting ARR
+                      {S.arrOf ?? 'Accounting ARR'}
                     </dt>
                     <dd className="text-2xl font-bold sm:text-3xl" style={{ fontFamily: SITE.head, color: SITE.ink }}>
                       {S.arr}

@@ -45,7 +45,7 @@ export const LegendStatCard = ({
   return (
     <div
       className={clsx(
-        'rounded-2xl px-4 py-3 shadow-sm text-center pointer-events-none w-[140px] sm:w-[170px]',
+        'rounded-2xl px-2 sm:px-4 py-3 shadow-sm text-center pointer-events-none w-[140px] sm:w-[170px]',
         styles.background,
         className
       )}

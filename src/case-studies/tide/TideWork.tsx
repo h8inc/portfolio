@@ -27,10 +27,10 @@ export function TideBuildWork({ lens = false }: { lens?: boolean }) {
               Tide · Staff Designer, 2023–2026
             </p>
             <h2 className={`${typography.h2.className} max-w-2xl text-balance`} style={typography.h2.style}>
-              An accounting product, from nothing to £12M&nbsp;a&nbsp;year
+              From one bookkeeping feature to £18–20M&nbsp;a&nbsp;year
             </h2>
             <p className={`${typography.subheader.className} mt-4 max-w-2xl text-pretty`} style={typography.subheader.style}>
-              It started as one bookkeeping feature. After 50+ interviews, five questions became the brief.
+              After 50+ interviews, five questions became the brief for the whole Admin tab.
             </p>
           </div>
           <Link to="/tide/build" className={`${buttonStyles.primary} justify-self-start`} style={buttonFontFamily.primary}>
