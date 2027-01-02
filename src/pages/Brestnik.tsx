@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { FileText, Mail, Plane } from 'lucide-react';
+import { BrestnikHomes } from '../components/BrestnikHomes';
 import { BrestnikMap } from '../components/BrestnikMap';
 import { Footer } from '../components/Footer';
 import figures from '../data/brestnik-figures.json';
@@ -557,6 +558,7 @@ export default function Brestnik() {
       <main>
         <h1 className="sr-only">From farmland to homes</h1>
         <BrestnikMap />
+        <BrestnikHomes />
 
         <Step n={1} title={CONCEPT.title} text={CONCEPT.text} wide tone="bg-[#FAF7F0]">
           <ul className="grid gap-x-12 gap-y-7 sm:grid-cols-2">
@@ -577,9 +579,12 @@ export default function Brestnik() {
             Fly over it
           </button>
           <div className="grid gap-5 md:grid-cols-2">
-            {LOOK.pictures.map((v, i) => (
-              <img key={v.img} src={`${IMG}/${v.img}`} width={1920} height={1080} loading="lazy" alt={v.alt} className={`aspect-video h-auto w-full object-cover ${i % 3 === 0 || (i % 3 === 1 && i === LOOK.pictures.length - 1) ? 'md:col-span-2' : ''} ${frame}`} />
-            ))}
+            {LOOK.pictures.map((v, i) => {
+              const whole = i % 3 === 0 || (i % 3 === 1 && i === LOOK.pictures.length - 1); // the full width of the page, not half of it
+              return (
+                <img key={v.img} src={`${IMG}/${v.img}`} srcSet={`${IMG}/${v.img.replace('.webp', '-s.webp')} 1200w, ${IMG}/${v.img} 1920w`} sizes={whole ? '(min-width: 1280px) 1200px, 94vw' : '(min-width: 1280px) 590px, (min-width: 768px) 47vw, 94vw'} width={1920} height={1080} loading="lazy" alt={v.alt} className={`aspect-video h-auto w-full object-cover ${whole ? 'md:col-span-2' : ''} ${frame}`} />
+              );
+            })}
           </div>
           <p className="mt-5 text-sm text-[#5f5a4f]">{LOOK.note}</p>
         </Step>

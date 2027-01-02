@@ -23,7 +23,10 @@ export function useHideOnScroll(ref: RefObject<HTMLElement | null>) {
         scroller = target;
         last = 0;
       }
-      if (y < TOP_ZONE) {
+      if ((target as HTMLElement).dataset.jump) { // the page moved itself, nobody scrolled
+        delete (target as HTMLElement).dataset.jump;
+        last = y;
+      } else if (y < TOP_ZONE) {
         setHidden(false);
         last = y;
       } else if (Math.abs(y - last) >= MIN_MOVE) {

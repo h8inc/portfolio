@@ -47,6 +47,44 @@ function keepPageScrolling(map: HTMLIFrameElement) {
   map.contentWindow?.addEventListener('wheel', (e) => !e.ctrlKey && e.stopPropagation(), { capture: true });
 }
 
+/** Views of the ring (lite/tall-096.webp) that the light map fetches ahead in case somebody turns it, the nearest first. It gets a few at once, so a drag answers at once. */
+const AHEAD = /\/lite\/(tall|wide)-\d+\.webp/;
+const AT_ONCE = 6;
+
+/** Nobody has turned the map yet, and most people scroll on: keep the other views back until somebody does. Gives back what lets them go. */
+function holdAhead(map: HTMLIFrameElement) {
+  const w = map.contentWindow as (Window & typeof globalThis) | null;
+  const held: (() => void)[] = [];
+  let passed = 0;
+  if (!w) return () => {};
+  const get = w.fetch.bind(w);
+  w.fetch = (what, how) => {
+    if (how?.priority !== 'low' || !AHEAD.test(new URL(String(what), w.location.href).pathname) || ++passed <= AT_ONCE) return get(what, how);
+    // the map gives up on a view after half a minute; that time must not count while it is kept back
+    return new Promise((ok, no) => held.push(() => get(what, { ...how, signal: how.signal?.aborted ? undefined : how.signal }).then(ok, no)));
+  };
+  return () => {
+    w.fetch = get;
+    held.splice(0).forEach((go) => go());
+  };
+}
+
+/** Somebody takes hold of the map: a drag to the side or a click. On a phone a swipe down the page starts on the map too, and is not one. */
+function onTurn(w: Window, then: () => void) {
+  let from: [number, number] | null = null;
+  const done = () => { w.removeEventListener('pointerdown', down, true); w.removeEventListener('pointermove', move, true); w.removeEventListener('click', done, true); w.removeEventListener('keydown', done, true); then(); };
+  const down = (e: PointerEvent) => { from = [e.clientX, e.clientY]; };
+  const move = (e: PointerEvent) => {
+    if (!from || !e.buttons) return;
+    const x = Math.abs(e.clientX - from[0]), y = Math.abs(e.clientY - from[1]);
+    if (x > 6 && x > y) done();
+  };
+  w.addEventListener('pointerdown', down, true);
+  w.addEventListener('pointermove', move, true);
+  w.addEventListener('click', done, true);
+  w.addEventListener('keydown', done, true);
+}
+
 /** The files of the map, and nothing else, for a frame that keeps none of its own between visits. */
 const mapFile = (url = '') => {
   const u = new URL(url, window.location.href);
@@ -56,12 +94,13 @@ const mapFile = (url = '') => {
 /** Edge to edge, starting under the site menu (68px is the room the site leaves for it), and a little shorter than the window, so there is always some page left to scroll with.
  *
  *  The full model is about 30 MB and takes seconds to build. So a computer first gets the light map that phones use: views made beforehand from the same model, which turn
- *  and answer at once. The model loads behind it and takes over at the same angle, when nobody is in the middle of a drag, a walk or the flight. Phones stay on the light map.
+ *  and answer at once. Once somebody turns it, the model loads behind it and takes over at the same angle, when nobody is in the middle of a drag, a walk or the flight. Who only scrolls past never downloads it. Phones stay on the light map.
  *  The page and the model speak only by messages (src/page.js in the map), since the model may be in another process. */
 function Maps() {
   const [phone] = useState(() => window.matchMedia('(max-width:820px)').matches || window.matchMedia('(pointer:coarse)').matches);
   const [stage, setStage] = useState<'light' | 'both' | 'swap' | 'full'>('light');
   const [hint, setHint] = useState<'wait' | 'on' | 'off'>('wait');
+  const [turned, setTurned] = useState(false);
   const [apart, setApart] = useState(APART);
   const [ready, setReady] = useState(false);
   const light = useRef<HTMLIFrameElement>(null);
@@ -75,7 +114,10 @@ function Maps() {
   const lightIsIn = (map: HTMLIFrameElement) => {
     clearMenu(map);
     keepPageScrolling(map);
-    const w = map.contentWindow;
+    const w = inside(map);
+    if (w) w.__still = true; // without a sway, on phones as on big screens; the people in it walk on (scripts/brestnik/map_views.py)
+    const letGo = holdAhead(map);
+    if (w) onTurn(w, () => { letGo(); setTurned(true); });
     w?.addEventListener('pointerdown', () => { held.current = true; touched.current = Date.now(); setHint('off'); }, true);
     w?.addEventListener('click', () => setHint('off'), true); // also when the page presses a button in the map
     for (const end of ['pointerup', 'pointercancel']) w?.addEventListener(end, () => { held.current = false; touched.current = Date.now(); }, true);
@@ -110,19 +152,19 @@ function Maps() {
     };
   }, [first]);
 
-  // The light map is up: show the hint, and start on the full one
+  // The light map is up: show the hint, and once somebody turns it, start on the full one
   useEffect(() => {
     if (stage !== 'light') return;
     const t = setInterval(() => {
       if (!opened(light.current)) return;
       clearInterval(t);
-      openedAt.current = Date.now();
+      openedAt.current ||= Date.now();
       setHint((h) => (h === 'wait' ? 'on' : h));
       // A map without the light opening has loaded the full model already
-      if (!phone && inside(light.current)?.__twin?.state) setStage('both');
+      if (turned && !phone && inside(light.current)?.__twin?.state) setStage('both');
     }, 100);
     return () => clearInterval(t);
-  }, [stage, phone]);
+  }, [stage, phone, turned]);
 
   // Listen to the model, and answer it
   useLayoutEffect(() => {

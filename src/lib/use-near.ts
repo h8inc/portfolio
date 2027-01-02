@@ -4,7 +4,7 @@ import { useEffect, useState, type RefObject } from 'react';
  * The box an element scrolls in. Pages like /tide scroll inside a layer of their own, where a margin around the window does nothing.
  * Home scrolls with the window. The body looks like a box there, but it moves along with the page, so it doesn't count.
  */
-const scrollerOf = (el: HTMLElement) => {
+export const scrollerOf = (el: HTMLElement) => {
   for (let p = el.parentElement; p && p !== document.body; p = p.parentElement)
     if (/auto|scroll/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight) return p;
   return null;

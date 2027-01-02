@@ -14,4 +14,5 @@ uv run -q --project "$BRESTNIK_HOUSES" --with numpy --with cairosvg python scrip
 uv run -q --with numpy --with pillow python scripts/brestnik/panoramas.py
 uv run -q --with numpy --with pillow python scripts/brestnik/pictures.py
 rsync -a --delete --exclude .twin-site --exclude cover.jpg "$BRESTNIK_HOUSES/out/twin-site/" public/brestnik-map/
+python3 scripts/brestnik/map_views.py
 echo "Done. Look at /brestnik, then commit."

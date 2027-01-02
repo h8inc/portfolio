@@ -11,7 +11,7 @@ export interface ProfileCardShellProps {
 
 /** Profile card chrome shared by the homepage and landing pages: overlapping avatar + name marquee. */
 export function ProfileCardShell({
-  imageUrl = "/assets/portrait_transparent_responsive.svg",
+  imageUrl = "/assets/portrait.webp",
   widthClassName = "max-w-2xl lg:max-w-3xl",
   children
 }: ProfileCardShellProps) {

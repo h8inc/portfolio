@@ -36,5 +36,7 @@ def finish(im, lift, warm, colour):
 if __name__ == "__main__":
     for name, (src, *look) in PICTURES.items():
         out = IMG / f"{name}.webp"
-        finish(Image.open(SRC / f"{src}.png"), *look).save(out, quality=80, method=6)
+        picture = finish(Image.open(SRC / f"{src}.png"), *look)
+        picture.save(out, quality=80, method=6)
+        picture.resize((1200, round(1200 * picture.height / picture.width)), Image.LANCZOS).save(IMG / f"{name}-s.webp", quality=72, method=6)  # for phones
         print(name, f"{out.stat().st_size / 1e3:.0f} kB")

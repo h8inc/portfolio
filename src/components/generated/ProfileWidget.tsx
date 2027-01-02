@@ -30,7 +30,7 @@ function jumpTo(id: string) {
 export default function ProfileWidget({
   name = "MARKIE SHARKIE",
   title = "Versatile designer building 0→1 products. Leading design & shaping AI at Observe in San Mateo, CA.",
-  imageUrl = "/assets/portrait_transparent_responsive.svg",
+  imageUrl = "/assets/portrait.webp",
   fundingAmount = "$400M+",
   productsShipped = "15",
   foundingCount = "x3",
